@@ -2,6 +2,12 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  :root {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
 /* ==============================================================================
    MASTER CRM MULTI-THEME ENGINE
    Rule: Side Panel & Header DARK | Main Window LIGHT
