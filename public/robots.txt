@@ -1,0 +1,3 @@
+# ArielMC Master CRM Enterprise Desk
+User-agent: *
+Disallow: /
