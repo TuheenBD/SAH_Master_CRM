@@ -24755,7 +24755,7 @@ export const INITIAL_CONTACTS: MasterContact[] = [
     "city": "Dhaka",
     "country": "Bangladesh",
     "companyAffiliation": "ARIELMC",
-    "relationshipNotes": "World-class porcelain tableware manufacturer and exporter based in Uttara, Dhaka (H-8, R-20, Sector-7, Uttara, 1230). 178K followers, recognized for Timeless Art on Porcelain, high-fire vitrified dinnerware suites, tea sets, and underglaze cobalt floral art. Website: eternalceramicsbd.com.",
+    "relationshipNotes": "World-class porcelain tableware manufacturer in Uttara, Dhaka (H-8, R-20, Sector-7, Uttara, 1230). Active B2B export negotiation underway for 3 flagship suites: Monaco Bleu (32-pc), Royal Indigo (32-pc), and Blossom Bone China (32-pc). Factory quoted domestic showroom retail rates (BDT 8,500 / 9,800 / 22,500); ArielMC Sourcing Desk actively negotiating volume ex-factory export trade pricing (Target: BDT 3,800–4,200 for porcelain, BDT 8,500–9,800 for bone china) prior to public catalog release. Website: eternalceramicsbd.com.",
     "isConvertibleToLead": false,
     "tags": [
       "Supplier",
