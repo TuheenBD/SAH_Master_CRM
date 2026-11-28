@@ -24744,6 +24744,29 @@ export const INITIAL_CONTACTS: MasterContact[] = [
     "createdAt": "2026-11-16"
   },
   {
+    "id": "cnt-supplier-etc-001",
+    "fullName": "Chief Operating Officer",
+    "organization": "Eternal Ceramics",
+    "designation": "COO & Tableware Sourcing Lead",
+    "category": "SUPPLIER_RAW_MATERIAL",
+    "primaryPhone": "+880 1747-768749",
+    "whatsappNumber": "+880 1747-768749",
+    "email": "coo@eternalceramicsbd.com",
+    "city": "Dhaka",
+    "country": "Bangladesh",
+    "companyAffiliation": "ARIELMC",
+    "relationshipNotes": "World-class porcelain tableware manufacturer and exporter based in Uttara, Dhaka (H-8, R-20, Sector-7, Uttara, 1230). 178K followers, recognized for Timeless Art on Porcelain, high-fire vitrified dinnerware suites, tea sets, and underglaze cobalt floral art. Website: eternalceramicsbd.com.",
+    "isConvertibleToLead": false,
+    "tags": [
+      "Supplier",
+      "Porcelain Tableware",
+      "Fine Ceramics",
+      "Dinnerware",
+      "FAC-ETC-01"
+    ],
+    "createdAt": "2026-11-28"
+  },
+  {
     "id": "cnt-buyer-tagwise-001",
     "fullName": "Wolfgang Lütscher",
     "organization": "Tagwise Shop",
