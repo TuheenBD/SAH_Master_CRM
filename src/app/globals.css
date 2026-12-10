@@ -211,6 +211,60 @@
   --main-brand-gold: #38BDF8;
 }
 
+/* 8. Royal Blue */
+[data-theme="royal-blue"] {
+  --header-bg: #0F2B5C;
+  --header-border: #1F3E6C;
+  --header-text: #FFFFFF;
+  --header-sub: #BAE6FD;
+  --header-accent: #38BDF8;
+
+  --sidebar-bg: #0B192C;
+  --sidebar-box-bg: #070F1E;
+  --sidebar-border: #1F3E6C;
+  --sidebar-text: #FFFFFF;
+  --sidebar-muted: #BAE6FD;
+  --sidebar-hover: #12233E;
+  --sidebar-active-bg: #12233E;
+  --sidebar-active-text: #38BDF8;
+
+  --main-bg: #EFF6FF;
+  --main-card: #FFFFFF;
+  --main-card-sub: #E0F2FE;
+  --main-border: #BFDBFE;
+  --main-text: #0F172A;
+  --main-muted: #1E3A8A;
+  --main-brand-green: #0F2B5C;
+  --main-brand-gold: #38BDF8;
+}
+
+/* 9. Hydrangea Indigo */
+[data-theme="hydrangea"] {
+  --header-bg: #27184A;
+  --header-border: #3E2A72;
+  --header-text: #FFFFFF;
+  --header-sub: #E9D5FF;
+  --header-accent: #C084FC;
+
+  --sidebar-bg: #160F2A;
+  --sidebar-box-bg: #0E091B;
+  --sidebar-border: #3E2A72;
+  --sidebar-text: #FFFFFF;
+  --sidebar-muted: #E9D5FF;
+  --sidebar-hover: #21173D;
+  --sidebar-active-bg: #21173D;
+  --sidebar-active-text: #C084FC;
+
+  --main-bg: #FAF5FF;
+  --main-card: #FFFFFF;
+  --main-card-sub: #F3E8FF;
+  --main-border: #E9D5FF;
+  --main-text: #1E1033;
+  --main-muted: #6B21A8;
+  --main-brand-green: #27184A;
+  --main-brand-gold: #C084FC;
+}
+
 body {
   background-color: var(--main-bg);
   color: var(--main-text);
