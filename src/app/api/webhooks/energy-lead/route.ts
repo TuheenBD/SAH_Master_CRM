@@ -1,12 +1,13 @@
 import { NextResponse, NextRequest } from 'next/server';
 import { INITIAL_LEADS } from '@/lib/mock-data';
 import { LeadItem } from '@/lib/types';
+import { sendPushToAllAppDevices } from '@/lib/web-push';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 const ERP_SYNC_URL = process.env.ARIELMC_ERP_SYNC_URL || 'http://127.0.0.1:3001/api/crm/sync';
-const SYNC_SECRET = process.env.ARIELMC_SYNC_SECRET || 'arielmc-sovereign-sync-key-2026';
+const SYNC_SECRET = (process.env.ARIELMC_SYNC_SECRET || '').trim();
 
 export async function POST(request: NextRequest) {
   try {
@@ -103,6 +104,13 @@ export async function POST(request: NextRequest) {
       erpSyncStatus = 'ERP_NETWORK_FAIL';
       erpSyncMessage = erpErr.message || 'ERP connection error';
     }
+
+    sendPushToAllAppDevices('mcrm', {
+      title: `New Solar EPC Lead (${capacityKwp} kWp)`,
+      body: `${companyName} · ${contactName} (${location})`,
+      tag: `mcrm-energy-lead-${newLead.id}`,
+      url: '/leads',
+    }).catch(() => {});
 
     return NextResponse.json({
       success: true,

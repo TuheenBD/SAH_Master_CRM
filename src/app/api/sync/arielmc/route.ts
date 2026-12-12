@@ -1,18 +1,20 @@
 import { NextResponse, NextRequest } from 'next/server';
 import { INITIAL_LEADS } from '@/lib/mock-data';
+import { sendPushToAllAppDevices } from '@/lib/web-push';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 // Strict Entity Lock: This endpoint is cryptographically and logically locked to ARIELMC
 const STRICT_COMPANY_CODE = 'ARIELMC';
-const SYNC_SECRET = process.env.ARIELMC_SYNC_SECRET || 'arielmc-sovereign-sync-key-2026';
+const SYNC_SECRET = (process.env.ARIELMC_SYNC_SECRET || '').trim();
 const ERP_WEBHOOK_URL = process.env.ARIELMC_ERP_SYNC_URL || 'https://erp.arielmc.com/api/crm/sync';
 
 // In-memory sync store (backed by initial ArielMC leads, updated at runtime)
 let arielmcLiveLeads = INITIAL_LEADS.filter((l) => l.companyCode === STRICT_COMPANY_CODE);
 
 function verifyAuth(request: NextRequest): boolean {
+  if (!SYNC_SECRET) return false;
   const authHeader = request.headers.get('x-arielmc-sync-key') || request.headers.get('authorization');
   if (!authHeader) return false;
   const token = authHeader.replace('Bearer ', '').trim();
@@ -119,6 +121,13 @@ export async function POST(request: NextRequest) {
             console.warn('ERP webhook relay warning (non-blocking):', erpErr);
           }
         }
+
+        sendPushToAllAppDevices('mcrm', {
+          title: `ArielMC CRM Lead Updated`,
+          body: `${payload.companyName || payload.customerName || payload.id} synced across CRM pipeline.`,
+          tag: `mcrm-lead-${payload.id}`,
+          url: '/leads',
+        }).catch(() => {});
 
         return NextResponse.json({
           success: true,

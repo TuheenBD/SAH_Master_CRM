@@ -22,7 +22,8 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith('/images') ||
     pathname === '/favicon.ico' ||
     pathname === '/robots.txt' ||
-    pathname === '/manifest.json'
+    pathname === '/manifest.json' ||
+    pathname === '/sw.js'
   ) {
     return NextResponse.next();
   }

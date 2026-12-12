@@ -25,7 +25,8 @@ import {
   Lock,
   LogOut,
   Sun,
-  ArrowUpRight 
+  ArrowUpRight,
+  BellRing
 } from 'lucide-react';
 import { CompanyCode, COMPANIES } from '@/lib/types';
 
@@ -257,7 +258,21 @@ export default function Sidebar() {
           </div>
 
           {/* User Profile Footer (Always Docked at Bottom) */}
-          <div className="p-2.5 border-t border-[var(--sidebar-border)] bg-[var(--sidebar-box-bg)]">
+          <div
+            className="p-2.5 border-t border-[var(--sidebar-border)] bg-[var(--sidebar-box-bg)] space-y-2"
+            style={{ paddingBottom: 'max(0.625rem, env(safe-area-inset-bottom))' }}
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setMobileOpen(false);
+                window.dispatchEvent(new CustomEvent('open-push-notifications'));
+              }}
+              className="w-full min-h-[44px] px-2.5 py-1.5 rounded-lg border border-[#C8A96A]/45 bg-[#C8A96A]/15 hover:bg-[#C8A96A]/25 text-[#F2DCAB] flex items-center justify-center gap-2 text-xs font-bold transition-colors cursor-pointer"
+            >
+              <BellRing className="h-4 w-4 text-[#C8A96A]" />
+              <span>Push Notifications</span>
+            </button>
             <div className="flex items-center gap-2 rounded-lg p-1.5 bg-[var(--sidebar-bg)] border border-[var(--sidebar-border)]">
               <div className="h-8 w-8 rounded-full overflow-hidden border border-[#C8A96A]/80 bg-[#0A1628] shadow-sm flex items-center justify-center shrink-0">
                 <img src="/logos/master-crm-icon.png" alt="Syed Akramul Hassan" className="h-full w-full object-cover" />

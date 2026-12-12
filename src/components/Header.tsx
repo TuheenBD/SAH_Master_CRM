@@ -30,12 +30,15 @@ import {
   Clock,
   AlertTriangle,
   Calendar,
-  ExternalLink
+  ExternalLink,
+  BellRing,
+  X
 } from 'lucide-react';
 import { CompanyCode, COMPANIES, isRenewalDue, getDaysUntilExpiration, DocumentRecord } from '@/lib/types';
 import { INITIAL_DOCUMENTS } from '@/lib/mock-data';
 import { useTheme, THEMES } from '@/lib/theme';
 import { isAudioEnabled, toggleAudioEnabled } from '@/lib/sound';
+import { PushNotificationManager } from '@/components/PushNotificationManager';
 
 export default function Header() {
   const pathname = usePathname();
@@ -49,6 +52,7 @@ export default function Header() {
   const [quickActionOpen, setQuickActionOpen] = useState(false);
   const [themeDropdownOpen, setThemeDropdownOpen] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
+  const [pushModalOpen, setPushModalOpen] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [pendingTasks, setPendingTasks] = useState<any[]>([]);
   const [expiringDocs, setExpiringDocs] = useState<{ id: string; title: string; companyCode: string; daysLeft: number; expiryDate: string }[]>([]);
@@ -62,7 +66,18 @@ export default function Header() {
       }
     };
     window.addEventListener('sound-toggle-change', onSoundChange);
-    return () => window.removeEventListener('sound-toggle-change', onSoundChange);
+    const onOpenPush = () => {
+      setNotificationOpen(false);
+      setPushModalOpen(true);
+    };
+    window.addEventListener('open-push-notifications', onOpenPush);
+    if (window.location.hash === '#notifications') {
+      setPushModalOpen(true);
+    }
+    return () => {
+      window.removeEventListener('sound-toggle-change', onSoundChange);
+      window.removeEventListener('open-push-notifications', onOpenPush);
+    };
   }, []);
 
   // Sync Pending Tasks count and Expiring Documents (30-day renewal threshold)
@@ -619,23 +634,36 @@ export default function Header() {
                   </div>
 
                   {/* Footer Quick Links */}
-                  <div className="border-t border-[#2C5240] pt-2 flex items-center justify-between px-1 text-[11px]">
-                    <Link
-                      href="/documents"
-                      onClick={() => setNotificationOpen(false)}
-                      className="text-[#C8A96A] hover:underline flex items-center gap-1 font-semibold"
+                  <div className="border-t border-[#2C5240] pt-2.5 space-y-2 px-1 text-[11px]">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setNotificationOpen(false);
+                        setPushModalOpen(true);
+                      }}
+                      className="w-full min-h-[44px] rounded-xl border border-[#C8A96A]/45 bg-[#C8A96A]/15 hover:bg-[#C8A96A]/25 text-[#F2DCAB] font-bold flex items-center justify-center gap-2 cursor-pointer"
                     >
-                      <span>Document Center</span>
-                      <ExternalLink className="h-3 w-3" />
-                    </Link>
-                    <Link
-                      href="/calendar"
-                      onClick={() => setNotificationOpen(false)}
-                      className="text-[#CFE0D5] hover:text-white flex items-center gap-1 font-semibold"
-                    >
-                      <span>Calendar & Tasks</span>
-                      <ExternalLink className="h-3 w-3" />
-                    </Link>
+                      <BellRing className="h-4 w-4 text-[#C8A96A]" />
+                      <span>Manage iOS / Android Push Alerts</span>
+                    </button>
+                    <div className="flex items-center justify-between">
+                      <Link
+                        href="/documents"
+                        onClick={() => setNotificationOpen(false)}
+                        className="text-[#C8A96A] hover:underline flex items-center gap-1 font-semibold"
+                      >
+                        <span>Document Center</span>
+                        <ExternalLink className="h-3 w-3" />
+                      </Link>
+                      <Link
+                        href="/calendar"
+                        onClick={() => setNotificationOpen(false)}
+                        className="text-[#CFE0D5] hover:text-white flex items-center gap-1 font-semibold"
+                      >
+                        <span>Calendar & Tasks</span>
+                        <ExternalLink className="h-3 w-3" />
+                      </Link>
+                    </div>
                   </div>
                 </div>
               </>
@@ -654,6 +682,33 @@ export default function Header() {
           </button>
         </div>
       </div>
+
+      {pushModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+          onClick={() => setPushModalOpen(false)}
+        >
+          <div
+            className="w-full max-w-lg rounded-2xl border border-[#2C5240] bg-[#0E1F18] p-4 shadow-2xl space-y-3"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#C8A96A]">
+                ArielMC™ CRM Notification Settings
+              </span>
+              <button
+                type="button"
+                onClick={() => setPushModalOpen(false)}
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-[#CFE0D5] hover:text-white hover:bg-white/10 cursor-pointer"
+                aria-label="Close push settings"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <PushNotificationManager />
+          </div>
+        </div>
+      )}
     </header>
   );
 }

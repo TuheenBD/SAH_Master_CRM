@@ -5,6 +5,7 @@ import Header from '@/components/Header';
 import SoundAndGlassProvider from '@/components/SoundAndGlassProvider';
 import { ThemeProvider } from '@/lib/theme';
 import AuthGuard from '@/components/auth/AuthGuard';
+import { ServiceWorkerRegistrar } from '@/components/ServiceWorkerRegistrar';
 import './globals.css';
 
 export const viewport: Viewport = {
@@ -51,6 +52,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen antialiased selection:bg-emerald-600 selection:text-white bg-[var(--main-bg)] text-[var(--main-text)]">
         <ThemeProvider>
+          <ServiceWorkerRegistrar />
           <SoundAndGlassProvider />
           <AuthGuard>
             <div className="min-h-screen w-full flex flex-col lg:flex-row max-w-[100vw] overflow-x-hidden">
