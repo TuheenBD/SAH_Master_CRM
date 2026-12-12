@@ -1,7 +1,7 @@
 {
-  "name": "ArielMC™ CRM",
-  "short_name": "ArielMC CRM",
-  "description": "ArielMC™ Master CRM — © Ariel Marketing & Communications Limited",
+  "name": "Master CRM",
+  "short_name": "Master CRM",
+  "description": "Founder-Only Master CRM (tuheen@arielmc.com) — Bizman, Adpro, Linda Resort & ArielMC",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#F4F6F4",

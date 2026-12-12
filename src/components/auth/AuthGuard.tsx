@@ -13,7 +13,6 @@ import {
   ArrowRight,
   ArrowLeft,
   Mail,
-  UserPlus,
   LogOut,
 } from 'lucide-react';
 import { playClickSound } from '@/lib/sound';
@@ -34,7 +33,7 @@ const AuthContext = createContext<AuthContextType>({
 
 export const useAuth = () => useContext(AuthContext);
 
-type AuthMode = 'LOGIN' | '2FA' | 'REGISTER' | 'PENDING_APPROVAL';
+type AuthMode = 'LOGIN' | '2FA' | 'PENDING_APPROVAL';
 
 export default function AuthGuard({ children }: { children: React.ReactNode }) {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
@@ -56,13 +55,6 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
   const [unlockPw, setUnlockPw] = useState<string>('');
   const [unlockErr, setUnlockErr] = useState<string>('');
   const staySignedInRef = React.useRef<() => void>(() => {});
-
-  // Register Request Fields (no role selection: Super Admin assigns roles on approval)
-  const [regName, setRegName] = useState<string>('');
-  const [regEmail, setRegEmail] = useState<string>('');
-  const [regDesignation, setRegDesignation] = useState<string>('');
-  const [regPassword, setRegPassword] = useState<string>('');
-  const [regConfirm, setRegConfirm] = useState<string>('');
 
   const lockVault = async (isTimeout = false) => {
     try {
@@ -326,52 +318,6 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const handleRegisterSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    playClickSound();
-    setErrorMessage('');
-    setStatusMessage('');
-
-    if (regPassword.length < 10) {
-      setErrorMessage('Password must be at least 10 characters.');
-      return;
-    }
-    if (regPassword !== regConfirm) {
-      setErrorMessage('Passwords do not match.');
-      return;
-    }
-
-    setSubmitting(true);
-    try {
-      const res = await fetch('/api/auth/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          fullName: regName.trim(),
-          email: regEmail.trim(),
-          designation: regDesignation.trim(),
-          password: regPassword,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data.ok) {
-        setErrorMessage(data?.error || 'Unable to submit request.');
-        return;
-      }
-      setRegPassword('');
-      setRegConfirm('');
-      setStatusMessage(
-        data.message ||
-          'Request submitted. Waiting for Super Admin Approval (Syed Akramul Hassan).'
-      );
-      setMode('PENDING_APPROVAL');
-    } catch {
-      setErrorMessage('Failed to submit access request.');
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
   if (isLoading) {
     return (
       <div className="min-h-screen bg-[#0D1F17] flex items-center justify-center text-[#C8A96A] text-sm font-mono">
@@ -490,7 +436,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
           </div>
           <div className="flex items-center gap-2 text-[10px] font-mono text-[#C8A96A]/80">
             <Shield className="h-3.5 w-3.5 text-[#C8A96A]" />
-            <span className="hidden sm:inline">SUPER ADMIN APPROVAL REQUIRED</span>
+            <span className="hidden sm:inline">FOUNDER ONLY · TUHEEN@ARIELMC.COM</span>
           </div>
         </div>
 
@@ -504,41 +450,16 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
 
             <div>
               <div className="text-[10px] font-serif uppercase tracking-widest text-[#C8A96A] font-bold">
-                SYED AKRAMUL HASSAN &bull; MASTER CRM
+                SYED AKRAMUL HASSAN &bull; PRIVATE EXECUTIVE VAULT
               </div>
               <h1 className="text-2xl font-black tracking-tight text-white mt-1">
-                ArielMC <span className="text-[#C8A96A]">CRM</span>
+                Master <span className="text-[#C8A96A]">CRM</span>
               </h1>
+              <p className="text-[11px] text-[#9BB1A6] mt-1">
+                Strictly restricted to <span className="text-[#C8A96A] font-semibold">tuheen@arielmc.com</span>. Staff must use{' '}
+                <a href="https://crm.arielmc.com" className="underline text-[#C8A96A]">ArielMC™ CRM</a> via Staff Portal.
+              </p>
             </div>
-
-            {mode !== '2FA' && mode !== 'PENDING_APPROVAL' && (
-              <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#091510] border border-[#2C5240] text-xs">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMode('LOGIN');
-                    setErrorMessage('');
-                  }}
-                  className={`min-h-[44px] py-2 rounded-lg font-bold transition ${
-                    mode === 'LOGIN' ? 'bg-[#C8A96A] text-[#0D1F17]' : 'text-[#9BB1A6] hover:text-white'
-                  }`}
-                >
-                  Sign In
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMode('REGISTER');
-                    setErrorMessage('');
-                  }}
-                  className={`min-h-[44px] py-2 rounded-lg font-bold transition ${
-                    mode === 'REGISTER' ? 'bg-[#C8A96A] text-[#0D1F17]' : 'text-[#9BB1A6] hover:text-white'
-                  }`}
-                >
-                  Request Access
-                </button>
-              </div>
-            )}
 
             {timeoutNotice && (
               <div className="flex items-start gap-2 text-left text-xs text-amber-200 bg-amber-950/60 border border-amber-700/60 p-3 rounded-xl">
@@ -557,7 +478,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
             {mode === 'LOGIN' && (
               <form onSubmit={handleLoginSubmit} className="space-y-4 text-left">
                 <div>
-                  <label className="block text-[11px] font-bold text-[#9BB1A6] mb-1">Corporate Email</label>
+                  <label className="block text-[11px] font-bold text-[#9BB1A6] mb-1">Founder Email</label>
                   <div className="relative">
                     <Mail className="h-4 w-4 text-[#6B7269] absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
@@ -566,7 +487,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
                       autoComplete="username"
                       value={emailInput}
                       onChange={(e) => setEmailInput(e.target.value)}
-                      placeholder="name@arielmc.com"
+                      placeholder="tuheen@arielmc.com"
                       className="w-full min-h-[46px] rounded-xl border border-[#2C5240] bg-[#091510] p-3 pl-9 text-base md:text-sm text-white focus:border-[#C8A96A] focus:outline-none"
                     />
                   </div>
@@ -649,63 +570,6 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
                 >
                   <ArrowLeft className="h-3 w-3" />
                   <span>Back to Sign In</span>
-                </button>
-              </form>
-            )}
-
-            {mode === 'REGISTER' && (
-              <form onSubmit={handleRegisterSubmit} className="space-y-3 text-left">
-                <div className="p-2.5 rounded-xl bg-amber-950/50 border border-amber-700/60 text-amber-200 text-[11px]">
-                  All requests remain locked until approved by <strong>Syed Akramul Hassan (Super Admin)</strong>.
-                </div>
-                <input
-                  type="text"
-                  required
-                  value={regName}
-                  onChange={(e) => setRegName(e.target.value)}
-                  placeholder="Full Name *"
-                  className="w-full rounded-xl border border-[#2C5240] bg-[#091510] p-2.5 text-xs text-white"
-                />
-                <input
-                  type="email"
-                  required
-                  value={regEmail}
-                  onChange={(e) => setRegEmail(e.target.value)}
-                  placeholder="Corporate Email *"
-                  className="w-full rounded-xl border border-[#2C5240] bg-[#091510] p-2.5 text-xs text-white"
-                />
-                <input
-                  type="text"
-                  value={regDesignation}
-                  onChange={(e) => setRegDesignation(e.target.value)}
-                  placeholder="Designation (optional)"
-                  className="w-full rounded-xl border border-[#2C5240] bg-[#091510] p-2.5 text-xs text-white"
-                />
-                <input
-                  type="password"
-                  required
-                  minLength={10}
-                  value={regPassword}
-                  onChange={(e) => setRegPassword(e.target.value)}
-                  placeholder="Password (min 10 characters) *"
-                  className="w-full rounded-xl border border-[#2C5240] bg-[#091510] p-2.5 text-xs text-white"
-                />
-                <input
-                  type="password"
-                  required
-                  minLength={10}
-                  value={regConfirm}
-                  onChange={(e) => setRegConfirm(e.target.value)}
-                  placeholder="Confirm Password *"
-                  className="w-full rounded-xl border border-[#2C5240] bg-[#091510] p-2.5 text-xs text-white"
-                />
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="w-full py-3 rounded-xl bg-[#C8A96A] hover:bg-[#DBBA7A] disabled:opacity-50 text-[#0D1F17] font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2"
-                >
-                  <UserPlus className="h-4 w-4" />
-                  <span>{submitting ? 'Submitting...' : 'Submit for Super Admin Approval'}</span>
                 </button>
               </form>
             )}

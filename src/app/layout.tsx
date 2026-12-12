@@ -19,12 +19,12 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: 'ArielMC™ CRM | Global B2B Pipeline',
-  description: 'ArielMC™ Master CRM — © Ariel Marketing & Communications Limited',
+  title: 'Master CRM | Founder Executive Vault',
+  description: 'Master CRM (Founder Only · tuheen@arielmc.com) — Bizman, Adpro, Linda Resort & ArielMC',
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,
-    title: 'ArielMC™ CRM',
+    title: 'Master CRM',
     statusBarStyle: 'black-translucent',
   },
   icons: {

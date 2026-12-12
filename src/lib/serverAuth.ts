@@ -48,8 +48,14 @@ const NON_ADMIN_ROLES: EnterpriseRole[] = [
 
 const VALID_APPS: AppId[] = ['erp', 'crm', 'portal', 'saas'];
 
+export const MASTER_CRM_OWNER_EMAIL = 'tuheen@arielmc.com';
+
+export function isMasterCrmOwnerEmail(email: string | undefined | null): boolean {
+  return String(email || '').trim().toLowerCase() === MASTER_CRM_OWNER_EMAIL;
+}
+
 export function getSuperAdminEmails(): string[] {
-  const raw = process.env.SUPERADMIN_EMAILS || 'tuheen@arielmc.com,tuheenbd@gmail.com';
+  const raw = process.env.SUPERADMIN_EMAILS || MASTER_CRM_OWNER_EMAIL;
   return raw
     .split(',')
     .map((e) => e.trim().toLowerCase())
@@ -329,12 +335,33 @@ export async function verifySessionFromRequest(
   if (!profile) {
     profile = await ensureInitialProfileForAuthUser(cfg.url, cfg.serviceKey, authUser, appId);
   }
+
   if (!profile) {
     return {
       authenticated: false,
       status: 'PENDING_APPROVAL',
       user: null,
       message: 'Profile not provisioned. Waiting for Super Admin Approval (Syed Akramul Hassan).',
+    };
+  }
+  if (!isMasterCrmOwnerEmail(profile.email)) {
+    return {
+      authenticated: false,
+      status: 'FORBIDDEN',
+      user: null,
+      message:
+        'Master CRM is strictly restricted to Founder tuheen@arielmc.com. Staff personnel must use ArielMC™ CRM via portal.arielmc.com.',
+    };
+  }
+
+  // Master CRM (Bizman & Linda Resort data) is strictly restricted to Founder tuheen@arielmc.com ONLY.
+  if (!isMasterCrmOwnerEmail(profile.email)) {
+    return {
+      authenticated: false,
+      status: 'FORBIDDEN',
+      user: null,
+      message:
+        'Master CRM is strictly restricted to Founder tuheen@arielmc.com. Staff personnel must use ArielMC™ CRM via portal.arielmc.com.',
     };
   }
 
@@ -484,6 +511,16 @@ export async function loginWithPassword(
     };
   }
 
+  if (!isMasterCrmOwnerEmail(normalizedEmail)) {
+    return {
+      ok: false,
+      statusCode: 403,
+      status: 'FORBIDDEN',
+      error:
+        'Master CRM is strictly restricted to Founder tuheen@arielmc.com. Staff personnel must use ArielMC™ CRM via portal.arielmc.com.',
+    };
+  }
+
   const tokenRes = await fetch(`${cfg.url}/auth/v1/token?grant_type=password`, {
     method: 'POST',
     headers: {
@@ -520,6 +557,16 @@ export async function loginWithPassword(
   let profile = await fetchProfileById(cfg.url, cfg.serviceKey, authUser.id);
   if (!profile) {
     profile = await ensureInitialProfileForAuthUser(cfg.url, cfg.serviceKey, authUser, appId);
+  }
+
+  if (!profile || !isMasterCrmOwnerEmail(profile.email)) {
+    return {
+      ok: false,
+      statusCode: 403,
+      status: 'FORBIDDEN',
+      error:
+        'Master CRM is strictly restricted to Founder tuheen@arielmc.com. Staff personnel must use ArielMC™ CRM via portal.arielmc.com.',
+    };
   }
 
   if (!profile || profile.approval_status === 'PENDING') {
@@ -630,7 +677,14 @@ export async function verifyMfaChallenge(
   }
 
   const profile = await fetchProfileById(cfg.url, cfg.serviceKey, authUser.id);
-  if (!profile || profile.approval_status !== 'APPROVED') {
+  if (!profile || !isMasterCrmOwnerEmail(profile.email)) {
+    return {
+      ok: false,
+      statusCode: 403,
+      error: 'Master CRM is strictly restricted to Founder tuheen@arielmc.com.',
+    };
+  }
+  if (profile.approval_status !== 'APPROVED') {
     return { ok: false, statusCode: 403, error: 'Account is not approved for entry.' };
   }
 
@@ -655,144 +709,13 @@ export async function registerPendingUser(input: {
   department?: string;
   requestedApp: AppId;
 }): Promise<{ ok: boolean; statusCode: number; status: string; message?: string; error?: string }> {
-  const cfg = getSupabaseAuthConfig();
-  if (!cfg.configured) {
-    return {
-      ok: false,
-      statusCode: 503,
-      status: 'NOT_CONFIGURED',
-      error: 'Authentication backend is not configured on this server.',
-    };
-  }
-
-  const fullName = (input.fullName || '').trim();
-  const email = (input.email || '').trim().toLowerCase();
-  const password = input.password || '';
-
-  if (!fullName || !/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(email)) {
-    return {
-      ok: false,
-      statusCode: 400,
-      status: 'INVALID_INPUT',
-      error: 'Provide your full name and a valid corporate email address.',
-    };
-  }
-
-  if (password.length < 10) {
-    return {
-      ok: false,
-      statusCode: 400,
-      status: 'WEAK_PASSWORD',
-      error: 'Password must be at least 10 characters long.',
-    };
-  }
-
-  // Never allow web registration for Super Admin email or Admin role
-  if (isSuperAdminEmail(email)) {
-    return {
-      ok: false,
-      statusCode: 403,
-      status: 'FORBIDDEN',
-      error: 'This email is reserved for the Super Admin and cannot be registered via public signup.',
-    };
-  }
-
-  // Check if profile already exists
-  const existingRes = await fetch(
-    `${cfg.url}/rest/v1/enterprise_profiles?email=eq.${encodeURIComponent(email)}&limit=1`,
-    {
-      headers: {
-        apikey: cfg.serviceKey,
-        Authorization: `Bearer ${cfg.serviceKey}`,
-      },
-      cache: 'no-store',
-    }
-  );
-  if (existingRes.ok) {
-    const existingRows = await existingRes.json();
-    if (Array.isArray(existingRows) && existingRows.length > 0) {
-      const st = existingRows[0].approval_status;
-      if (st === 'PENDING') {
-        return {
-          ok: true,
-          statusCode: 200,
-          status: 'PENDING_APPROVAL',
-          message: 'Your request is already pending Super Admin Approval (Syed Akramul Hassan).',
-        };
-      }
-      return {
-        ok: false,
-        statusCode: 409,
-        status: 'ALREADY_EXISTS',
-        error: 'An account with this email already exists. Please sign in.',
-      };
-    }
-  }
-
-  const createRes = await fetch(`${cfg.url}/auth/v1/admin/users`, {
-    method: 'POST',
-    headers: {
-      apikey: cfg.serviceKey,
-      Authorization: `Bearer ${cfg.serviceKey}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      email,
-      password,
-      email_confirm: true,
-      user_metadata: {
-        full_name: fullName,
-        phone: (input.phone || '').trim(),
-        designation: (input.designation || '').trim(),
-        department: (input.department || 'GENERAL').trim(),
-      },
-    }),
-    cache: 'no-store',
-  });
-
-  if (!createRes.ok) {
-    const errBody = await createRes.json().catch(() => ({}));
-    return {
-      ok: false,
-      statusCode: 400,
-      status: 'SIGNUP_FAILED',
-      error: errBody?.msg || errBody?.message || 'Unable to submit registration request.',
-    };
-  }
-
-  const createdUser = await createRes.json();
-  const profilePayload = {
-    id: createdUser.id,
-    email,
-    full_name: fullName,
-    phone: (input.phone || '').trim(),
-    designation: (input.designation || '').trim(),
-    department: (input.department || 'GENERAL').trim(),
-    role: 'VIEWER',
-    approval_status: 'PENDING',
-    allowed_apps: [],
-    entity_access: ['ARIEL_BD'],
-    requested_app: input.requestedApp,
-  };
-
-  await fetch(`${cfg.url}/rest/v1/enterprise_profiles`, {
-    method: 'POST',
-    headers: {
-      apikey: cfg.serviceKey,
-      Authorization: `Bearer ${cfg.serviceKey}`,
-      'Content-Type': 'application/json',
-      Prefer: 'resolution=merge-duplicates',
-    },
-    body: JSON.stringify(profilePayload),
-    cache: 'no-store',
-  });
-
+  void input;
   return {
-    ok: true,
-    statusCode: 201,
-    status: 'PENDING_APPROVAL',
-    message:
-      'Registration submitted. Access remains locked until approved by Super Admin (Syed Akramul Hassan).',
+    ok: false,
+    statusCode: 403,
+    status: 'FORBIDDEN',
+    error:
+      'Staff registration is disabled on Master CRM (restricted to Founder tuheen@arielmc.com only). Staff must request access via portal.arielmc.com.',
   };
 }
 
