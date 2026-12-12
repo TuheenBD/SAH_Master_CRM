@@ -23,6 +23,7 @@ import {
   X, 
   Sparkles,
   Lock,
+  LogOut,
   Sun,
   ArrowUpRight 
 } from 'lucide-react';
@@ -95,10 +96,13 @@ export default function Sidebar() {
       )}
 
       {/* Persistent Left Sidebar: Dark Themed (Non-scrollable, fits viewport) */}
-      <aside className={`
+      <aside
+        className={`
         fixed inset-y-0 left-0 z-50 w-64 border-r border-[var(--sidebar-border)] bg-[var(--sidebar-bg)] text-white flex flex-col justify-between transition-transform duration-200 ease-in-out shadow-2xl h-screen overflow-hidden
         ${mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
-      `}>
+      `}
+        style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)' }}
+      >
         <div className="flex flex-col h-full justify-between overflow-hidden">
           {/* Top Section: Brand Header & Active Context */}
           <div>
@@ -125,10 +129,11 @@ export default function Sidebar() {
                   </span>
                   <button
                     onClick={() => setMobileOpen(false)}
-                    className="lg:hidden p-1 rounded-md text-[var(--sidebar-muted)] hover:text-white hover:bg-[var(--sidebar-hover)]"
+                    aria-label="Close Menu"
+                    className="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-md text-[var(--sidebar-muted)] hover:text-white hover:bg-[var(--sidebar-hover)]"
                     title="Close Menu"
                   >
-                    <X className="h-4 w-4" />
+                    <X className="h-5 w-5" />
                   </button>
                 </div>
               </div>
@@ -265,17 +270,18 @@ export default function Sidebar() {
                 </div>
               </div>
 
-              {/* Quick Lock Button */}
+              {/* Quick Sign Out / Lock Button */}
               <button
                 type="button"
                 onClick={() => {
                   setMobileOpen(false);
                   window.dispatchEvent(new CustomEvent('lock-crm-vault'));
                 }}
-                title="Lock Executive Vault"
-                className="p-1.5 rounded-lg border border-[var(--sidebar-border)] bg-[var(--sidebar-box-bg)] hover:bg-rose-950/70 text-[#C8A96A] hover:text-rose-300 transition-colors shrink-0"
+                title="Sign Out & Lock Executive Vault"
+                className="min-h-[44px] px-2.5 py-1.5 rounded-lg border border-rose-800/70 bg-rose-950/50 hover:bg-rose-900/70 text-rose-200 flex items-center gap-1.5 text-xs font-bold transition-colors shrink-0"
               >
-                <Lock className="h-3.5 w-3.5" />
+                <LogOut className="h-3.5 w-3.5" />
+                <span>Sign Out</span>
               </button>
             </div>
           </div>

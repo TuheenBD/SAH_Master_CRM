@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Suspense } from 'react';
 import Sidebar from '@/components/Sidebar';
 import Header from '@/components/Header';
@@ -7,16 +7,36 @@ import { ThemeProvider } from '@/lib/theme';
 import AuthGuard from '@/components/auth/AuthGuard';
 import './globals.css';
 
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#1F3A2E' },
+    { media: '(prefers-color-scheme: dark)', color: '#091510' },
+  ],
+};
+
 export const metadata: Metadata = {
-  title: 'Syed Akramul Hassan - Personal CRM',
-  description: 'Syed Akramul Hassan - Personal CRM',
+  title: 'ArielMC™ CRM | Global B2B Pipeline',
+  description: 'ArielMC™ Master CRM — © Ariel Marketing & Communications Limited',
   manifest: '/manifest.json',
+  appleWebApp: {
+    capable: true,
+    title: 'ArielMC™ CRM',
+    statusBarStyle: 'black-translucent',
+  },
   icons: {
-    icon: '/logos/master-crm-icon.png',
-    shortcut: '/logos/master-crm-icon.png',
-    apple: '/logos/master-crm-icon.png',
+    icon: [
+      { url: '/icons/crm-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/icons/crm-512.png', sizes: '512x512', type: 'image/png' },
+    ],
+    shortcut: '/icons/crm-192.png',
+    apple: [{ url: '/icons/crm-180.png', sizes: '180x180', type: 'image/png' }],
   },
 };
+
+const MODE_AND_PWA_INIT = `(function(){try{var d=document.documentElement;var cm=(document.cookie.match(/(?:^|; )arielmc_shared_mode=([^;]+)/)||[])[1];var sm=localStorage.getItem('arielmc_crm_mode');var mode=(cm&&decodeURIComponent(cm))||sm||'system';var eff=(mode==='dark'||mode==='light')?mode:(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');d.setAttribute('data-mode',eff);d.classList.toggle('dark',eff==='dark');d.style.colorScheme=eff;var st=Boolean(window.navigator&&window.navigator.standalone)||(window.matchMedia&&(window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: fullscreen)').matches));if(st){var lk=sessionStorage.getItem('arielmc_mcrm_locked_v1');if(!lk||lk==='1'){d.dataset.pwaLocked='1';sessionStorage.setItem('arielmc_mcrm_locked_v1','1');}}}catch(e){}})();`;
 
 export default function RootLayout({
   children,
@@ -24,7 +44,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: MODE_AND_PWA_INIT }} />
+        <meta name="mobile-web-app-capable" content="yes" />
+      </head>
       <body className="min-h-screen antialiased selection:bg-emerald-600 selection:text-white bg-[var(--main-bg)] text-[var(--main-text)]">
         <ThemeProvider>
           <SoundAndGlassProvider />

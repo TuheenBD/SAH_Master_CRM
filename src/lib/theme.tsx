@@ -79,17 +79,24 @@ export const THEMES: ThemeOption[] = [
   },
 ];
 
+export type AppearanceMode = 'light' | 'dark' | 'system';
+
 interface ThemeContextType {
   currentTheme: ThemeId;
   setTheme: (id: ThemeId) => void;
+  appearanceMode: AppearanceMode;
+  setAppearanceMode: (m: AppearanceMode) => void;
 }
 
 const ThemeContext = createContext<ThemeContextType>({
   currentTheme: 'arielmc-erp',
   setTheme: () => {},
+  appearanceMode: 'light',
+  setAppearanceMode: () => {},
 });
 
 const SHARED_THEME_COOKIE = 'arielmc_shared_theme';
+const SHARED_MODE_COOKIE = 'arielmc_shared_mode';
 
 function toMasterTheme(shared: string | null | undefined): ThemeId | null {
   if (!shared) return null;
@@ -137,6 +144,29 @@ function writeSharedThemeCookie(id: ThemeId): void {
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [currentTheme, setCurrentTheme] = useState<ThemeId>('arielmc-erp');
+  const [appearanceMode, setAppearanceModeState] = useState<AppearanceMode>('light');
+
+  const applyModeDom = (mode: AppearanceMode, writeCookie = false) => {
+    if (typeof document === 'undefined') return;
+    const eff =
+      mode === 'dark' || mode === 'light'
+        ? mode
+        : typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches
+          ? 'dark'
+          : 'light';
+    document.documentElement.setAttribute('data-mode', eff);
+    document.documentElement.classList.toggle('dark', eff === 'dark');
+    document.documentElement.style.colorScheme = eff;
+    try { localStorage.setItem('arielmc_crm_mode', mode); } catch {}
+    if (writeCookie) {
+      const host = typeof window !== 'undefined' ? window.location.hostname.toLowerCase() : '';
+      const isArielmc = host === 'arielmc.com' || host.endsWith('.arielmc.com');
+      const attrs = [`${SHARED_MODE_COOKIE}=${encodeURIComponent(mode)}`, 'path=/', 'max-age=31536000', 'SameSite=Lax'];
+      if (isArielmc) attrs.push('domain=.arielmc.com', 'Secure');
+      else if (typeof window !== 'undefined' && window.location.protocol === 'https:') attrs.push('Secure');
+      document.cookie = attrs.join('; ');
+    }
+  };
 
   useEffect(() => {
     const applyResolved = () => {
@@ -145,16 +175,28 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         setCurrentTheme(fromCookie);
         localStorage.setItem('master_crm_theme', fromCookie);
         document.documentElement.setAttribute('data-theme', fromCookie);
-        return;
-      }
-      const saved = localStorage.getItem('master_crm_theme') as ThemeId;
-      if (saved && THEMES.some((t) => t.id === saved)) {
-        setCurrentTheme(saved);
-        document.documentElement.setAttribute('data-theme', saved);
       } else {
-        setCurrentTheme('arielmc-erp');
-        document.documentElement.setAttribute('data-theme', 'arielmc-erp');
+        const saved = localStorage.getItem('master_crm_theme') as ThemeId;
+        if (saved && THEMES.some((t) => t.id === saved)) {
+          setCurrentTheme(saved);
+          document.documentElement.setAttribute('data-theme', saved);
+        } else {
+          setCurrentTheme('arielmc-erp');
+          document.documentElement.setAttribute('data-theme', 'arielmc-erp');
+        }
       }
+      const parts = document.cookie ? document.cookie.split('; ') : [];
+      let cookieMode: AppearanceMode | null = null;
+      for (const p of parts) {
+        const eq = p.indexOf('=');
+        if (eq > 0 && p.slice(0, eq).trim() === SHARED_MODE_COOKIE) {
+          const val = decodeURIComponent(p.slice(eq + 1).trim());
+          if (val === 'light' || val === 'dark' || val === 'system') cookieMode = val;
+        }
+      }
+      const resolvedMode = cookieMode || (localStorage.getItem('arielmc_crm_mode') as AppearanceMode) || 'light';
+      setAppearanceModeState(resolvedMode);
+      applyModeDom(resolvedMode, false);
     };
     applyResolved();
     const onVisibility = () => {
@@ -175,8 +217,13 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     writeSharedThemeCookie(id);
   };
 
+  const setAppearanceMode = (m: AppearanceMode) => {
+    setAppearanceModeState(m);
+    applyModeDom(m, true);
+  };
+
   return (
-    <ThemeContext.Provider value={{ currentTheme, setTheme }}>
+    <ThemeContext.Provider value={{ currentTheme, setTheme, appearanceMode, setAppearanceMode }}>
       {children}
     </ThemeContext.Provider>
   );

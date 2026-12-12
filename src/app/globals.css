@@ -8,6 +8,28 @@
   }
 }
 
+html[data-pwa-locked="1"] body > * {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+html[data-mode="dark"] {
+  --main-bg: #091510 !important;
+  --main-card: #12231B !important;
+  --main-card-sub: #162B22 !important;
+  --main-border: #2C5240 !important;
+  --main-text: #F3F4F6 !important;
+  --main-muted: #B6C9BE !important;
+}
+
 /* ==============================================================================
    MASTER CRM MULTI-THEME ENGINE
    Rule: Side Panel & Header DARK | Main Window LIGHT
