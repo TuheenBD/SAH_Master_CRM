@@ -4,7 +4,8 @@
  */
 
 let audioCtx: AudioContext | null = null;
-let isSoundEnabled = true;
+// Opt-in hover sound feedback (default muted for Operate surface restraint)
+let isSoundEnabled = false;
 let lastSoundTime = 0;
 let lastTarget: EventTarget | null = null;
 

@@ -29,6 +29,9 @@ html[data-mode="dark"] {
   --main-border: #2C5240 !important;
   --main-text: #F3F4F6 !important;
   --main-muted: #B6C9BE !important;
+  --main-brand-green: #E8F3EC !important;
+  --main-brand-gold: #D4B77C !important;
+  --main-brand-gold-ink: #E6CB8F !important;
 }
 
 html[data-mode="dark"][data-theme="royal-blue"] {
@@ -38,6 +41,9 @@ html[data-mode="dark"][data-theme="royal-blue"] {
   --main-border: #253B61 !important;
   --main-text: #F3F4F6 !important;
   --main-muted: #BAC8DF !important;
+  --main-brand-green: #E2EDFF !important;
+  --main-brand-gold: #60C5FA !important;
+  --main-brand-gold-ink: #7DD3FC !important;
 }
 
 html[data-mode="dark"][data-theme="hydrangea"] {
@@ -47,6 +53,9 @@ html[data-mode="dark"][data-theme="hydrangea"] {
   --main-border: #421E52 !important;
   --main-text: #F3F4F6 !important;
   --main-muted: #D5C1DF !important;
+  --main-brand-green: #F3E8FF !important;
+  --main-brand-gold: #D8B4FE !important;
+  --main-brand-gold-ink: #E9D5FF !important;
 }
 
 html[data-mode="dark"][data-theme="california-beaches"] {
@@ -56,6 +65,9 @@ html[data-mode="dark"][data-theme="california-beaches"] {
   --main-border: #214554 !important;
   --main-text: #F3F4F6 !important;
   --main-muted: #B6CDD6 !important;
+  --main-brand-green: #E6F6FC !important;
+  --main-brand-gold: #FFC778 !important;
+  --main-brand-gold-ink: #FFD599 !important;
 }
 
 html[data-mode="dark"][data-theme="stormy-morning"] {
@@ -65,6 +77,9 @@ html[data-mode="dark"][data-theme="stormy-morning"] {
   --main-border: #3A4A59 !important;
   --main-text: #F3F4F6 !important;
   --main-muted: #BDDDFC !important;
+  --main-brand-green: #E8F2FC !important;
+  --main-brand-gold: #93C5FD !important;
+  --main-brand-gold-ink: #BFDBFE !important;
 }
 
 html[data-mode="dark"][data-theme="ink-wash"] {
@@ -74,6 +89,9 @@ html[data-mode="dark"][data-theme="ink-wash"] {
   --main-border: #444949 !important;
   --main-text: #F3F4F6 !important;
   --main-muted: #CBCBCB !important;
+  --main-brand-green: #F5F5ED !important;
+  --main-brand-gold: #D4DCE4 !important;
+  --main-brand-gold-ink: #E5EBF0 !important;
 }
 
 html[data-mode="dark"][data-theme="fresh-peach"] {
@@ -83,6 +101,9 @@ html[data-mode="dark"][data-theme="fresh-peach"] {
   --main-border: #4E271F !important;
   --main-text: #FFF5F0 !important;
   --main-muted: #FFD3AC !important;
+  --main-brand-green: #FFE9DC !important;
+  --main-brand-gold: #E6BE7C !important;
+  --main-brand-gold-ink: #F2D399 !important;
 }
 
 html[data-mode="dark"][data-theme="mossy-hollow"] {
@@ -92,6 +113,9 @@ html[data-mode="dark"][data-theme="mossy-hollow"] {
   --main-border: #3C4125 !important;
   --main-text: #F4F6EC !important;
   --main-muted: #BAC095 !important;
+  --main-brand-green: #EEF2DE !important;
+  --main-brand-gold: #D4DE95 !important;
+  --main-brand-gold-ink: #E4ECB3 !important;
 }
 
 html[data-mode="dark"][data-theme="executive-dark"] {
@@ -101,6 +125,9 @@ html[data-mode="dark"][data-theme="executive-dark"] {
   --main-border: #334155 !important;
   --main-text: #F8FAFC !important;
   --main-muted: #94A3B8 !important;
+  --main-brand-green: #F1F5F9 !important;
+  --main-brand-gold: #38BDF8 !important;
+  --main-brand-gold-ink: #7DD3FC !important;
 }
 
 @media screen {
@@ -383,9 +410,10 @@ html[data-mode="dark"][data-theme="executive-dark"] {
   --main-card-sub: #F9FAF9;
   --main-border: #DDE3DD;
   --main-text: #1A1A1A;
-  --main-muted: #6B7269;
+  --main-muted: #556158;
   --main-brand-green: #1F3A2E;
   --main-brand-gold: #C8A96A;
+  --main-brand-gold-ink: #7A5B21;
 }
 
 /* 2. Ink Wash (#4A4A4A, #CBCBCB, #FFFFE3, #6D8196) */
@@ -410,9 +438,10 @@ html[data-mode="dark"][data-theme="executive-dark"] {
   --main-card-sub: #F4F3EB;
   --main-border: #DEDDCF;
   --main-text: #222426;
-  --main-muted: #6D8196;
-  --main-brand-green: #4A4A4A;
-  --main-brand-gold: #6D8196;
+  --main-muted: #506072;
+  --main-brand-green: #383B3E;
+  --main-brand-gold: #506072;
+  --main-brand-gold-ink: #445363;
 }
 
 /* 3. Fresh Peach (#FFD3AC, #FFB5AB, #E39A7B, #DBB06B) */
@@ -437,9 +466,10 @@ html[data-mode="dark"][data-theme="executive-dark"] {
   --main-card-sub: #FFF0E7;
   --main-border: #F2DED5;
   --main-text: #281C19;
-  --main-muted: #9E695D;
-  --main-brand-green: #8C4434;
+  --main-muted: #7D4B40;
+  --main-brand-green: #7A382A;
   --main-brand-gold: #DBB06B;
+  --main-brand-gold-ink: #7A5518;
 }
 
 /* 4. Stormy Morning (#6A89A7, #BDDDFC, #88BDF2, #384959) */
@@ -464,9 +494,10 @@ html[data-mode="dark"][data-theme="executive-dark"] {
   --main-card-sub: #E7EEF3;
   --main-border: #CFDFEA;
   --main-text: #1A2530;
-  --main-muted: #6A89A7;
-  --main-brand-green: #384959;
-  --main-brand-gold: #6A89A7;
+  --main-muted: #48637D;
+  --main-brand-green: #2B3B4A;
+  --main-brand-gold: #48637D;
+  --main-brand-gold-ink: #35506B;
 }
 
 /* 5. California Beaches (#FFC067, #66F4FF, #66C4FF, #7D99AA) */
@@ -491,9 +522,10 @@ html[data-mode="dark"][data-theme="executive-dark"] {
   --main-card-sub: #E7F3F8;
   --main-border: #CDE2EC;
   --main-text: #16232B;
-  --main-muted: #7D99AA;
-  --main-brand-green: #283F4E;
+  --main-muted: #466173;
+  --main-brand-green: #213745;
   --main-brand-gold: #FFC067;
+  --main-brand-gold-ink: #8C5512;
 }
 
 /* 6. Mossy Hollow (#636B2F, #BAC095, #D4DE95, #3D4127) */
@@ -518,9 +550,10 @@ html[data-mode="dark"][data-theme="executive-dark"] {
   --main-card-sub: #ECF0E4;
   --main-border: #DDE3D1;
   --main-text: #1C2013;
-  --main-muted: #636B2F;
+  --main-muted: #525925;
   --main-brand-green: #3D4127;
   --main-brand-gold: #636B2F;
+  --main-brand-gold-ink: #525925;
 }
 
 /* 7. Executive Obsidian */
@@ -545,9 +578,10 @@ html[data-mode="dark"][data-theme="executive-dark"] {
   --main-card-sub: #F1F5F9;
   --main-border: #E2E8F0;
   --main-text: #0F172A;
-  --main-muted: #64748B;
+  --main-muted: #475569;
   --main-brand-green: #0F172A;
-  --main-brand-gold: #38BDF8;
+  --main-brand-gold: #0284C7;
+  --main-brand-gold-ink: #0369A1;
 }
 
 /* 8. Royal Blue */
@@ -574,7 +608,8 @@ html[data-mode="dark"][data-theme="executive-dark"] {
   --main-text: #0F172A;
   --main-muted: #1E3A8A;
   --main-brand-green: #0F2B5C;
-  --main-brand-gold: #38BDF8;
+  --main-brand-gold: #0284C7;
+  --main-brand-gold-ink: #0F4C81;
 }
 
 /* 9. Hydrangea Indigo */
@@ -601,7 +636,8 @@ html[data-mode="dark"][data-theme="executive-dark"] {
   --main-text: #1E1033;
   --main-muted: #6B21A8;
   --main-brand-green: #27184A;
-  --main-brand-gold: #C084FC;
+  --main-brand-gold: #9333EA;
+  --main-brand-gold-ink: #6B21A8;
 }
 
 body {
@@ -788,7 +824,7 @@ main .text-\[\#1F3A2E\] {
 }
 
 main .text-\[\#C8A96A\] {
-  color: var(--main-brand-gold) !important;
+  color: var(--main-brand-gold-ink) !important;
 }
 
 main .border-\[\#1F3A2E\] {
@@ -842,25 +878,46 @@ main h3 {
   color: var(--main-brand-green) !important;
 }
 
-/* High Contrast Financial Indicators on Light Canvas */
-main .text-emerald-400 {
+/* High Contrast Financial Indicators on Light Canvas Only */
+html:not([data-mode="dark"]) main .text-emerald-400 {
   color: #1E6B3A !important;
 }
 
-main .text-rose-400 {
+html:not([data-mode="dark"]) main .text-rose-400 {
   color: #C5221F !important;
 }
 
-main .text-indigo-400 {
+html:not([data-mode="dark"]) main .text-indigo-400 {
   color: #4338CA !important;
 }
 
-main .text-orange-400 {
+html:not([data-mode="dark"]) main .text-orange-400 {
   color: #C25E00 !important;
 }
 
-main .text-amber-400 {
+html:not([data-mode="dark"]) main .text-amber-400 {
   color: #8A5A00 !important;
+}
+
+/* Bright Dark-Mode Accents for -400 utilities inside Dark Cards */
+html[data-mode="dark"] main .text-emerald-400 {
+  color: #6EE7B7 !important;
+}
+
+html[data-mode="dark"] main .text-rose-400 {
+  color: #FDA4AF !important;
+}
+
+html[data-mode="dark"] main .text-indigo-400 {
+  color: #A5B4FC !important;
+}
+
+html[data-mode="dark"] main .text-orange-400 {
+  color: #FDBA74 !important;
+}
+
+html[data-mode="dark"] main .text-amber-400 {
+  color: #FCD34D !important;
 }
 
 /* Ensure buttons and badges with dark backgrounds keep white or gold text */
@@ -987,22 +1044,29 @@ main button[class*="bg-slate-800"]:hover {
 }
 
 /* Inputs, Textareas & Selects in Light Canvas */
-main input,
-main textarea,
-main select {
+html:not([data-mode="dark"]) main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+html:not([data-mode="dark"]) main textarea,
+html:not([data-mode="dark"]) main select {
   background-color: #FFFFFF !important;
   border-color: var(--main-border) !important;
   color: var(--main-text) !important;
 }
 
-main input:focus,
-main textarea:focus,
-main select:focus {
-  outline: 2px solid var(--sidebar-border) !important;
+/* Global Accessible Keyboard Focus Ring */
+:focus-visible {
+  outline: 2px solid var(--main-brand-gold) !important;
+  outline-offset: 2px !important;
+}
+
+main input:focus-visible,
+main textarea:focus-visible,
+main select:focus-visible {
+  outline: 2px solid var(--main-brand-gold) !important;
+  outline-offset: 1px !important;
   border-color: var(--main-brand-green) !important;
 }
 
-/* Custom Scrollbars */
+/* Custom Scrollbars (Light & Dark Aware) */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -1011,27 +1075,26 @@ main select:focus {
   background: var(--main-bg);
 }
 ::-webkit-scrollbar-thumb {
-  background: #C4CFC4;
+  background: var(--main-border);
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #A0B2A0;
+  background: var(--main-muted);
 }
 
 /* ==============================================================================
-   PREMIUM GLASSMORPHISM onMouseOver (HOVER) EFFECTS FOR WHOLE CRM
+   OPERATE MODE RESTRAINED INTERACTION POLISH & REDUCED MOTION
    ============================================================================== */
 
-/* 1. Glass onMouseOver on All Buttons & Interactive Controls */
 button,
 a[role="button"],
 input[type="button"],
 input[type="submit"],
 .btn-glass {
-  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 0.22s cubic-bezier(0.16, 1, 0.3, 1),
-              background-color 0.22s ease !important;
+  transition: box-shadow 0.16s ease,
+              border-color 0.16s ease,
+              background-color 0.16s ease,
+              color 0.16s ease;
 }
 
 button:hover:not(:disabled),
@@ -1039,47 +1102,26 @@ a[role="button"]:hover,
 input[type="button"]:hover:not(:disabled),
 input[type="submit"]:hover:not(:disabled),
 .btn-glass:hover {
-  backdrop-filter: blur(8px) saturate(160%);
-  -webkit-backdrop-filter: blur(8px) saturate(160%);
-  transform: translateY(-1.5px);
-  box-shadow: 
-    0 8px 18px -4px rgba(31, 58, 46, 0.16),
-    0 0 0 1px rgba(255, 255, 255, 0.35) inset,
-    0 1px 3px 0 rgba(200, 169, 106, 0.25) !important;
+  box-shadow: 0 2px 8px -2px rgba(15, 36, 27, 0.16);
 }
 
-button:active:not(:disabled),
-a[role="button"]:active {
-  transform: translateY(0px) scale(0.99) !important;
-}
-
-/* 2. Glass onMouseOver on All Cards across the CRM */
 main .rounded-xl:not(button):not(input):not(table):not(tr):not(th):not(td):not(select):not([class*="h-4"]):not([class*="h-5"]):not([class*="h-6"]):not([class*="h-8"]):not([class*="h-9"]):not([class*="h-12"]):not([class*="h-14"]):not([class*="h-16"]),
 main .rounded-2xl:not(button):not(input):not(select),
 .glass-card,
 .card-hover {
-  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 0.28s cubic-bezier(0.16, 1, 0.3, 1),
-              backdrop-filter 0.28s ease !important;
+  transition: box-shadow 0.18s ease,
+              border-color 0.18s ease,
+              background-color 0.18s ease;
 }
 
-/* Light / White Cards Glass onMouseOver */
 main div.bg-white.rounded-xl:hover:not(button):not(a),
 main div[class*="bg-white"][class*="rounded-xl"]:hover:not(button):not(a),
 main div[class*="bg-white"][class*="rounded-2xl"]:hover:not(button):not(a),
 main .border-\[\#DDE3DD\].rounded-xl:hover:not(button):not(a),
 main .shadow-sm.rounded-xl:hover:not(button):not(a),
 .glass-card:hover {
-  backdrop-filter: blur(12px) saturate(170%);
-  -webkit-backdrop-filter: blur(12px) saturate(170%);
-  transform: translateY(-2.5px);
-  border-color: rgba(200, 169, 106, 0.6) !important;
-  box-shadow: 
-    0 16px 32px -8px rgba(31, 58, 46, 0.12),
-    0 4px 12px 0 rgba(0, 0, 0, 0.04),
-    0 0 0 1px rgba(255, 255, 255, 0.9) inset,
-    0 0 16px 0 rgba(200, 169, 106, 0.15) !important;
+  border-color: var(--main-brand-gold) !important;
+  box-shadow: 0 6px 18px -6px rgba(15, 36, 27, 0.12) !important;
 }
 
 html[data-mode="dark"] main div.bg-white.rounded-xl:hover:not(button):not(a),
@@ -1088,30 +1130,18 @@ html[data-mode="dark"] main div[class*="bg-white"][class*="rounded-2xl"]:hover:n
 html[data-mode="dark"] main .border-\[\#DDE3DD\].rounded-xl:hover:not(button):not(a),
 html[data-mode="dark"] main .shadow-sm.rounded-xl:hover:not(button):not(a),
 html[data-mode="dark"] .glass-card:hover {
-  box-shadow:
-    0 16px 32px -8px rgba(0, 0, 0, 0.45),
-    0 0 0 1px rgba(200, 169, 106, 0.25) inset !important;
+  box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.45) !important;
 }
 
-/* Dark Green & Royal Executive Cards Glass onMouseOver */
-main div[class*="bg-[#1F3A2E]"]:hover:not(button):not(a),
-main div[class*="bg-[#0D3B29]"]:hover:not(button):not(a),
-main div[class*="bg-[#0A1628]"]:hover:not(button):not(a) {
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  transform: translateY(-2.5px);
-  border-color: rgba(200, 169, 106, 0.75) !important;
-  box-shadow: 
-    0 20px 40px -10px rgba(0, 0, 0, 0.45),
-    0 0 0 1px rgba(200, 169, 106, 0.5) inset,
-    0 0 24px rgba(200, 169, 106, 0.22) !important;
-}
-
-/* Sidebar & Header Interactive Element Glass Glow */
-aside a:hover,
-header button:hover {
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* ==============================================================================

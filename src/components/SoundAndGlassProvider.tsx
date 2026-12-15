@@ -1,16 +1,13 @@
 'use client';
 
 import { useEffect } from 'react';
-import { playMildSound, getAudioContext } from '@/lib/sound';
+import { isAudioEnabled, playMildSound, getAudioContext } from '@/lib/sound';
 
 export default function SoundAndGlassProvider() {
   useEffect(() => {
-    // Unlock AudioContext on first user interaction to comply with browser autoplay policies
     const unlockAudio = () => {
+      if (!isAudioEnabled()) return;
       getAudioContext();
-      window.removeEventListener('pointerdown', unlockAudio);
-      window.removeEventListener('keydown', unlockAudio);
-      window.removeEventListener('touchstart', unlockAudio);
     };
 
     window.addEventListener('pointerdown', unlockAudio, { passive: true });
@@ -20,8 +17,9 @@ export default function SoundAndGlassProvider() {
     let currentHoveredCard: Element | null = null;
     let currentHoveredButton: Element | null = null;
 
-    // Delegated mouseover listener for all buttons, links, and cards
+    // Delegated mouseover listener (short-circuits immediately when sound is muted)
     const handleMouseOver = (e: MouseEvent) => {
+      if (!isAudioEnabled()) return;
       const target = e.target as HTMLElement | null;
       if (!target) return;
 

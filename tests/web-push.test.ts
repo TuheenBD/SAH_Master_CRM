@@ -39,7 +39,7 @@ afterAll(() => {
 
 describe('ArielMC™ Master CRM Web Push', () => {
   test('configures /sw.js Service-Worker-Allowed and no-store cache headers and push handler', () => {
-    const nextCfg = fs.readFileSync(path.resolve(__dirname, '../next.config.mjs'), 'utf8');
+    const nextCfg = fs.readFileSync(path.resolve(__dirname, '../next.config.js'), 'utf8');
     expect(nextCfg).toContain('"/sw.js"');
     expect(nextCfg).toContain('no-cache, no-store, must-revalidate');
     expect(nextCfg).toContain('Service-Worker-Allowed');

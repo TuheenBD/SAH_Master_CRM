@@ -1,28 +1,33 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import { 
   Wallet, 
   CreditCard, 
   Landmark, 
   TrendingUp, 
-  TrendingDown, 
   Plus, 
   ArrowUpRight, 
   ArrowDownRight, 
-  ShieldCheck, 
   PieChart, 
-  DollarSign,
-  Calendar,
-  Lock,
-  Layers
+  Lock
 } from 'lucide-react';
 import { PersonalAccount, PersonalTransaction } from '@/lib/types';
-import { INITIAL_PERSONAL_ACCOUNTS, INITIAL_PERSONAL_TRANSACTIONS } from '@/lib/mock-data';
+import { INITIAL_PERSONAL_ACCOUNTS, INITIAL_PERSONAL_TRANSACTIONS } from '@/lib/mock-data/finance';
+import { Modal } from '@/components/ui/Modal';
+
+const PF_ACCOUNTS_KEY = 'sah_master_crm_pf_accounts_v1';
+const PF_TX_KEY = 'sah_master_crm_pf_tx_v1';
 
 export default function PersonalFinancePage() {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+
   const [accounts, setAccounts] = useState<PersonalAccount[]>(INITIAL_PERSONAL_ACCOUNTS);
   const [transactions, setTransactions] = useState<PersonalTransaction[]>(INITIAL_PERSONAL_TRANSACTIONS);
+  const [hydrated, setHydrated] = useState(false);
   const [showModal, setShowModal] = useState<boolean>(false);
 
   // New Transaction Form State
@@ -31,6 +36,41 @@ export default function PersonalFinancePage() {
   const [category, setCategory] = useState<string>('GROCERIES_FOOD');
   const [description, setDescription] = useState<string>('');
   const [selectedAccountId, setSelectedAccountId] = useState<string>(INITIAL_PERSONAL_ACCOUNTS[0]?.id || '');
+  const [formError, setFormError] = useState<string>('');
+
+  useEffect(() => {
+    try {
+      const savedAcc = localStorage.getItem(PF_ACCOUNTS_KEY);
+      const savedTx = localStorage.getItem(PF_TX_KEY);
+      if (savedAcc) {
+        const parsedAcc = JSON.parse(savedAcc);
+        if (Array.isArray(parsedAcc) && parsedAcc.length > 0) setAccounts(parsedAcc);
+      }
+      if (savedTx) {
+        const parsedTx = JSON.parse(savedTx);
+        if (Array.isArray(parsedTx)) setTransactions(parsedTx);
+      }
+    } catch {}
+    setHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      localStorage.setItem(PF_ACCOUNTS_KEY, JSON.stringify(accounts));
+      localStorage.setItem(PF_TX_KEY, JSON.stringify(transactions));
+    } catch {}
+  }, [accounts, transactions, hydrated]);
+
+  useEffect(() => {
+    if (searchParams.get('action') === 'new') {
+      setShowModal(true);
+      const next = new URLSearchParams(searchParams.toString());
+      next.delete('action');
+      const qs = next.toString();
+      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    }
+  }, [searchParams, pathname, router]);
 
   // Calculate Net Worth:
   // Liquid Assets (Savings, Current, MFS, USD)
@@ -72,7 +112,12 @@ export default function PersonalFinancePage() {
 
   const handleCreateTx = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!amount || !description) return;
+    const numericAmount = parseFloat(amount);
+    if (!Number.isFinite(numericAmount) || numericAmount <= 0 || !description.trim()) {
+      setFormError('Enter an amount greater than 0 and a brief description.');
+      return;
+    }
+    setFormError('');
 
     const matchedAccount = accounts.find(a => a.id === selectedAccountId);
 
@@ -107,25 +152,26 @@ export default function PersonalFinancePage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--main-border)] pb-4">
         <div>
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-400">
-            <Lock className="h-4 w-4" />
-            <span>Personal & Private Financial Vault</span>
-          </div>
-          <h1 className="mt-1 text-2xl font-extrabold text-white">
-            Personal Bank & Finance Management
+          <h1 className="text-2xl font-extrabold text-[var(--main-brand-green)] flex items-center gap-2">
+            <Lock className="h-5 w-5 text-[var(--main-brand-gold-ink)]" aria-hidden="true" />
+            <span>Personal Bank &amp; Finance Management</span>
           </h1>
-          <p className="text-xs text-slate-400">
-            Completely separated from corporate books: Track your personal bank accounts, salaries, DPS/FDR investments, and household living expenses
+          <p className="text-xs text-[var(--main-muted)] mt-1">
+            Isolated from corporate ledgers: personal bank accounts, salaries, DPS/FDR deposits, and household expenses
           </p>
         </div>
 
         <button
-          onClick={() => setShowModal(true)}
-          className="flex items-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 text-xs font-semibold shadow-lg transition-colors"
+          type="button"
+          onClick={() => {
+            setFormError('');
+            setShowModal(true);
+          }}
+          className="min-h-[44px] flex items-center justify-center gap-2 rounded-lg bg-[var(--main-brand-green)] hover:opacity-90 text-[var(--main-bg)] px-4 py-2 text-xs font-semibold shadow-sm transition-colors"
         >
-          <Plus className="h-4 w-4" />
+          <Plus className="h-4 w-4" aria-hidden="true" />
           <span>Log Personal Transaction</span>
         </button>
       </div>
@@ -210,7 +256,7 @@ export default function PersonalFinancePage() {
             {accounts.map((acc) => (
               <div
                 key={acc.id}
-                className="rounded-xl border border-[#DDE3DD] bg-white p-4 space-y-2.5 hover:border-[#1F3A2E] transition-all shadow-xs"
+                className="rounded-xl border border-[#DDE3DD] bg-white p-4 space-y-2.5 hover:border-[#1F3A2E] transition-all shadow-sm"
               >
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-extrabold text-[#1F3A2E] flex items-center gap-1.5">
@@ -243,8 +289,11 @@ export default function PersonalFinancePage() {
                       </div>
                     )}
                     {acc.debitCardNumberMasked && (
-                      <div className="flex items-center justify-between text-[10px] font-mono bg-white px-2 py-1 rounded border border-[#E2E8E2]">
-                        <span className="text-[#1F3A2E] font-bold">💳 {acc.debitCardNumberMasked}</span>
+                      <div className="flex items-center justify-between text-xs font-mono bg-white px-2 py-1 rounded border border-[#E2E8E2]">
+                        <span className="text-[#1F3A2E] font-bold inline-flex items-center gap-1.5">
+                          <CreditCard className="h-3.5 w-3.5" aria-hidden="true" />
+                          {acc.debitCardNumberMasked}
+                        </span>
                         {acc.debitCardExp && <span className="text-[#6B7269]">Exp: {acc.debitCardExp}</span>}
                         {acc.debitCardCvr && <span className="text-[#8A5A00] font-bold">CVR/CVV: {acc.debitCardCvr}</span>}
                       </div>
@@ -261,7 +310,7 @@ export default function PersonalFinancePage() {
                 )}
 
                 <div className="text-[11px] text-[#556055] flex items-center justify-between pt-2 border-t border-[#DDE3DD]">
-                  <span className={`rounded-md px-2 py-0.5 text-[10px] font-bold font-mono shadow-xs ${
+                  <span className={`rounded-md px-2 py-0.5 text-[10px] font-bold font-mono shadow-sm ${
                     acc.accountType === 'BANK_SAVINGS' || acc.accountType === 'BANK_CURRENT' 
                       ? 'bg-[#E8F0FA] text-[#1F5FA8] border border-[#BBD5F2]' :
                     acc.accountType === 'FDR_TERM_DEPOSIT' || acc.accountType === 'DPS_SAVINGS_SCHEME'
@@ -326,133 +375,146 @@ export default function PersonalFinancePage() {
       </div>
 
       {/* Record Personal Transaction Modal */}
-      {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-              <h2 className="text-base font-bold text-white flex items-center gap-2">
-                <Wallet className="h-5 w-5 text-emerald-400" />
-                <span>Log Personal Inflow / Outflow</span>
-              </h2>
-              <button
-                onClick={() => setShowModal(false)}
-                className="text-slate-400 hover:text-white text-xs"
-              >
-                ✕
-              </button>
+      <Modal
+        open={showModal}
+        onClose={() => setShowModal(false)}
+        title="Log Personal Inflow / Outflow"
+        subtitle="Record personal bank movement separate from corporate ledgers"
+        maxWidthClass="max-w-md"
+      >
+        <form onSubmit={handleCreateTx} className="space-y-4 text-xs">
+          {formError && (
+            <div role="alert" className="rounded-lg border border-rose-500/40 bg-rose-500/10 p-2.5 text-xs text-rose-500 font-semibold">
+              {formError}
             </div>
+          )}
 
-            <form onSubmit={handleCreateTx} className="space-y-4 text-xs">
-              <div className="grid grid-cols-2 gap-2 p-1 rounded-lg bg-slate-950 border border-slate-800">
-                <button
-                  type="button"
-                  onClick={() => setTxType('EXPENSE')}
-                  className={`py-1.5 rounded-md font-semibold text-xs transition-colors ${
-                    txType === 'EXPENSE' ? 'bg-rose-600 text-white shadow' : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  Personal Expense
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTxType('INCOME')}
-                  className={`py-1.5 rounded-md font-semibold text-xs transition-colors ${
-                    txType === 'INCOME' ? 'bg-emerald-600 text-white shadow' : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  Personal Income
-                </button>
-              </div>
-
-              <div>
-                <label className="text-slate-400 block mb-1">Target Personal Account</label>
-                <select
-                  value={selectedAccountId}
-                  onChange={(e) => setSelectedAccountId(e.target.value)}
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 p-2 text-slate-200 focus:outline-none focus:border-emerald-500"
-                >
-                  {accounts.map(a => (
-                    <option key={a.id} value={a.id}>
-                      {a.institution} - {a.accountName} ({a.currency})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="text-slate-400 block mb-1">Amount</label>
-                <input
-                  type="number"
-                  required
-                  placeholder="0.00"
-                  value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 p-2 text-slate-200 font-mono focus:outline-none focus:border-emerald-500"
-                />
-              </div>
-
-              <div>
-                <label className="text-slate-400 block mb-1">Category</label>
-                <select
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value)}
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 p-2 text-slate-200 focus:outline-none focus:border-emerald-500"
-                >
-                  {txType === 'INCOME' ? (
-                    <>
-                      <option value="SALARY_BIZMAN">Bizman Media Executive Salary</option>
-                      <option value="SALARY_LINDA_RESORT">Linda Resort Executive Director Compensation</option>
-                      <option value="DIRECTOR_DIVIDEND_ARIELMC">ArielMC Export Dividend</option>
-                      <option value="CONSULTING_FEE">Media / Sourcing Advisory Fee</option>
-                      <option value="INVESTMENT_INTEREST">DPS / FDR Interest Accrued</option>
-                    </>
-                  ) : (
-                    <>
-                      <option value="HOUSING_RENT">Apartment Rent & Maintenance</option>
-                      <option value="GROCERIES_FOOD">Groceries & Household Essentials</option>
-                      <option value="FAMILY_LIVING">Family Allowance & Living Costs</option>
-                      <option value="VEHICLE_FUEL_MAINTENANCE">Prado Fuel & Driver Salary</option>
-                      <option value="CHILDREN_EDUCATION">Children Schooling / Tuition</option>
-                      <option value="PERSONAL_SAVINGS_DPS">Monthly DPS Scheme Deposit</option>
-                      <option value="HEALTHCARE_MEDICAL">Personal Healthcare & Pharmacy</option>
-                      <option value="ENTERTAINMENT_DINING">Dining Out & Entertainment</option>
-                      <option value="UTILITIES_BILLS">Electricity, Internet & Utilities</option>
-                    </>
-                  )}
-                </select>
-              </div>
-
-              <div>
-                <label className="text-slate-400 block mb-1">Description</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Monthly grocery purchase at Unimart"
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 p-2 text-slate-200 focus:outline-none focus:border-emerald-500"
-                />
-              </div>
-
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
-                <button
-                  type="button"
-                  onClick={() => setShowModal(false)}
-                  className="rounded-lg border border-slate-700 px-3 py-1.5 text-slate-300 hover:bg-slate-800"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="rounded-lg bg-emerald-600 px-4 py-1.5 font-semibold text-white hover:bg-emerald-500 shadow"
-                >
-                  Record Transaction
-                </button>
-              </div>
-            </form>
+          <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[var(--main-card-sub)] border border-[var(--main-border)]">
+            <button
+              type="button"
+              onClick={() => setTxType('EXPENSE')}
+              className={`min-h-[44px] py-1.5 rounded-lg font-semibold text-xs transition-colors ${
+                txType === 'EXPENSE'
+                  ? 'bg-rose-600 text-white shadow'
+                  : 'text-[var(--main-muted)] hover:text-[var(--main-text)]'
+              }`}
+            >
+              Personal Expense
+            </button>
+            <button
+              type="button"
+              onClick={() => setTxType('INCOME')}
+              className={`min-h-[44px] py-1.5 rounded-lg font-semibold text-xs transition-colors ${
+                txType === 'INCOME'
+                  ? 'bg-emerald-600 text-white shadow'
+                  : 'text-[var(--main-muted)] hover:text-[var(--main-text)]'
+              }`}
+            >
+              Personal Income
+            </button>
           </div>
-        </div>
-      )}
+
+          <div>
+            <label htmlFor="pf-account" className="text-[var(--main-muted)] font-semibold block mb-1">
+              Target Personal Account
+            </label>
+            <select
+              id="pf-account"
+              value={selectedAccountId}
+              onChange={(e) => setSelectedAccountId(e.target.value)}
+              className="w-full min-h-[44px] rounded-lg border border-[var(--main-border)] bg-[var(--main-card-sub)] px-3 py-2 text-[var(--main-text)]"
+            >
+              {accounts.map(a => (
+                <option key={a.id} value={a.id}>
+                  {a.institution} - {a.accountName} ({a.currency})
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="pf-amount" className="text-[var(--main-muted)] font-semibold block mb-1">
+              Amount
+            </label>
+            <input
+              id="pf-amount"
+              type="number"
+              min="0.01"
+              step="any"
+              required
+              placeholder="0.00"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              className="w-full min-h-[44px] rounded-lg border border-[var(--main-border)] bg-[var(--main-card-sub)] px-3 py-2 text-[var(--main-text)] font-mono"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="pf-category" className="text-[var(--main-muted)] font-semibold block mb-1">
+              Category
+            </label>
+            <select
+              id="pf-category"
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              className="w-full min-h-[44px] rounded-lg border border-[var(--main-border)] bg-[var(--main-card-sub)] px-3 py-2 text-[var(--main-text)]"
+            >
+              {txType === 'INCOME' ? (
+                <>
+                  <option value="SALARY_BIZMAN">Bizman Media Executive Salary</option>
+                  <option value="SALARY_LINDA_RESORT">Linda Resort Executive Director Compensation</option>
+                  <option value="DIRECTOR_DIVIDEND_ARIELMC">ArielMC Export Dividend</option>
+                  <option value="CONSULTING_FEE">Media / Sourcing Advisory Fee</option>
+                  <option value="INVESTMENT_INTEREST">DPS / FDR Interest Accrued</option>
+                </>
+              ) : (
+                <>
+                  <option value="HOUSING_RENT">Apartment Rent &amp; Maintenance</option>
+                  <option value="GROCERIES_FOOD">Groceries &amp; Household Essentials</option>
+                  <option value="FAMILY_LIVING">Family Allowance &amp; Living Costs</option>
+                  <option value="VEHICLE_FUEL_MAINTENANCE">Prado Fuel &amp; Driver Salary</option>
+                  <option value="CHILDREN_EDUCATION">Children Schooling / Tuition</option>
+                  <option value="PERSONAL_SAVINGS_DPS">Monthly DPS Scheme Deposit</option>
+                  <option value="HEALTHCARE_MEDICAL">Personal Healthcare &amp; Pharmacy</option>
+                  <option value="ENTERTAINMENT_DINING">Dining Out &amp; Entertainment</option>
+                  <option value="UTILITIES_BILLS">Electricity, Internet &amp; Utilities</option>
+                </>
+              )}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="pf-description" className="text-[var(--main-muted)] font-semibold block mb-1">
+              Description
+            </label>
+            <input
+              id="pf-description"
+              type="text"
+              required
+              placeholder="e.g. Monthly grocery purchase at Unimart"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              className="w-full min-h-[44px] rounded-lg border border-[var(--main-border)] bg-[var(--main-card-sub)] px-3 py-2 text-[var(--main-text)]"
+            />
+          </div>
+
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-[var(--main-border)]">
+            <button
+              type="button"
+              onClick={() => setShowModal(false)}
+              className="min-h-[44px] rounded-lg border border-[var(--main-border)] bg-[var(--main-card-sub)] px-4 py-2 font-semibold text-[var(--main-text)]"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="min-h-[44px] rounded-lg bg-[var(--main-brand-green)] px-4 py-2 font-semibold text-[var(--main-bg)] shadow hover:opacity-90"
+            >
+              Record Transaction
+            </button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }

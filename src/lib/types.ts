@@ -266,6 +266,7 @@ export interface CompanyLead {
   city?: string;
   website?: string;
   address?: string;
+  notes?: string;
   createdAt: string;
 
   // 1-to-Many: Contact Persons under this Lead Company

@@ -10,9 +10,9 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        background: "var(--background)",
-        foreground: "var(--foreground)",
-        border: "var(--border)",
+        background: "var(--main-bg)",
+        foreground: "var(--main-text)",
+        border: "var(--main-border)",
         bizman: {
           50: "#eff6ff",
           100: "#dbeafe",

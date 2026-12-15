@@ -24,7 +24,9 @@ import {
   Briefcase
 } from 'lucide-react';
 import { CompanyCode } from '@/lib/types';
-import { INITIAL_LEADS } from '@/lib/mock-data';
+import { INITIAL_LEADS } from '@/lib/mock-data/leads';
+import { Modal } from '@/components/ui/Modal';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 
 export interface TaskItem {
   id: string;
@@ -42,12 +44,21 @@ export interface TaskItem {
 
 const DEFAULT_TASKS: TaskItem[] = [];
 
+function getTodayIso(): string {
+  return new Date().toISOString().split('T')[0];
+}
+
 export default function CalendarPage() {
   const searchParams = useSearchParams();
   const urlCompany = (searchParams.get('company') as CompanyCode) || 'CONSOLIDATED';
   const [selectedEntity, setSelectedEntity] = useState<CompanyCode>(urlCompany);
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'PENDING' | 'COMPLETED'>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
+  const [formError, setFormError] = useState('');
+
+  useEffect(() => {
+    setSelectedEntity(urlCompany);
+  }, [urlCompany]);
 
   // Initial Tasks with Browser Storage Persistence
   const [tasks, setTasks] = useState<TaskItem[]>(DEFAULT_TASKS);
@@ -110,8 +121,8 @@ export default function CalendarPage() {
   }>({
     company: 'BIZMAN',
     title: '',
-    dueDate: 'Today',
-    dueTime: '3:30 PM',
+    dueDate: getTodayIso(),
+    dueTime: '15:30',
     priority: 'HIGH',
     relatedDeal: '',
     actionType: 'CALL',
@@ -144,11 +155,12 @@ export default function CalendarPage() {
   // Open New Task Modal
   const handleOpenNew = () => {
     setEditingTask(null);
+    setFormError('');
     setFormData({
       company: selectedEntity === 'CONSOLIDATED' ? 'BIZMAN' : (selectedEntity as any),
       title: '',
-      dueDate: 'Today',
-      dueTime: '03:30 PM',
+      dueDate: getTodayIso(),
+      dueTime: '15:30',
       priority: 'HIGH',
       relatedDeal: '',
       actionType: 'CALL',
@@ -161,11 +173,12 @@ export default function CalendarPage() {
   const handleOpenEdit = (task: TaskItem, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
     setEditingTask(task);
+    setFormError('');
     setFormData({
       company: task.company,
       title: task.title,
-      dueDate: task.dueDate,
-      dueTime: task.dueTime,
+      dueDate: /^\d{4}-\d{2}-\d{2}$/.test(task.dueDate) ? task.dueDate : getTodayIso(),
+      dueTime: /^\d{2}:\d{2}$/.test(task.dueTime) ? task.dueTime : '12:00',
       priority: task.priority,
       relatedDeal: task.relatedDeal || '',
       actionType: task.actionType || 'CALL',
@@ -177,18 +190,21 @@ export default function CalendarPage() {
   // Submit New or Edited Task
   const handleSubmitForm = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.title.trim()) return;
+    if (!formData.title.trim()) {
+      setFormError('Enter an action description or task title.');
+      return;
+    }
+    setFormError('');
 
     if (editingTask) {
-      // Edit
       setTasks(prev => prev.map(t => {
         if (t.id === editingTask.id) {
           return {
             ...t,
             company: formData.company,
             title: formData.title.trim(),
-            dueDate: formData.dueDate.trim() || 'Today',
-            dueTime: formData.dueTime.trim() || '12:00 PM',
+            dueDate: formData.dueDate || getTodayIso(),
+            dueTime: formData.dueTime || '12:00',
             priority: formData.priority,
             relatedDeal: formData.relatedDeal.trim() || undefined,
             actionType: formData.actionType,
@@ -198,19 +214,18 @@ export default function CalendarPage() {
         return t;
       }));
     } else {
-      // Create
       const newTask: TaskItem = {
         id: `task-${Date.now()}`,
         company: formData.company,
         title: formData.title.trim(),
-        dueDate: formData.dueDate.trim() || 'Today',
-        dueTime: formData.dueTime.trim() || '12:00 PM',
+        dueDate: formData.dueDate || getTodayIso(),
+        dueTime: formData.dueTime || '12:00',
         priority: formData.priority,
         status: 'PENDING',
         relatedDeal: formData.relatedDeal.trim() || undefined,
         actionType: formData.actionType,
         notes: formData.notes.trim() || undefined,
-        createdAt: new Date().toISOString().split('T')[0],
+        createdAt: getTodayIso(),
       };
       setTasks([newTask, ...tasks]);
     }
@@ -264,9 +279,10 @@ export default function CalendarPage() {
   }, [tasks, selectedEntity, statusFilter, searchQuery]);
 
   // High-Priority Today's Schedule
+  const todayIso = getTodayIso();
   const todaySchedule = useMemo(() => {
-    return tasks.filter(t => t.dueDate === 'Today' || t.priority === 'URGENT').slice(0, 4);
-  }, [tasks]);
+    return tasks.filter(t => t.dueDate === 'Today' || t.dueDate === todayIso || t.priority === 'URGENT').slice(0, 4);
+  }, [tasks, todayIso]);
 
   return (
     <div className="space-y-6">
@@ -275,26 +291,23 @@ export default function CalendarPage() {
       {/* =================================================================== */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#DDE3DD] pb-4">
         <div>
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#1F3A2E]">
-            <CalendarDays className="h-4 w-4 text-[#C8A96A]" />
-            <span>Time & Execution Command Center</span>
-          </div>
-          <h1 className="mt-1 text-2xl font-black text-[#1F3A2E] tracking-tight">
-            Calendar & Action Items
+          <h1 className="text-2xl font-black text-[#1F3A2E] tracking-tight">
+            Calendar &amp; Action Items
           </h1>
-          <p className="text-xs text-[#556055]">
-            Keep track of client follow-up calls, screen maintenance inspections, and export shipping milestones
+          <p className="text-xs text-[#556055] mt-1">
+            Client follow-up calls, screen maintenance inspections, solar milestones, and export shipping dispatches
           </p>
         </div>
 
         {/* Action Button: New Action Item */}
         <div className="flex items-center gap-2">
           <button
+            type="button"
             onClick={handleOpenNew}
-            className="flex items-center gap-2 rounded-xl bg-[#1F3A2E] hover:bg-[#2C5240] text-white px-4 py-2.5 text-xs font-extrabold shadow-sm hover:shadow transition-all"
+            className="min-h-[44px] flex items-center gap-2 rounded-xl bg-[#1F3A2E] hover:bg-[#2C5240] text-white px-4 py-2.5 text-xs font-extrabold shadow-sm hover:shadow transition-all"
           >
-            <Plus className="h-4 w-4 text-[#C8A96A]" />
-            <span>+ New Action Item</span>
+            <Plus className="h-4 w-4 text-[#C8A96A]" aria-hidden="true" />
+            <span>New Action Item</span>
           </button>
         </div>
       </div>
@@ -309,7 +322,7 @@ export default function CalendarPage() {
             onClick={() => setSelectedEntity('CONSOLIDATED')}
             className={`rounded-lg px-3.5 py-1.5 font-bold transition-all border ${
               selectedEntity === 'CONSOLIDATED'
-                ? 'bg-[#1F3A2E] text-white border-[#1F3A2E] shadow-xs'
+                ? 'bg-[#1F3A2E] text-white border-[#1F3A2E] shadow-sm'
                 : 'bg-white border-[#DDE3DD] text-[#556055] hover:bg-[#F4F6F4]'
             }`}
           >
@@ -319,7 +332,7 @@ export default function CalendarPage() {
             onClick={() => setSelectedEntity('ARIELMC')}
             className={`rounded-lg px-3.5 py-1.5 font-bold transition-all border ${
               selectedEntity === 'ARIELMC'
-                ? 'bg-[#1E6B3A] text-white border-[#1E6B3A] shadow-xs'
+                ? 'bg-[#1E6B3A] text-white border-[#1E6B3A] shadow-sm'
                 : 'bg-white border-[#DDE3DD] text-[#556055] hover:text-[#1E6B3A] hover:bg-[#F4F6F4]'
             }`}
           >
@@ -329,17 +342,29 @@ export default function CalendarPage() {
             onClick={() => setSelectedEntity('BIZMAN')}
             className={`rounded-lg px-3.5 py-1.5 font-bold transition-all border ${
               selectedEntity === 'BIZMAN'
-                ? 'bg-[#1F5FA8] text-white border-[#1F5FA8] shadow-xs'
+                ? 'bg-[#1F5FA8] text-white border-[#1F5FA8] shadow-sm'
                 : 'bg-white border-[#DDE3DD] text-[#556055] hover:text-[#1F5FA8] hover:bg-[#F4F6F4]'
             }`}
           >
             Bizman Media ({tasks.filter(t => t.company === 'BIZMAN').length})
           </button>
           <button
+            type="button"
+            onClick={() => setSelectedEntity('ARIEL_ENERGY')}
+            className={`min-h-[44px] lg:min-h-[34px] rounded-lg px-3.5 py-1.5 font-bold whitespace-nowrap transition-all border ${
+              selectedEntity === 'ARIEL_ENERGY'
+                ? 'bg-[#0369A1] text-white border-[#0369A1] shadow-sm'
+                : 'bg-white border-[#DDE3DD] text-[#556055] hover:text-[#0369A1] hover:bg-[#F4F6F4]'
+            }`}
+          >
+            Ariel Energy ({tasks.filter(t => t.company === 'ARIEL_ENERGY').length})
+          </button>
+          <button
+            type="button"
             onClick={() => setSelectedEntity('LINDA')}
-            className={`rounded-lg px-3.5 py-1.5 font-bold transition-all border ${
+            className={`min-h-[44px] lg:min-h-[34px] rounded-lg px-3.5 py-1.5 font-bold whitespace-nowrap transition-all border ${
               selectedEntity === 'LINDA'
-                ? 'bg-[#8A5A00] text-white border-[#8A5A00] shadow-xs'
+                ? 'bg-[#8A5A00] text-white border-[#8A5A00] shadow-sm'
                 : 'bg-white border-[#DDE3DD] text-[#556055] hover:text-[#8A5A00] hover:bg-[#F4F6F4]'
             }`}
           >
@@ -350,20 +375,22 @@ export default function CalendarPage() {
         {/* Search & Status Controls */}
         <div className="flex items-center gap-2">
           <div className="relative">
-            <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[#8FA899]" />
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#8FA899]" aria-hidden="true" />
             <input
               type="text"
+              aria-label="Search action items"
               placeholder="Search actions..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="rounded-lg border border-[#DDE3DD] bg-white pl-8 pr-3 py-1.5 text-xs text-[#1A1A1A] placeholder:text-[#8FA899] focus:outline-none focus:ring-1 focus:ring-[#1F3A2E] w-48 sm:w-56"
+              className="min-h-[44px] lg:min-h-[36px] rounded-lg border border-[#DDE3DD] bg-white pl-8 pr-3 py-1.5 text-xs text-[#1A1A1A] placeholder:text-[#8FA899] w-48 sm:w-56"
             />
           </div>
 
           <select
+            aria-label="Filter by task status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as any)}
-            className="rounded-lg border border-[#DDE3DD] bg-white px-3 py-1.5 text-xs font-semibold text-[#1A1A1A] focus:outline-none"
+            className="min-h-[44px] lg:min-h-[36px] rounded-lg border border-[#DDE3DD] bg-white px-3 py-1.5 text-xs font-semibold text-[#1A1A1A]"
           >
             <option value="ALL">All Status</option>
             <option value="PENDING">Pending Only</option>
@@ -393,21 +420,21 @@ export default function CalendarPage() {
           <div className="flex items-center gap-2">
             <button
               onClick={() => handleBulkToggleStatus('COMPLETED')}
-              className="flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 text-xs font-bold transition-all"
+              className="min-h-[44px] lg:min-h-[32px] flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 text-xs font-bold transition-all"
             >
               <Check className="h-3.5 w-3.5" />
               <span>Mark Done</span>
             </button>
             <button
               onClick={() => handleBulkToggleStatus('PENDING')}
-              className="flex items-center gap-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white px-3 py-1.5 text-xs font-bold transition-all"
+              className="min-h-[44px] lg:min-h-[32px] flex items-center gap-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white px-3 py-1.5 text-xs font-bold transition-all"
             >
               <Clock className="h-3.5 w-3.5" />
               <span>Mark Pending</span>
             </button>
             <button
               onClick={() => setBulkDeleteConfirmOpen(true)}
-              className="flex items-center gap-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 text-xs font-bold transition-all"
+              className="min-h-[44px] lg:min-h-[32px] flex items-center gap-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 text-xs font-bold transition-all"
             >
               <Trash2 className="h-3.5 w-3.5" />
               <span>Delete Selected</span>
@@ -427,7 +454,7 @@ export default function CalendarPage() {
             <div className="flex items-center gap-2">
               <button
                 onClick={handleSelectAll}
-                className="flex items-center gap-1.5 text-[#1F3A2E] hover:text-[#2C5240] transition-colors"
+                className="min-h-[44px] lg:min-h-[32px] flex items-center gap-1.5 text-[#1F3A2E] hover:text-[#2C5240] transition-colors"
                 title={selectedIds.length === filteredTasks.length ? 'Deselect All' : 'Select All'}
               >
                 {selectedIds.length === filteredTasks.length && filteredTasks.length > 0 ? (
@@ -452,7 +479,7 @@ export default function CalendarPage() {
           {/* Task Card Stack */}
           <div className="space-y-2.5">
             {filteredTasks.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-[#DDE3DD] bg-white p-12 text-center space-y-3 shadow-xs">
+              <div className="rounded-2xl border border-dashed border-[#DDE3DD] bg-white p-12 text-center space-y-3 shadow-sm">
                 <div className="mx-auto w-12 h-12 rounded-xl bg-[#F4F6F4] flex items-center justify-center text-[#1F3A2E] border border-[#DDE3DD]">
                   <CheckCircle2 className="h-6 w-6 text-[#C8A96A]" />
                 </div>
@@ -462,7 +489,7 @@ export default function CalendarPage() {
                 </p>
                 <button
                   onClick={handleOpenNew}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#1F3A2E] hover:bg-[#2C5240] text-white px-3.5 py-2 text-xs font-bold transition-all shadow-xs mx-auto"
+                  className="min-h-[44px] lg:min-h-[34px] inline-flex items-center gap-1.5 rounded-lg bg-[#1F3A2E] hover:bg-[#2C5240] text-white px-3.5 py-2 text-xs font-bold transition-all shadow-sm mx-auto"
                 >
                   <Plus className="h-3.5 w-3.5 text-[#C8A96A]" />
                   <span>+ Create Action Item</span>
@@ -476,7 +503,7 @@ export default function CalendarPage() {
                 return (
                   <div
                     key={t.id}
-                    className={`rounded-xl border p-4 transition-all relative group bg-white shadow-xs ${
+                    className={`rounded-xl border p-4 transition-all relative group bg-white shadow-sm ${
                       isSelected 
                         ? 'border-[#1F3A2E] ring-2 ring-[#1F3A2E]/10 bg-[#F4F6F4]/50'
                         : isDone
@@ -484,11 +511,13 @@ export default function CalendarPage() {
                         : 'border-[#DDE3DD] hover:border-[#1F3A2E]/60 hover:shadow-sm'
                     }`}
                   >
-                    <div className="flex items-start gap-3">
+                    <div className="flex items-start gap-2">
                       {/* Selection Checkbox */}
                       <button
+                        type="button"
                         onClick={(e) => handleToggleSelect(t.id, e)}
-                        className="mt-1 text-[#8FA899] hover:text-[#1F3A2E] transition-colors"
+                        className="min-w-[44px] min-h-[44px] lg:min-w-[28px] lg:min-h-[28px] -ml-2 -mt-2 flex items-center justify-center text-[#8FA899] hover:text-[#1F3A2E] transition-colors shrink-0"
+                        aria-label={isSelected ? `Deselect ${t.title}` : `Select ${t.title}`}
                         title={isSelected ? 'Deselect Task' : 'Select Task'}
                       >
                         {isSelected ? (
@@ -500,15 +529,21 @@ export default function CalendarPage() {
 
                       {/* Done / Complete Circular Checkbox */}
                       <button
+                        type="button"
                         onClick={(e) => toggleTaskStatus(t.id, e)}
-                        className={`mt-1 h-4 w-4 rounded-full border flex items-center justify-center transition-colors ${
-                          isDone 
-                            ? 'bg-emerald-600 border-emerald-600 text-white' 
-                            : 'border-[#8FA899] hover:border-[#1F3A2E] text-transparent'
-                        }`}
+                        className="min-w-[44px] min-h-[44px] lg:min-w-[28px] lg:min-h-[28px] -mt-2 flex items-center justify-center shrink-0"
+                        aria-label={isDone ? `Mark ${t.title} pending` : `Mark ${t.title} done`}
                         title={isDone ? 'Mark Pending' : 'Mark Done'}
                       >
-                        <Check className="h-2.5 w-2.5 stroke-[3]" />
+                        <span
+                          className={`h-5 w-5 rounded-full border flex items-center justify-center transition-colors ${
+                            isDone 
+                              ? 'bg-emerald-600 border-emerald-600 text-white' 
+                              : 'border-[#8FA899] hover:border-[#1F3A2E] text-transparent'
+                          }`}
+                        >
+                          <Check className="h-3 w-3 stroke-[3]" />
+                        </span>
                       </button>
 
                       {/* Main Body */}
@@ -517,7 +552,7 @@ export default function CalendarPage() {
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex items-center gap-1.5 flex-wrap">
                             {/* Entity Badge */}
-                            <span className={`px-2 py-0.5 text-[10px] font-bold rounded shadow-xs ${
+                            <span className={`px-2 py-0.5 text-[10px] font-bold rounded shadow-sm ${
                               t.company === 'BIZMAN' ? 'bg-[#E8F0FA] text-[#1F5FA8] border border-[#BBD5F2]' :
                               t.company === 'LINDA' ? 'bg-[#FFF3D6] text-[#8A5A00] border border-[#FBE0A8]' :
                               'bg-[#E4F3E9] text-[#1E6B3A] border border-[#B6E2C5]'
@@ -542,23 +577,27 @@ export default function CalendarPage() {
                           </div>
 
                           {/* Action Buttons: Edit, Delete */}
-                          <div className="flex items-center gap-1 opacity-90 group-hover:opacity-100 transition-opacity">
+                          <div className="flex items-center gap-1">
                             <button
+                              type="button"
                               onClick={(e) => handleOpenEdit(t, e)}
+                              aria-label={`Edit ${t.title}`}
                               title="Edit Action Item"
-                              className="p-1.5 rounded-md hover:bg-[#F4F6F4] text-[#556055] hover:text-[#1F3A2E] transition-colors"
+                              className="min-w-[44px] min-h-[44px] lg:min-w-[32px] lg:min-h-[32px] flex items-center justify-center rounded-md hover:bg-[#F4F6F4] text-[#556055] hover:text-[#1F3A2E] transition-colors"
                             >
-                              <Edit2 className="h-3.5 w-3.5" />
+                              <Edit2 className="h-3.5 w-3.5" aria-hidden="true" />
                             </button>
                             <button
+                              type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 setDeleteConfirmTask(t);
                               }}
+                              aria-label={`Delete ${t.title}`}
                               title="Delete Action Item"
-                              className="p-1.5 rounded-md hover:bg-rose-50 text-[#556055] hover:text-rose-600 transition-colors"
+                              className="min-w-[44px] min-h-[44px] lg:min-w-[32px] lg:min-h-[32px] flex items-center justify-center rounded-md hover:bg-rose-50 text-[#556055] hover:text-rose-600 transition-colors"
                             >
-                              <Trash2 className="h-3.5 w-3.5" />
+                              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                             </button>
                           </div>
                         </div>
@@ -613,7 +652,7 @@ export default function CalendarPage() {
               todaySchedule.map((item, idx) => (
                 <div
                   key={idx}
-                  className={`rounded-xl border-l-4 border p-3 space-y-1 bg-[#FAFCFA] transition-all hover:bg-white shadow-xs ${
+                  className={`rounded-xl border-l-4 border p-3 space-y-1 bg-[#FAFCFA] transition-all hover:bg-white shadow-sm ${
                     item.priority === 'URGENT' 
                       ? 'border-l-rose-600 border-[#E2E8E2]' 
                       : item.company === 'ARIELMC'
@@ -646,7 +685,7 @@ export default function CalendarPage() {
           <div className="pt-2 border-t border-[#DDE3DD]">
             <button
               onClick={handleOpenNew}
-              className="w-full flex items-center justify-center gap-1.5 rounded-lg border border-[#DDE3DD] bg-[#F4F6F4] hover:bg-[#E8EFE8] text-[#1F3A2E] py-2 text-xs font-bold transition-all"
+              className="w-full min-h-[44px] lg:min-h-[36px] flex items-center justify-center gap-1.5 rounded-lg border border-[#DDE3DD] bg-[#F4F6F4] hover:bg-[#E8EFE8] text-[#1F3A2E] py-2 text-xs font-bold transition-all"
             >
               <Plus className="h-3.5 w-3.5 text-[#C8A96A]" />
               <span>Schedule New Agenda Item</span>
@@ -655,241 +694,174 @@ export default function CalendarPage() {
         </div>
       </div>
 
-      {/* =================================================================== */}
       {/* 5. NEW / EDIT ACTION ITEM MODAL */}
-      {/* =================================================================== */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-2xl border border-[#DDE3DD] bg-white p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-[#DDE3DD] pb-3">
-              <div className="flex items-center gap-2">
-                <div className="h-8 w-8 rounded-lg bg-[#F4F6F4] text-[#1F3A2E] flex items-center justify-center font-bold">
-                  {editingTask ? <Edit2 className="h-4 w-4 text-[#C8A96A]" /> : <Plus className="h-4 w-4 text-[#C8A96A]" />}
-                </div>
-                <div>
-                  <h3 className="text-base font-extrabold text-[#1F3A2E]">
-                    {editingTask ? 'Edit Action Item' : 'Create New Action Item'}
-                  </h3>
-                  <p className="text-xs text-[#6B7269]">
-                    Schedule client follow-ups, inspections, or delivery dispatches
-                  </p>
-                </div>
-              </div>
-              <button
-                onClick={() => setIsModalOpen(false)}
-                className="rounded-lg p-1 text-[#6B7269] hover:bg-[#F4F6F4] hover:text-[#1A1A1A]"
-              >
-                <X className="h-5 w-5" />
-              </button>
+      <Modal
+        open={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        title={editingTask ? 'Edit Action Item' : 'Create New Action Item'}
+        subtitle="Schedule client follow-ups, inspections, or delivery dispatches"
+        maxWidthClass="max-w-lg"
+      >
+        <form onSubmit={handleSubmitForm} className="space-y-4 text-xs">
+          {formError && (
+            <div role="alert" className="rounded-lg border border-rose-500/40 bg-rose-500/10 p-2.5 text-xs text-rose-600 font-semibold">
+              {formError}
             </div>
-
-            <form onSubmit={handleSubmitForm} className="space-y-4 text-xs">
-              <div>
-                <label className="text-[#556055] font-bold block mb-1">Action Description / Title *</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Call Sajjad Hossain to finalize Ramadan screen rate"
-                  value={formData.title}
-                  onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                  className="w-full rounded-lg border border-[#DDE3DD] p-2 text-[#1A1A1A] focus:outline-none focus:ring-1 focus:ring-[#1F3A2E]"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="text-[#556055] font-bold block mb-1">Operating Entity *</label>
-                  <select
-                    value={formData.company}
-                    onChange={(e) => setFormData({ ...formData, company: e.target.value as any })}
-                    className="w-full rounded-lg border border-[#DDE3DD] p-2 text-[#1A1A1A] focus:outline-none"
-                  >
-                    <option value="ARIELMC">ArielMC (Global Export Trade)</option>
-                    <option value="BIZMAN">Bizman Media Limited (DOOH Media)</option>
-                    <option value="LINDA">Linda Resort Limited (Eco-Resort)</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="text-[#556055] font-bold block mb-1">Priority Level *</label>
-                  <select
-                    value={formData.priority}
-                    onChange={(e) => setFormData({ ...formData, priority: e.target.value as any })}
-                    className="w-full rounded-lg border border-[#DDE3DD] p-2 text-[#1A1A1A] focus:outline-none font-bold"
-                  >
-                    <option value="URGENT">🔴 URGENT (Critical Today)</option>
-                    <option value="HIGH">🟡 HIGH (Important)</option>
-                    <option value="MEDIUM">🟢 MEDIUM (Normal)</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="text-[#556055] font-bold block mb-1">Due Date *</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. Today, Tomorrow, or Oct 31, 2026"
-                    value={formData.dueDate}
-                    onChange={(e) => setFormData({ ...formData, dueDate: e.target.value })}
-                    className="w-full rounded-lg border border-[#DDE3DD] p-2 text-[#1A1A1A] focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-[#556055] font-bold block mb-1">Due Time *</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. 3:30 PM"
-                    value={formData.dueTime}
-                    onChange={(e) => setFormData({ ...formData, dueTime: e.target.value })}
-                    className="w-full rounded-lg border border-[#DDE3DD] p-2 text-[#1A1A1A] focus:outline-none font-mono"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="text-[#556055] font-bold block mb-1">Action Type</label>
-                  <select
-                    value={formData.actionType}
-                    onChange={(e) => setFormData({ ...formData, actionType: e.target.value as any })}
-                    className="w-full rounded-lg border border-[#DDE3DD] p-2 text-[#1A1A1A] focus:outline-none"
-                  >
-                    <option value="CALL">Call Session</option>
-                    <option value="INSPECTION">Site Inspection</option>
-                    <option value="EXPORT_DISPATCH">Export Shipping Dispatch</option>
-                    <option value="REVIEW">Contract / Blueprint Review</option>
-                    <option value="MEETING">Executive Meeting</option>
-                    <option value="SETTLEMENT">Financial Settlement</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="text-[#556055] font-bold block mb-1">Tagged Project / Deal</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. Grameenphone Ramadan DOOH Campaign"
-                    value={formData.relatedDeal}
-                    onChange={(e) => setFormData({ ...formData, relatedDeal: e.target.value })}
-                    list="deal-options"
-                    className="w-full rounded-lg border border-[#DDE3DD] p-2 text-[#1A1A1A] focus:outline-none"
-                  />
-                  <datalist id="deal-options">
-                    {INITIAL_LEADS.slice(0, 15).map(l => (
-                      <option key={l.id} value={l.title} />
-                    ))}
-                  </datalist>
-                </div>
-              </div>
-
-              <div>
-                <label className="text-[#556055] font-bold block mb-1">Context Notes & Scope</label>
-                <textarea
-                  rows={2}
-                  placeholder="Enter specific items to address during this call or inspection..."
-                  value={formData.notes}
-                  onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                  className="w-full rounded-lg border border-[#DDE3DD] p-2 text-[#1A1A1A] focus:outline-none"
-                />
-              </div>
-
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#DDE3DD]">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="rounded-lg border border-[#DDE3DD] bg-white px-4 py-2 text-xs font-bold text-[#556055] hover:bg-[#F4F6F4]"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="rounded-lg bg-[#1F3A2E] hover:bg-[#2C5240] text-white px-5 py-2 text-xs font-bold shadow-xs transition-all"
-                >
-                  {editingTask ? 'Save Changes' : 'Create Action Item'}
-                </button>
-              </div>
-            </form>
+          )}
+          <div>
+            <label htmlFor="cal-title" className="text-[var(--main-text)] font-bold block mb-1">Action Description / Title *</label>
+            <input
+              id="cal-title"
+              type="text"
+              required
+              placeholder="e.g. Call Sajjad Hossain to finalize Ramadan screen rate"
+              value={formData.title}
+              onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+              className="w-full min-h-[44px] rounded-lg border border-[#DDE3DD] p-2 text-[#1A1A1A]"
+            />
           </div>
-        </div>
-      )}
 
-      {/* =================================================================== */}
-      {/* 6. SINGLE DELETE CONFIRMATION DIALOG */}
-      {/* =================================================================== */}
-      {deleteConfirmTask && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl border border-[#DDE3DD] bg-white p-6 shadow-2xl space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
-                <AlertTriangle className="h-5 w-5" />
-              </div>
-              <div>
-                <h3 className="text-base font-extrabold text-[#1F3A2E]">Delete Action Item?</h3>
-                <p className="text-xs text-[#6B7269]">This action item will be permanently removed.</p>
-              </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="cal-company" className="text-[var(--main-text)] font-bold block mb-1">Operating Entity *</label>
+              <select
+                id="cal-company"
+                value={formData.company}
+                onChange={(e) => setFormData({ ...formData, company: e.target.value as any })}
+                className="w-full min-h-[44px] rounded-lg border border-[#DDE3DD] p-2 text-[#1A1A1A]"
+              >
+                <option value="ARIELMC">ArielMC (Global Export Trade)</option>
+                <option value="ARIEL_ENERGY">Ariel Renewable Energy Limited</option>
+                <option value="BIZMAN">Bizman Media Limited (DOOH Media)</option>
+                <option value="LINDA">Linda Resort Limited (Eco-Resort)</option>
+              </select>
             </div>
 
-            <div className="p-3 bg-[#F4F6F4] rounded-xl border border-[#DDE3DD] text-xs space-y-1">
-              <div className="font-bold text-[#1F3A2E]">{deleteConfirmTask.title}</div>
-              <div className="text-[11px] text-[#6B7269] font-mono">
-                {deleteConfirmTask.company} &bull; {deleteConfirmTask.dueDate} &bull; {deleteConfirmTask.dueTime}
-              </div>
-            </div>
-
-            <div className="flex items-center justify-end gap-2 pt-2">
-              <button
-                onClick={() => setDeleteConfirmTask(null)}
-                className="rounded-lg border border-[#DDE3DD] bg-white px-4 py-2 text-xs font-bold text-[#556055] hover:bg-[#F4F6F4]"
+            <div>
+              <label htmlFor="cal-priority" className="text-[var(--main-text)] font-bold block mb-1">Priority Level *</label>
+              <select
+                id="cal-priority"
+                value={formData.priority}
+                onChange={(e) => setFormData({ ...formData, priority: e.target.value as any })}
+                className="w-full min-h-[44px] rounded-lg border border-[#DDE3DD] p-2 text-[#1A1A1A] font-bold"
               >
-                Cancel
-              </button>
-              <button
-                onClick={handleConfirmDelete}
-                className="rounded-lg bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 text-xs font-bold shadow-xs transition-all"
-              >
-                Confirm Delete
-              </button>
+                <option value="URGENT">URGENT (Critical Today)</option>
+                <option value="HIGH">HIGH (Important)</option>
+                <option value="MEDIUM">MEDIUM (Normal)</option>
+              </select>
             </div>
           </div>
-        </div>
-      )}
 
-      {/* =================================================================== */}
-      {/* 7. BULK DELETE CONFIRMATION DIALOG */}
-      {/* =================================================================== */}
-      {bulkDeleteConfirmOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl border border-[#DDE3DD] bg-white p-6 shadow-2xl space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
-                <AlertTriangle className="h-5 w-5" />
-              </div>
-              <div>
-                <h3 className="text-base font-extrabold text-[#1F3A2E]">Delete {selectedIds.length} Selected Items?</h3>
-                <p className="text-xs text-[#6B7269]">All selected action items will be permanently removed from your calendar.</p>
-              </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="cal-date" className="text-[var(--main-text)] font-bold block mb-1">Due Date *</label>
+              <input
+                id="cal-date"
+                type="date"
+                required
+                value={formData.dueDate}
+                onChange={(e) => setFormData({ ...formData, dueDate: e.target.value })}
+                className="w-full min-h-[44px] rounded-lg border border-[#DDE3DD] p-2 text-[#1A1A1A] font-mono"
+              />
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2">
-              <button
-                onClick={() => setBulkDeleteConfirmOpen(false)}
-                className="rounded-lg border border-[#DDE3DD] bg-white px-4 py-2 text-xs font-bold text-[#556055] hover:bg-[#F4F6F4]"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleConfirmBulkDelete}
-                className="rounded-lg bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 text-xs font-bold shadow-xs transition-all"
-              >
-                Delete {selectedIds.length} Items
-              </button>
+            <div>
+              <label htmlFor="cal-time" className="text-[var(--main-text)] font-bold block mb-1">Due Time *</label>
+              <input
+                id="cal-time"
+                type="time"
+                required
+                value={formData.dueTime}
+                onChange={(e) => setFormData({ ...formData, dueTime: e.target.value })}
+                className="w-full min-h-[44px] rounded-lg border border-[#DDE3DD] p-2 text-[#1A1A1A] font-mono"
+              />
             </div>
           </div>
-        </div>
-      )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="cal-type" className="text-[var(--main-text)] font-bold block mb-1">Action Type</label>
+              <select
+                id="cal-type"
+                value={formData.actionType}
+                onChange={(e) => setFormData({ ...formData, actionType: e.target.value as any })}
+                className="w-full min-h-[44px] rounded-lg border border-[#DDE3DD] p-2 text-[#1A1A1A]"
+              >
+                <option value="CALL">Call Session</option>
+                <option value="INSPECTION">Site Inspection</option>
+                <option value="EXPORT_DISPATCH">Export Shipping Dispatch</option>
+                <option value="REVIEW">Contract / Blueprint Review</option>
+                <option value="MEETING">Executive Meeting</option>
+                <option value="SETTLEMENT">Financial Settlement</option>
+              </select>
+            </div>
+
+            <div>
+              <label htmlFor="cal-deal" className="text-[var(--main-text)] font-bold block mb-1">Tagged Project / Deal</label>
+              <input
+                id="cal-deal"
+                type="text"
+                placeholder="e.g. Grameenphone Ramadan DOOH Campaign"
+                value={formData.relatedDeal}
+                onChange={(e) => setFormData({ ...formData, relatedDeal: e.target.value })}
+                list="deal-options"
+                className="w-full min-h-[44px] rounded-lg border border-[#DDE3DD] p-2 text-[#1A1A1A]"
+              />
+              <datalist id="deal-options">
+                {INITIAL_LEADS.slice(0, 15).map(l => (
+                  <option key={l.id} value={l.title} />
+                ))}
+              </datalist>
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="cal-notes" className="text-[var(--main-text)] font-bold block mb-1">Context Notes &amp; Scope</label>
+            <textarea
+              id="cal-notes"
+              rows={2}
+              placeholder="Enter specific items to address during this call or inspection..."
+              value={formData.notes}
+              onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+              className="w-full rounded-lg border border-[#DDE3DD] p-2 text-[#1A1A1A]"
+            />
+          </div>
+
+          <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#DDE3DD]">
+            <button
+              type="button"
+              onClick={() => setIsModalOpen(false)}
+              className="min-h-[44px] rounded-lg border border-[#DDE3DD] bg-white px-4 py-2 text-xs font-bold text-[#556055] hover:bg-[#F4F6F4]"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="min-h-[44px] rounded-lg bg-[#1F3A2E] hover:bg-[#2C5240] text-white px-5 py-2 text-xs font-bold shadow-sm transition-all"
+            >
+              {editingTask ? 'Save Changes' : 'Create Action Item'}
+            </button>
+          </div>
+        </form>
+      </Modal>
+
+      <ConfirmDialog
+        open={Boolean(deleteConfirmTask)}
+        title="Delete Action Item?"
+        message={deleteConfirmTask ? `Permanently remove "${deleteConfirmTask.title}" from your calendar?` : ''}
+        confirmLabel="Delete Action Item"
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setDeleteConfirmTask(null)}
+      />
+
+      <ConfirmDialog
+        open={bulkDeleteConfirmOpen}
+        title={`Delete ${selectedIds.length} Action Items?`}
+        message={`All ${selectedIds.length} selected action items will be permanently removed from your calendar.`}
+        confirmLabel={`Delete ${selectedIds.length} Items`}
+        onConfirm={handleConfirmBulkDelete}
+        onCancel={() => setBulkDeleteConfirmOpen(false)}
+      />
     </div>
   );
 }

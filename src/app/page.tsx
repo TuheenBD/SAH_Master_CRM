@@ -24,7 +24,8 @@ import {
   BarChart3
 } from 'lucide-react';
 import { CompanyCode, COMPANIES, formatEntityLabel } from '@/lib/types';
-import { INITIAL_LEADS, INITIAL_EXPENSES } from '@/lib/mock-data';
+import { INITIAL_LEADS } from '@/lib/mock-data/leads';
+import { INITIAL_EXPENSES } from '@/lib/mock-data/finance';
 import { generatePLStatement } from '@/lib/accounting-engine';
 
 export default function MasterDashboard() {
@@ -45,12 +46,13 @@ export default function MasterDashboard() {
   const plBizman = generatePLStatement('BIZMAN');
   const plLinda = generatePLStatement('LINDA');
   const plAriel = generatePLStatement('ARIELMC');
+  const plEnergy = generatePLStatement('ARIEL_ENERGY');
 
-  const consolidatedRevBDT = plBizman.totalRevenue + plLinda.totalRevenue;
+  const consolidatedRevBDT = plBizman.totalRevenue + plLinda.totalRevenue + plEnergy.totalRevenue;
   const consolidatedRevUSD = plAriel.totalRevenue;
-  const consolidatedGrossBDT = plBizman.grossProfit + plLinda.grossProfit;
+  const consolidatedGrossBDT = plBizman.grossProfit + plLinda.grossProfit + plEnergy.grossProfit;
   const consolidatedGrossUSD = plAriel.grossProfit;
-  const consolidatedNetBDT = plBizman.netProfit + plLinda.netProfit;
+  const consolidatedNetBDT = plBizman.netProfit + plLinda.netProfit + plEnergy.netProfit;
   const consolidatedNetUSD = plAriel.netProfit;
 
   let totalRevenueDisplay = `৳ ${consolidatedRevBDT.toLocaleString()} / $${consolidatedRevUSD.toLocaleString()}`;
@@ -75,6 +77,11 @@ export default function MasterDashboard() {
     grossProfitDisplay = `$${(plAriel.grossProfit).toLocaleString()}`;
     netProfitDisplay = `$${(plAriel.netProfit).toLocaleString()}`;
     netMarginDisplay = `${plAriel.netMarginPercent.toFixed(1)}%`;
+  } else if (activeCompany === 'ARIEL_ENERGY') {
+    totalRevenueDisplay = `৳ ${(plEnergy.totalRevenue).toLocaleString()}`;
+    grossProfitDisplay = `৳ ${(plEnergy.grossProfit).toLocaleString()}`;
+    netProfitDisplay = `৳ ${(plEnergy.netProfit).toLocaleString()}`;
+    netMarginDisplay = `${plEnergy.netMarginPercent.toFixed(1)}%`;
   }
 
   // Pipeline metrics
@@ -129,37 +136,42 @@ export default function MasterDashboard() {
             )}
             {activeCompany === 'ARIELMC' && (
               <div data-brand-badge="white" className="h-16 w-24 rounded-xl overflow-hidden border border-[#DDE3DD] bg-white p-1.5 shadow-sm flex items-center justify-center shrink-0">
-                <img src="/logos/arielmc-logo.png" alt="ArielMC" className="h-full w-auto object-contain" />
+                <img src="/logos/arielmc-logo.png" alt="ArielMC" width={84} height={52} className="h-full w-auto object-contain" />
+              </div>
+            )}
+            {activeCompany === 'ARIEL_ENERGY' && (
+              <div data-brand-badge="white" className="h-16 px-3 rounded-xl overflow-hidden border border-[#DDE3DD] bg-white p-1.5 shadow-sm flex items-center justify-center shrink-0">
+                <img src="/logos/ariel-energy-logo.png" alt="Ariel Renewable Energy" width={120} height={52} className="h-full w-auto object-contain" />
               </div>
             )}
             {activeCompany === 'CONSOLIDATED' && (
               <div className="flex items-center gap-2 sm:gap-3 shrink-0 pt-1 flex-wrap sm:flex-nowrap">
                 <div className="h-16 w-16 rounded-2xl overflow-hidden border border-[#C8A96A] bg-[#0A1628] p-1 shadow-md flex items-center justify-center shrink-0">
-                  <img src="/logos/master-crm-icon.png" alt="Master CRM" className="h-full w-full object-contain" />
+                  <img src="/logos/master-crm-icon.png" alt="Master CRM" width={64} height={64} className="h-full w-full object-contain" />
                 </div>
                 <div className="flex items-center -space-x-2 shrink-0">
                   {/* ArielMC — Elevated to Front Layer */}
-                  <div data-brand-badge="white" className="relative z-30 h-12 px-3 rounded-xl overflow-hidden border-2 border-white bg-white p-1 shadow-md flex items-center justify-center">
-                    <img src="/logos/arielmc-logo.png" alt="ArielMC" className="max-h-10 w-auto object-contain" />
+                  <div data-brand-badge="white" className="relative z-40 h-12 px-3 rounded-xl overflow-hidden border-2 border-white bg-white p-1 shadow-md flex items-center justify-center">
+                    <img src="/logos/arielmc-logo.png" alt="ArielMC" width={68} height={40} className="max-h-10 w-auto object-contain" />
                   </div>
-                  {/* Bizman Media — Middle Layer */}
+                  {/* Ariel Renewable Energy */}
+                  <div data-brand-badge="white" className="relative z-30 h-12 w-12 rounded-xl overflow-hidden border-2 border-white bg-white p-1 shadow-sm flex items-center justify-center">
+                    <img src="/logos/ariel-energy-icon.png" alt="Ariel Renewable Energy" width={40} height={40} className="h-full w-full object-contain" />
+                  </div>
+                  {/* Bizman Media */}
                   <div className="relative z-20 h-12 w-12 rounded-xl overflow-hidden border-2 border-white bg-[#0D3B29] p-1 shadow-sm flex items-center justify-center">
-                    <img src="/logos/bizman-logo.jpg" alt="Bizman" className="h-full w-full object-contain" />
+                    <img src="/logos/bizman-logo.jpg" alt="Bizman Media" width={40} height={40} className="h-full w-full object-contain" />
                   </div>
-                  {/* Linda Resort — Base Layer */}
+                  {/* Linda Resort */}
                   <div className="relative z-10 h-12 px-2.5 rounded-xl overflow-hidden border-2 border-white bg-[#112717] shadow-sm flex items-center justify-center shrink-0">
-                    <img src="/logos/linda-logo.png" alt="Linda Resort" className="h-7 w-auto object-contain" />
+                    <img src="/logos/linda-logo.png" alt="Linda Resort" width={60} height={28} className="h-7 w-auto object-contain" />
                   </div>
                 </div>
               </div>
             )}
 
             <div className="min-w-0">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#C8A96A]">
-                <Briefcase className="h-4 w-4 text-[#C8A96A] shrink-0" />
-                <span>Personal Executive Operating System</span>
-              </div>
-              <h1 className="mt-1 text-2xl md:text-3xl font-extrabold text-[#1F3A2E] tracking-tight break-words">
+              <h1 className="text-2xl md:text-3xl font-extrabold text-[#1F3A2E] tracking-tight break-words">
                 {meta.name}
               </h1>
               <p className="mt-1 text-xs text-[#6B7269]">
@@ -171,24 +183,24 @@ export default function MasterDashboard() {
           <div className="flex flex-wrap items-center gap-2">
             <Link
               href={`/leads?company=${activeCompany}&action=new`}
-              className="min-h-[44px] sm:min-h-0 flex items-center gap-1.5 rounded-lg bg-[#1F3A2E] hover:bg-[#2C5240] px-3.5 py-2 text-xs font-semibold text-white shadow transition-colors"
+              className="min-h-[44px] lg:min-h-[38px] flex items-center gap-1.5 rounded-lg bg-[#1F3A2E] hover:bg-[#2C5240] px-3.5 py-2 text-xs font-semibold text-white shadow transition-colors"
             >
-              <FilePlus className="h-4 w-4" />
+              <FilePlus className="h-4 w-4" aria-hidden="true" />
               <span>New Lead</span>
             </Link>
             <Link
               href={`/expenses?company=${activeCompany}&action=new`}
-              className="min-h-[44px] sm:min-h-0 flex items-center gap-1.5 rounded-lg bg-white border border-[#DDE3DD] px-3.5 py-2 text-xs font-semibold text-[#1F3A2E] hover:bg-[#F4F6F4] transition-colors"
+              className="min-h-[44px] lg:min-h-[38px] flex items-center gap-1.5 rounded-lg bg-white border border-[#DDE3DD] px-3.5 py-2 text-xs font-semibold text-[#1F3A2E] hover:bg-[#F4F6F4] transition-colors"
             >
-              <Receipt className="h-4 w-4 text-[#C8A96A]" />
+              <Receipt className="h-4 w-4 text-[#C8A96A]" aria-hidden="true" />
               <span>Log Expense</span>
             </Link>
             <Link
               href={`/finance?company=${activeCompany}`}
-              className="min-h-[44px] sm:min-h-0 flex items-center gap-1.5 rounded-lg bg-white border border-[#DDE3DD] px-3.5 py-2 text-xs font-semibold text-[#1F3A2E] hover:bg-[#F4F6F4] transition-colors"
+              className="min-h-[44px] lg:min-h-[38px] flex items-center gap-1.5 rounded-lg bg-white border border-[#DDE3DD] px-3.5 py-2 text-xs font-semibold text-[#1F3A2E] hover:bg-[#F4F6F4] transition-colors"
             >
-              <TrendingUp className="h-4 w-4 text-[#1E6B3A]" />
-              <span>P&L / Balance Sheet</span>
+              <TrendingUp className="h-4 w-4 text-[#1E6B3A]" aria-hidden="true" />
+              <span>P&amp;L / Balance Sheet</span>
             </Link>
           </div>
         </div>
@@ -196,11 +208,11 @@ export default function MasterDashboard() {
         {/* Dynamic Key Stats Banner */}
         <div className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-[#DDE3DD] pt-4">
           <div className="rounded-lg bg-[#F4F6F4] p-3 border border-[#DDE3DD]">
-            <div className="text-[11px] font-bold text-[#6B7269] uppercase tracking-wider">
+            <div className="text-xs font-bold text-[#6B7269] uppercase tracking-wider">
               {activeCompany === 'CONSOLIDATED' ? 'Operating Entities' : 'Active Entity'}
             </div>
             <div className="text-sm md:text-base font-extrabold text-[#1F3A2E] mt-0.5">
-              {activeCompany === 'CONSOLIDATED' ? '3 Companies' : formatEntityLabel(activeCompany)}
+              {activeCompany === 'CONSOLIDATED' ? '4 Companies' : formatEntityLabel(activeCompany)}
             </div>
           </div>
           <div className="rounded-lg bg-[#F4F6F4] p-3 border border-[#DDE3DD]">
@@ -305,16 +317,16 @@ export default function MasterDashboard() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Link
               href={`/leads?company=${activeCompany}`}
-              className="rounded-lg bg-[#1F3A2E] text-[#C8A96A] hover:bg-[#2C5240] px-3 py-1.5 text-xs font-bold transition-all shadow-xs"
+              className="min-h-[44px] lg:min-h-[32px] inline-flex items-center rounded-lg bg-[#1F3A2E] text-[#C8A96A] hover:bg-[#2C5240] px-3 py-1.5 text-xs font-bold transition-all shadow-sm"
             >
               Manage Commissions
             </Link>
             <Link
               href={`/expenses?company=${activeCompany}`}
-              className="rounded-lg border border-[#C8A96A] text-[#8C6D2D] hover:bg-[#FBF9F4] px-3 py-1.5 text-xs font-bold transition-all"
+              className="min-h-[44px] lg:min-h-[32px] inline-flex items-center rounded-lg border border-[#C8A96A] text-[#8C6D2D] hover:bg-[#FBF9F4] px-3 py-1.5 text-xs font-bold transition-all"
             >
               Reimbursable Ledger
             </Link>
@@ -324,7 +336,7 @@ export default function MasterDashboard() {
         {/* 3 Core Numbers for Syed Akramul Hassan */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {/* Total Commission Pipeline */}
-          <div className="bg-white p-3.5 rounded-xl border border-[#DDE3DD] shadow-2xs">
+          <div className="bg-white p-3.5 rounded-xl border border-[#DDE3DD] shadow-sm">
             <div className="text-[10.5px] font-bold text-[#6B7269] uppercase tracking-wider">
               Total Sourced Commission Pipeline
             </div>
@@ -338,7 +350,7 @@ export default function MasterDashboard() {
           </div>
 
           {/* Customer Paid & Ready for Entity Payout to Me */}
-          <div className="bg-[#FAF5FF] p-3.5 rounded-xl border border-[#D8B4FE] shadow-2xs">
+          <div className="bg-[#FAF5FF] p-3.5 rounded-xl border border-[#D8B4FE] shadow-sm">
             <div className="flex items-center justify-between">
               <span className="text-[10.5px] font-bold text-[#6B21A8] uppercase tracking-wider">
                 Ready for Entity Payout to Me
@@ -357,7 +369,7 @@ export default function MasterDashboard() {
           </div>
 
           {/* Reimbursable Project Outlays Owed by Entities */}
-          <div className="bg-[#FFFBEB] p-3.5 rounded-xl border border-[#FDE68A] shadow-2xs">
+          <div className="bg-[#FFFBEB] p-3.5 rounded-xl border border-[#FDE68A] shadow-sm">
             <div className="flex items-center justify-between">
               <span className="text-[10.5px] font-bold text-[#92400E] uppercase tracking-wider">
                 Project Expenses Owed by Entities
@@ -390,12 +402,12 @@ export default function MasterDashboard() {
                 </span>
               </h2>
               <p className="text-xs text-[#6B7269] mt-0.5">
-                Polymorphic pipeline: DOOH media slots, event activations, and international exports
+                Cross-entity pipeline: DOOH media slots, hospitality retreats, solar EPC, and international exports
               </p>
             </div>
             <Link
               href={`/leads?company=${activeCompany}`}
-              className="text-xs font-bold text-[#1F3A2E] hover:text-[#C8A96A] flex items-center gap-1"
+              className="min-h-[44px] lg:min-h-[30px] text-xs font-bold text-[#1F3A2E] hover:text-[#C8A96A] flex items-center gap-1 px-2 shrink-0"
             >
               <span>View All</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -416,7 +428,7 @@ export default function MasterDashboard() {
                 </div>
                 <Link
                   href={`/leads?company=${activeCompany}&action=new`}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#1F3A2E] hover:bg-[#2C5240] text-white px-3.5 py-2 text-xs font-bold transition-all shadow-sm"
+                  className="min-h-[44px] lg:min-h-[34px] inline-flex items-center gap-1.5 rounded-lg bg-[#1F3A2E] hover:bg-[#2C5240] text-white px-3.5 py-2 text-xs font-bold transition-all shadow-sm"
                 >
                   <FilePlus className="h-3.5 w-3.5" />
                   <span>Create First Lead</span>
@@ -442,11 +454,11 @@ export default function MasterDashboard() {
                         <span className="text-xs text-[#6B7269] font-mono">{lead.pipelineType}</span>
                       </div>
 
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex flex-wrap items-center gap-1.5">
                         <a
                           href={`tel:${lead.phone}`}
                           title={`Call ${lead.contactPerson}`}
-                          className="flex items-center gap-1 rounded bg-[#E0F2FE] text-[#0369A1] hover:bg-[#0284C7] hover:text-white border border-[#BAE6FD] hover:border-[#0284C7] px-2.5 py-1 text-xs transition-all shadow-xs group"
+                          className="min-w-[44px] min-h-[44px] lg:min-w-0 lg:min-h-[30px] flex items-center justify-center lg:justify-start gap-1 rounded bg-[#E0F2FE] text-[#0369A1] hover:bg-[#0284C7] hover:text-white border border-[#BAE6FD] hover:border-[#0284C7] px-2.5 py-1 text-xs transition-all shadow-sm group"
                         >
                           <PhoneCall className="h-3 w-3 text-[#0369A1] group-hover:text-white transition-colors" />
                           <span className="font-mono text-[11px] font-semibold">{lead.phone}</span>
@@ -457,7 +469,7 @@ export default function MasterDashboard() {
                           target="_blank"
                           rel="noopener noreferrer"
                           title="Chat via WhatsApp"
-                          className="flex items-center gap-1.5 rounded-lg bg-[#25D366] hover:bg-[#20BA5A] text-white px-2.5 py-1 text-xs border border-[#1EBE5D] transition-colors font-bold shadow-xs"
+                          className="min-h-[44px] lg:min-h-[30px] flex items-center gap-1.5 rounded-lg bg-[#25D366] hover:bg-[#20BA5A] text-white px-2.5 py-1 text-xs border border-[#1EBE5D] transition-colors font-bold shadow-sm"
                         >
                           <MessageSquare className="h-3.5 w-3.5" />
                           <span className="text-[11px]">WhatsApp</span>
@@ -515,7 +527,7 @@ export default function MasterDashboard() {
               </div>
               <Link
                 href={`/expenses?company=${activeCompany}`}
-                className="text-xs font-bold text-[#1F3A2E] hover:text-[#C8A96A]"
+                className="min-h-[44px] lg:min-h-[30px] inline-flex items-center px-2 text-xs font-bold text-[#1F3A2E] hover:text-[#C8A96A]"
               >
                 Log +
               </Link>

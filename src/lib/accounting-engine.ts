@@ -1,5 +1,5 @@
 import { CompanyCode, AccountBalance } from './types';
-import { FINANCIAL_BALANCES } from './mock-data';
+import { FINANCIAL_BALANCES } from './mock-data/finance';
 
 export interface PLStatement {
   company: CompanyCode;

@@ -74,8 +74,8 @@ export const THEMES: ThemeOption[] = [
   {
     id: 'executive-dark',
     name: 'Executive Obsidian',
-    palette: ['#0f172a', '#1e293b', '#6366f1', '#10b981'],
-    description: 'Ultra-dark slate with indigo and emerald accents',
+    palette: ['#0F172A', '#1E293B', '#38BDF8', '#475569'],
+    description: 'Obsidian navy-slate with sky cyan executive accents',
   },
 ];
 

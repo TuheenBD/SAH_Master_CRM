@@ -1,20 +1,12 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { useSearchParams } from 'next/navigation';
-import { 
-  FileEdit, 
-  Save, 
-  CheckCircle2, 
-  Copy, 
-  Download, 
-  Layers,
-  BookOpen
-} from 'lucide-react';
-import { CompanyCode } from '@/lib/types';
+import React, { useState, useEffect, useRef } from 'react';
+import { Save, CheckCircle2, Copy } from 'lucide-react';
+
+const STORAGE_KEY = 'master_crm_scratchpad';
 
 const DEFAULT_SCRATCHPAD = `# Executive Master Scratchpad
-**Active Entities:** Ariel Marketing & Communications | Bizman Media Limited | Linda Resort Limited
+**Active Entities:** Ariel Marketing & Communications | Bizman Media Limited | Linda Resort Limited | Ariel Renewable Energy Limited
 
 ---
 
@@ -36,93 +28,121 @@ const DEFAULT_SCRATCHPAD = `# Executive Master Scratchpad
 `;
 
 export default function ScratchpadPage() {
-  const searchParams = useSearchParams();
-  const activeCompany = (searchParams.get('company') as CompanyCode) || 'CONSOLIDATED';
-
   const [content, setContent] = useState<string>(DEFAULT_SCRATCHPAD);
+  const [hydrated, setHydrated] = useState(false);
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved'>('idle');
   const [copied, setCopied] = useState<boolean>(false);
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Load from localStorage if present
   useEffect(() => {
-    const saved = localStorage.getItem('master_crm_scratchpad');
-    if (saved) {
-      setContent(saved);
-    }
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved !== null) {
+        setContent(saved);
+      }
+    } catch {}
+    setHydrated(true);
   }, []);
 
-  const handleSave = () => {
+  useEffect(() => {
+    if (!hydrated) return;
+    if (debounceRef.current) clearTimeout(debounceRef.current);
     setSaveStatus('saving');
-    localStorage.setItem('master_crm_scratchpad', content);
+    debounceRef.current = setTimeout(() => {
+      try {
+        localStorage.setItem(STORAGE_KEY, content);
+        setSaveStatus('saved');
+      } catch {
+        setSaveStatus('idle');
+      }
+    }, 450);
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+    };
+  }, [content, hydrated]);
+
+  const handleSaveNow = () => {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    setSaveStatus('saving');
+    try {
+      localStorage.setItem(STORAGE_KEY, content);
+    } catch {}
     setTimeout(() => {
       setSaveStatus('saved');
-      setTimeout(() => setSaveStatus('idle'), 2000);
-    }, 300);
+    }, 150);
   };
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(content);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(content);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {}
   };
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--main-border)] pb-4">
         <div>
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-indigo-400">
-            <FileEdit className="h-4 w-4" />
-            <span>Personal Productivity & Markdown Scratchpad</span>
-          </div>
-          <h1 className="mt-1 text-2xl font-extrabold text-white">
+          <h1 className="text-2xl font-extrabold text-[var(--main-brand-green)]">
             Executive Notepad
           </h1>
-          <p className="text-xs text-slate-400">
-            Persistent Markdown scratchpad for quick deal calculations, quotation drafts, and strategic agendas
+          <p className="text-xs text-[var(--main-muted)] mt-1">
+            Persistent Markdown scratchpad for deal calculations, quotation drafts, and strategic agendas
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {saveStatus === 'saved' && (
-            <span className="flex items-center gap-1 text-xs text-emerald-400 mr-2">
-              <CheckCircle2 className="h-4 w-4" />
-              <span>Saved Locally</span>
+            <span role="status" className="flex items-center gap-1 text-xs font-semibold text-emerald-700 mr-1">
+              <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+              <span>Saved locally</span>
+            </span>
+          )}
+          {saveStatus === 'saving' && (
+            <span role="status" className="text-xs text-[var(--main-muted)] mr-1">
+              Saving...
             </span>
           )}
 
           <button
-            onClick={handleCopy}
-            className="flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-700 transition-colors"
+            type="button"
+            onClick={() => void handleCopy()}
+            className="min-h-[44px] flex items-center gap-1.5 rounded-lg border border-[var(--main-border)] bg-[var(--main-card)] px-3.5 py-2 text-xs font-semibold text-[var(--main-text)] hover:bg-[var(--main-card-sub)] transition-colors"
           >
-            <Copy className="h-3.5 w-3.5" />
+            <Copy className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{copied ? 'Copied!' : 'Copy Markdown'}</span>
           </button>
 
           <button
-            onClick={handleSave}
+            type="button"
+            onClick={handleSaveNow}
             disabled={saveStatus === 'saving'}
-            className="flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow hover:bg-indigo-500 transition-colors"
+            className="min-h-[44px] flex items-center gap-1.5 rounded-lg bg-[var(--main-brand-green)] px-4 py-2 text-xs font-semibold text-[var(--main-bg)] shadow hover:opacity-90 transition-colors disabled:opacity-60"
           >
-            <Save className="h-3.5 w-3.5" />
+            <Save className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{saveStatus === 'saving' ? 'Saving...' : 'Save Notepad'}</span>
           </button>
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-5 space-y-3 shadow-xl">
+      <div className="rounded-xl border border-[var(--main-border)] bg-[var(--main-card)] p-4 sm:p-5 space-y-3 shadow-sm">
+        <label htmlFor="mcrm-scratchpad-editor" className="block text-xs font-bold text-[var(--main-text)]">
+          Markdown Notes
+        </label>
         <textarea
+          id="mcrm-scratchpad-editor"
           value={content}
           onChange={(e) => setContent(e.target.value)}
-          rows={22}
-          className="w-full rounded-lg border border-slate-800 bg-slate-950 p-4 text-xs font-mono text-slate-200 placeholder:text-slate-600 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 leading-relaxed"
-          placeholder="Type your notes in markdown..."
+          rows={20}
+          className="w-full rounded-lg border border-[var(--main-border)] bg-[var(--main-card-sub)] p-4 text-base md:text-xs font-mono text-[var(--main-text)] leading-relaxed"
+          placeholder="Type your notes in Markdown..."
         />
-        <div className="flex items-center justify-between text-[11px] text-slate-500">
-          <span>Supports standard Markdown: headers (`#`), tasks (`- [ ]`), bullet points (`-`), and bold (`**`).</span>
-          <span>Auto-persisted in local storage and syncable to database backend.</span>
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--main-muted)]">
+          <span>Supports Markdown headers (#), checklists (- [ ]), and bold (**text**).</span>
+          <span>Auto-saved in this browser&apos;s local storage.</span>
         </div>
       </div>
     </div>
   );
 }
-

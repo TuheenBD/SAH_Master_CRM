@@ -28,7 +28,7 @@ import {
   Scale
 } from 'lucide-react';
 import { CompanyCode } from '@/lib/types';
-import { INITIAL_LEADS } from '@/lib/mock-data';
+import { INITIAL_LEADS } from '@/lib/mock-data/leads';
 import { generatePLStatement, PLStatement } from '@/lib/accounting-engine';
 
 export type ReportType = 
@@ -424,11 +424,11 @@ ${specificContent}
       {/* =================================================================== */}
       {/* TIME PERIOD SELECTOR (CUSTOMIZED REPORTING PERIOD ENGINE) */}
       {/* =================================================================== */}
-      <div className="rounded-xl border border-[#DDE3DD] bg-white p-4 shadow-xs print:hidden space-y-3">
+      <div className="rounded-xl border border-[#DDE3DD] bg-white p-4 shadow-sm print:hidden space-y-3">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <div className="h-8 w-8 rounded-lg bg-[#E4F3E9] text-[#1E6B3A] flex items-center justify-center font-bold shrink-0">
-              <CalendarDays className="h-4.5 w-4.5 text-[#1E6B3A]" />
+              <CalendarDays className="h-[18px] w-4.5 text-[#1E6B3A]" />
             </div>
             <div>
               <div className="text-xs font-extrabold text-[#1F3A2E] flex items-center gap-2">
@@ -444,7 +444,7 @@ ${specificContent}
           </div>
 
           {/* Active Period Display Badge */}
-          <div className="flex items-center gap-2 bg-[#F4F6F4] px-3 py-1.5 rounded-lg border border-[#DDE3DD] text-xs font-mono self-start md:self-auto shadow-xs">
+          <div className="flex items-center gap-2 bg-[#F4F6F4] px-3 py-1.5 rounded-lg border border-[#DDE3DD] text-xs font-mono self-start md:self-auto shadow-sm">
             <Clock className="h-3.5 w-3.5 text-[#C8A96A]" />
             <span className="text-[#556055] font-sans font-semibold">Active Period:</span>
             <span className="font-extrabold text-[#1F3A2E]">{periodLabel}</span>
@@ -464,7 +464,7 @@ ${specificContent}
                 onClick={() => setActivePreset(p.id)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
                   isSelected
-                    ? 'bg-[#1F3A2E] text-[#C8A96A] shadow-xs border border-[#1F3A2E]'
+                    ? 'bg-[#1F3A2E] text-[#C8A96A] shadow-sm border border-[#1F3A2E]'
                     : 'bg-[#F4F6F4] text-[#556055] border border-[#DDE3DD] hover:bg-white hover:text-[#1F3A2E]'
                 }`}
               >
@@ -515,7 +515,7 @@ ${specificContent}
         {/* Line 1: Corporate Core & Accounts Suite */}
         <button
           onClick={() => setSelectedReport('CONSOLIDATED_EXECUTIVE')}
-          className={`rounded-xl px-4 py-3 font-bold transition-all border text-left flex items-center justify-between shadow-xs ${
+          className={`rounded-xl px-4 py-3 font-bold transition-all border text-left flex items-center justify-between shadow-sm ${
             selectedReport === 'CONSOLIDATED_EXECUTIVE'
               ? 'bg-[#1F3A2E] text-[#C8A96A] border-[#1F3A2E] shadow-sm'
               : 'bg-white border-[#DDE3DD] text-[#1F3A2E] hover:border-[#1F3A2E] hover:bg-[#F4F6F4]'
@@ -530,7 +530,7 @@ ${specificContent}
 
         <button
           onClick={() => setSelectedReport('CORPORATE_ACCOUNTS')}
-          className={`rounded-xl px-4 py-3 font-bold transition-all border text-left flex items-center justify-between shadow-xs ${
+          className={`rounded-xl px-4 py-3 font-bold transition-all border text-left flex items-center justify-between shadow-sm ${
             selectedReport === 'CORPORATE_ACCOUNTS'
               ? 'bg-[#1F3A2E] text-[#C8A96A] border-[#1F3A2E] shadow-sm'
               : 'bg-white border-[#DDE3DD] text-[#1F3A2E] hover:border-[#1F3A2E] hover:bg-[#F4F6F4]'
@@ -545,7 +545,7 @@ ${specificContent}
 
         <button
           onClick={() => setSelectedReport('DEAL_PROFITABILITY')}
-          className={`rounded-xl px-4 py-3 font-bold transition-all border text-left flex items-center justify-between shadow-xs ${
+          className={`rounded-xl px-4 py-3 font-bold transition-all border text-left flex items-center justify-between shadow-sm ${
             selectedReport === 'DEAL_PROFITABILITY'
               ? 'bg-[#1F3A2E] text-[#C8A96A] border-[#1F3A2E] shadow-sm'
               : 'bg-white border-[#DDE3DD] text-[#1F3A2E] hover:border-[#1F3A2E] hover:bg-[#F4F6F4]'
@@ -561,7 +561,7 @@ ${specificContent}
         {/* Line 2: Operations, Global Export & Personal Accounts */}
         <button
           onClick={() => setSelectedReport('DOOH_OCCUPANCY')}
-          className={`rounded-xl px-4 py-3 font-bold transition-all border text-left flex items-center justify-between shadow-xs ${
+          className={`rounded-xl px-4 py-3 font-bold transition-all border text-left flex items-center justify-between shadow-sm ${
             selectedReport === 'DOOH_OCCUPANCY'
               ? 'bg-[#1F3A2E] text-[#C8A96A] border-[#1F3A2E] shadow-sm'
               : 'bg-white border-[#DDE3DD] text-[#1F3A2E] hover:border-[#1F3A2E] hover:bg-[#F4F6F4]'
@@ -576,7 +576,7 @@ ${specificContent}
 
         <button
           onClick={() => setSelectedReport('EXPORT_CONSIGNMENT')}
-          className={`rounded-xl px-4 py-3 font-bold transition-all border text-left flex items-center justify-between shadow-xs ${
+          className={`rounded-xl px-4 py-3 font-bold transition-all border text-left flex items-center justify-between shadow-sm ${
             selectedReport === 'EXPORT_CONSIGNMENT'
               ? 'bg-[#1F3A2E] text-[#C8A96A] border-[#1F3A2E] shadow-sm'
               : 'bg-white border-[#DDE3DD] text-[#1F3A2E] hover:border-[#1F3A2E] hover:bg-[#F4F6F4]'
@@ -591,7 +591,7 @@ ${specificContent}
 
         <button
           onClick={() => setSelectedReport('PERSONAL_FINANCIAL_STATEMENT')}
-          className={`rounded-xl px-4 py-3 font-bold transition-all border text-left flex items-center justify-between shadow-xs ${
+          className={`rounded-xl px-4 py-3 font-bold transition-all border text-left flex items-center justify-between shadow-sm ${
             selectedReport === 'PERSONAL_FINANCIAL_STATEMENT'
               ? 'bg-[#1F3A2E] text-[#C8A96A] border-[#1F3A2E] shadow-sm'
               : 'bg-white border-[#DDE3DD] text-[#1F3A2E] hover:border-[#1F3A2E] hover:bg-[#F4F6F4]'
@@ -626,15 +626,15 @@ ${specificContent}
               {/* Official Brand Logos in Exact Serial Order: ArielMC -> Bizman -> Linda Resort */}
               <div className="flex items-center gap-3 shrink-0">
                 {/* 1. ArielMC */}
-                <div data-brand-badge="white" className="h-10 w-14 rounded overflow-hidden border border-[#DDE3DD] bg-white p-1 flex items-center justify-center shadow-xs" title="ArielMC">
+                <div data-brand-badge="white" className="h-10 w-14 rounded overflow-hidden border border-[#DDE3DD] bg-white p-1 flex items-center justify-center shadow-sm" title="ArielMC">
                   <img src="/logos/arielmc-logo.png" alt="ArielMC" className="max-h-8 w-auto object-contain" />
                 </div>
                 {/* 2. Bizman Media */}
-                <div className="h-10 w-10 rounded overflow-hidden border border-[#DDE3DD] bg-[#0D3B29] p-0.5 flex items-center justify-center shadow-xs" title="Bizman Media Limited">
+                <div className="h-10 w-10 rounded overflow-hidden border border-[#DDE3DD] bg-[#0D3B29] p-0.5 flex items-center justify-center shadow-sm" title="Bizman Media Limited">
                   <img src="/logos/bizman-logo.jpg" alt="Bizman Media" className="h-full w-full object-contain" />
                 </div>
                 {/* 3. Linda Resort */}
-                <div className="h-10 px-2.5 rounded-lg overflow-hidden border border-[#DDE3DD] bg-[#112717] flex items-center justify-center shadow-xs shrink-0" title="Linda Resort Limited">
+                <div className="h-10 px-2.5 rounded-lg overflow-hidden border border-[#DDE3DD] bg-[#112717] flex items-center justify-center shadow-sm shrink-0" title="Linda Resort Limited">
                   <img src="/logos/linda-logo.png" alt="Linda Resort Limited" className="h-7 w-auto object-contain" />
                 </div>
               </div>
@@ -907,7 +907,7 @@ ${specificContent}
                   onClick={() => setAccountsEntity('ALL')}
                   className={`px-2.5 py-1 rounded font-bold transition-all ${
                     accountsEntity === 'ALL'
-                      ? 'bg-[#1F3A2E] text-[#C8A96A] shadow-xs'
+                      ? 'bg-[#1F3A2E] text-[#C8A96A] shadow-sm'
                       : 'text-[#556055] hover:text-[#1F3A2E]'
                   }`}
                 >
@@ -917,7 +917,7 @@ ${specificContent}
                   onClick={() => setAccountsEntity('ARIELMC')}
                   className={`px-2.5 py-1 rounded font-bold transition-all ${
                     accountsEntity === 'ARIELMC'
-                      ? 'bg-[#1F3A2E] text-[#C8A96A] shadow-xs'
+                      ? 'bg-[#1F3A2E] text-[#C8A96A] shadow-sm'
                       : 'text-[#556055] hover:text-[#1F3A2E]'
                   }`}
                 >
@@ -927,7 +927,7 @@ ${specificContent}
                   onClick={() => setAccountsEntity('BIZMAN')}
                   className={`px-2.5 py-1 rounded font-bold transition-all ${
                     accountsEntity === 'BIZMAN'
-                      ? 'bg-[#1F3A2E] text-[#C8A96A] shadow-xs'
+                      ? 'bg-[#1F3A2E] text-[#C8A96A] shadow-sm'
                       : 'text-[#556055] hover:text-[#1F3A2E]'
                   }`}
                 >
@@ -937,7 +937,7 @@ ${specificContent}
                   onClick={() => setAccountsEntity('LINDA')}
                   className={`px-2.5 py-1 rounded font-bold transition-all ${
                     accountsEntity === 'LINDA'
-                      ? 'bg-[#1F3A2E] text-[#C8A96A] shadow-xs'
+                      ? 'bg-[#1F3A2E] text-[#C8A96A] shadow-sm'
                       : 'text-[#556055] hover:text-[#1F3A2E]'
                   }`}
                 >
@@ -961,7 +961,7 @@ ${specificContent}
 
             {/* Accounts KPI Summary Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="rounded-xl border border-[#DDE3DD] bg-white p-4 shadow-xs">
+              <div className="rounded-xl border border-[#DDE3DD] bg-white p-4 shadow-sm">
                 <div className="text-xs font-bold text-[#556055]">Recognized Operating Revenue</div>
                 <div className="mt-1 text-2xl font-black text-[#1F3A2E] font-mono">
                   {accountsEntity === 'ARIELMC' 
@@ -975,7 +975,7 @@ ${specificContent}
                 <div className="mt-1 text-xs text-[#1E6B3A] font-bold">Top-line Gross Realization</div>
               </div>
 
-              <div className="rounded-xl border border-[#DDE3DD] bg-white p-4 shadow-xs">
+              <div className="rounded-xl border border-[#DDE3DD] bg-white p-4 shadow-sm">
                 <div className="text-xs font-bold text-[#556055]">Cost of Goods Sold (COGS)</div>
                 <div className="mt-1 text-2xl font-black text-rose-600 font-mono">
                   {accountsEntity === 'ARIELMC' 
@@ -991,7 +991,7 @@ ${specificContent}
                 </div>
               </div>
 
-              <div className="rounded-xl border border-[#DDE3DD] bg-white p-4 shadow-xs">
+              <div className="rounded-xl border border-[#DDE3DD] bg-white p-4 shadow-sm">
                 <div className="text-xs font-bold text-[#556055]">Net Operating Profit (EBITDA)</div>
                 <div className="mt-1 text-2xl font-black text-[#1E6B3A] font-mono">
                   {accountsEntity === 'ARIELMC' 
@@ -1009,7 +1009,7 @@ ${specificContent}
             </div>
 
             {/* Detailed Account Heads Table */}
-            <div className="rounded-xl border border-[#DDE3DD] bg-white p-6 space-y-4 shadow-xs">
+            <div className="rounded-xl border border-[#DDE3DD] bg-white p-6 space-y-4 shadow-sm">
               <h3 className="text-sm font-extrabold text-[#1F3A2E] flex items-center justify-between border-b border-[#DDE3DD] pb-3">
                 <span>Certified Account Head Breakdown &bull; {accountsEntity === 'ALL' ? 'Consolidated Ledger' : accountsEntity}</span>
                 <span className="text-xs font-mono font-bold text-[#6B7269]">Audited for: {periodLabel}</span>
@@ -1083,7 +1083,7 @@ ${specificContent}
               </div>
 
               {/* Net Profit Summary */}
-              <div className="rounded-xl bg-[#E4F3E9] border border-[#B6E2C5] p-4 flex items-center justify-between shadow-xs">
+              <div className="rounded-xl bg-[#E4F3E9] border border-[#B6E2C5] p-4 flex items-center justify-between shadow-sm">
                 <div>
                   <div className="text-xs font-extrabold text-[#1F3A2E] uppercase tracking-wider">
                     Net Operating Profit Before Taxes (EBITDA)
@@ -1496,15 +1496,24 @@ ${specificContent}
       {/* WHATSAPP MEMORANDUM SHARE MODAL (Hidden in Print) */}
       {/* =================================================================== */}
       {whatsAppModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs print:hidden">
-          <div className="w-full max-w-lg rounded-2xl border border-[#DDE3DD] bg-white p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm print:hidden"
+          onClick={() => setWhatsAppModalOpen(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="wa-report-modal-title"
+            className="w-full max-w-lg rounded-2xl border border-[#DDE3DD] bg-white p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-center justify-between border-b border-[#DDE3DD] pb-3">
               <div className="flex items-center gap-2">
                 <div className="h-8 w-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">
-                  <MessageSquare className="h-4 w-4" />
+                  <MessageSquare className="h-4 w-4" aria-hidden="true" />
                 </div>
                 <div>
-                  <h3 className="text-base font-extrabold text-[#1F3A2E]">Share Report via WhatsApp</h3>
+                  <h3 id="wa-report-modal-title" className="text-base font-extrabold text-[#1F3A2E]">Share Report via WhatsApp</h3>
                   <p className="text-xs text-[#6B7269]">
                     {selectedReport === 'PERSONAL_FINANCIAL_STATEMENT'
                       ? 'Confidential Personal Statement (Without Letterhead)'
@@ -1513,42 +1522,47 @@ ${specificContent}
                 </div>
               </div>
               <button
+                type="button"
+                aria-label="Close WhatsApp share dialog"
                 onClick={() => setWhatsAppModalOpen(false)}
-                className="rounded-lg p-1 text-[#6B7269] hover:bg-[#F4F6F4] hover:text-[#1A1A1A]"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg p-1 text-[#6B7269] hover:bg-[#F4F6F4] hover:text-[#1A1A1A]"
               >
-                <X className="h-5 w-5" />
+                <X className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
 
             {/* Formatted Text Preview Box */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-xs font-semibold text-[#556055]">
-                <span>Formatted Message Preview</span>
-                <span className="text-[10px] text-[#8FA899] font-mono">WhatsApp Markdown &bull; {periodLabel}</span>
+                <label htmlFor="wa-report-preview">Formatted Message Preview</label>
+                <span className="text-[11px] text-[#6B7269] font-mono">WhatsApp Markdown &bull; {periodLabel}</span>
               </div>
               <textarea
+                id="wa-report-preview"
                 readOnly
                 rows={11}
                 value={getWhatsAppShareText()}
-                className="w-full font-mono text-xs rounded-xl border border-[#DDE3DD] bg-[#F4F6F4] p-3 text-[#1A1A1A] leading-relaxed resize-none focus:outline-none"
+                className="w-full font-mono text-xs rounded-xl border border-[#DDE3DD] bg-[#F4F6F4] p-3 text-[#1A1A1A] leading-relaxed resize-none"
               />
             </div>
 
             {/* Modal Actions */}
             <div className="flex flex-col sm:flex-row items-center justify-end gap-2 pt-2 border-t border-[#DDE3DD]">
               <button
+                type="button"
                 onClick={handleCopyWhatsApp}
-                className="w-full sm:w-auto flex items-center justify-center gap-1.5 rounded-lg border border-[#DDE3DD] bg-white px-4 py-2 text-xs font-bold text-[#1F3A2E] hover:bg-[#F4F6F4] transition-colors"
+                className="min-h-[44px] w-full sm:w-auto flex items-center justify-center gap-1.5 rounded-lg border border-[#DDE3DD] bg-white px-4 py-2 text-xs font-bold text-[#1F3A2E] hover:bg-[#F4F6F4] transition-colors"
               >
-                {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5 text-[#C8A96A]" />}
+                {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5 text-[#C8A96A]" aria-hidden="true" />}
                 <span>{copied ? 'Copied to Clipboard!' : 'Copy Formatted Text'}</span>
               </button>
 
               <button
+                type="button"
                 onClick={handleLaunchWhatsApp}
-                className="w-full sm:w-auto flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 text-xs font-extrabold shadow-sm transition-all"
+                className="min-h-[44px] w-full sm:w-auto flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 text-xs font-extrabold shadow-sm transition-all"
               >
-                <ExternalLink className="h-3.5 w-3.5" />
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Open in WhatsApp</span>
               </button>
             </div>

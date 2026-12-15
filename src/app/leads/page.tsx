@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import { 
   Users, 
   PhoneCall, 
@@ -64,7 +64,13 @@ import {
   isRenewalDue,
   DocumentRecord
 } from '@/lib/types';
-import { INITIAL_LEADS, INITIAL_COMPANY_LEADS, INITIAL_CONTACTS } from '@/lib/mock-data';
+import { INITIAL_LEADS } from '@/lib/mock-data/leads';
+import { INITIAL_CONTACTS } from '@/lib/mock-data/contacts';
+
+const LEADS_STORAGE_KEY = 'sah_master_crm_leads_v1';
+const DOCS_STORAGE_KEY = 'sah_master_crm_documents_v2';
+const DEFAULT_COMPANY_NOTEPAD =
+  '### Corporate Account Intelligence\n- Master corporate client file for Syed Akramul Hassan transactions.\n- Track parallel running campaigns, procurement contacts, and direct commission terms.';
 
 const STAGE_CONFIG: Record<PipelineStage, {
   label: string;
@@ -127,22 +133,25 @@ const KANBAN_STAGES: PipelineStage[] = [
 
 export default function LeadsPage() {
   const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
   const activeCompany = (searchParams.get('company') as CompanyCode) || 'CONSOLIDATED';
   const actionParam = searchParams.get('action');
 
   const [leads, setLeads] = useState<LeadItem[]>(INITIAL_LEADS);
+  const [leadsHydrated, setLeadsHydrated] = useState(false);
   const [selectedLead, setSelectedLead] = useState<LeadItem | null>(INITIAL_LEADS[0]);
   const [viewMode, setViewMode] = useState<'COMPANIES' | 'GRID' | 'TABLE' | 'KANBAN'>('COMPANIES');
   const [searchQuery, setSearchQuery] = useState('');
   const [notepadContent, setNotepadContent] = useState<string>(INITIAL_LEADS[0]?.notepadMarkdown || '');
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved'>('idle');
+  const [toastNotice, setToastNotice] = useState<{ tone: 'ok' | 'err'; text: string } | null>(null);
 
-  // Bizman CRM Model: Corporate Company Leads & Contacts State
-  const [companyLeads, setCompanyLeads] = useState<CompanyLead[]>(INITIAL_COMPANY_LEADS);
-  const [selectedCompany, setSelectedCompany] = useState<CompanyLead | null>(INITIAL_COMPANY_LEADS[0]);
-  const [companyNotepadContent, setCompanyNotepadContent] = useState<string>(
-    '### Corporate Account Intelligence\n- Master corporate client file for Syed Akramul Hassan transactions.\n- Track parallel running campaigns, procurement contacts, and direct commission terms.'
-  );
+  // Corporate Company Leads & Contacts State (lazily hydrates 1.15 MB dataset after mount)
+  const [companyLeads, setCompanyLeads] = useState<CompanyLead[]>([]);
+  const [loadingCompanies, setLoadingCompanies] = useState(true);
+  const [selectedCompany, setSelectedCompany] = useState<CompanyLead | null>(null);
+  const [companyNotepadContent, setCompanyNotepadContent] = useState<string>(DEFAULT_COMPANY_NOTEPAD);
   const [companySaveStatus, setCompanySaveStatus] = useState<'idle' | 'saving' | 'saved'>('idle');
 
   // Modal: Add Corporate Company / Account (Customer, Supplier, Buyer, Vendor)
@@ -166,10 +175,46 @@ export default function LeadsPage() {
     initialContactEmail: '',
   });
 
-  // Load saved corporate company leads from localStorage & merge newly seeded code records
+  // Hydrate persisted personal leads (including converted leads from Contacts)
   useEffect(() => {
-    if (typeof window !== 'undefined') {
+    try {
+      const saved = localStorage.getItem(LEADS_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          const savedIds = new Set(parsed.map((l: LeadItem) => l.id));
+          const missing = INITIAL_LEADS.filter((l) => !savedIds.has(l.id));
+          const combined = [...parsed, ...missing];
+          setLeads(combined);
+          setSelectedLead(combined[0] || null);
+          setNotepadContent(combined[0]?.notepadMarkdown || '');
+        }
+      }
+    } catch {}
+    setLeadsHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!leadsHydrated) return;
+    try {
+      localStorage.setItem(LEADS_STORAGE_KEY, JSON.stringify(leads));
+    } catch {}
+  }, [leads, leadsHydrated]);
+
+  useEffect(() => {
+    if (!toastNotice) return;
+    const t = setTimeout(() => setToastNotice(null), 4000);
+    return () => clearTimeout(t);
+  }, [toastNotice]);
+
+  // Lazy-load saved corporate company leads & merge newly seeded records
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    let cancelled = false;
+    (async () => {
       try {
+        const { INITIAL_COMPANY_LEADS } = await import('@/lib/mock-data/company-leads');
+        if (cancelled) return;
         const bizmanSyncKey = 'sah_master_crm_bizman_sync_v64';
         const hasSyncedBizmanV64 = localStorage.getItem(bizmanSyncKey) === '1';
         const stored = localStorage.getItem('sah_master_crm_company_leads');
@@ -179,7 +224,6 @@ export default function LeadsPage() {
             const seedById = new Map(INITIAL_COMPANY_LEADS.map(c => [c.id, c]));
             const mergedMap = new Map<string, CompanyLead>();
 
-            // Preserve existing user state while purging stale pre-v6.4 mock BIZMAN records
             for (const item of parsed as CompanyLead[]) {
               if (!hasSyncedBizmanV64 && item.companyCode === 'BIZMAN') continue;
               const seed = seedById.get(item.id);
@@ -198,7 +242,6 @@ export default function LeadsPage() {
               }
             }
 
-            // Append any newly added companies from INITIAL_COMPANY_LEADS
             for (const seed of INITIAL_COMPANY_LEADS) {
               if (!mergedMap.has(seed.id)) {
                 mergedMap.set(seed.id, seed);
@@ -207,17 +250,26 @@ export default function LeadsPage() {
 
             const merged = Array.from(mergedMap.values());
             setCompanyLeads(merged);
-            setSelectedCompany(merged[0]);
+            setSelectedCompany(merged[0] || null);
+            setCompanyNotepadContent(merged[0]?.notes || DEFAULT_COMPANY_NOTEPAD);
             localStorage.setItem('sah_master_crm_company_leads', JSON.stringify(merged));
             localStorage.setItem(bizmanSyncKey, '1');
+            return;
           }
-        } else {
-          localStorage.setItem(bizmanSyncKey, '1');
         }
+        setCompanyLeads(INITIAL_COMPANY_LEADS);
+        setSelectedCompany(INITIAL_COMPANY_LEADS[0] || null);
+        setCompanyNotepadContent(INITIAL_COMPANY_LEADS[0]?.notes || DEFAULT_COMPANY_NOTEPAD);
+        localStorage.setItem(bizmanSyncKey, '1');
       } catch (e) {
         console.error('Failed to load/merge company leads from localStorage', e);
+      } finally {
+        if (!cancelled) setLoadingCompanies(false);
       }
-    }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   // Helper to update company leads and persist to localStorage
@@ -506,8 +558,9 @@ export default function LeadsPage() {
     }
   };
 
-  // Automatically open modal when navigated from Quick Action (?action=new, ?action=new-company, ?action=new-contact)
+  // Open modal when navigated from Quick Action and strip query param cleanly (prevents reopen loop)
   useEffect(() => {
+    if (!actionParam) return;
     if (actionParam === 'new') {
       setIsCreateModalOpen(true);
     } else if (actionParam === 'new-company') {
@@ -517,7 +570,29 @@ export default function LeadsPage() {
       setTargetCompanyIdForContact(selectedCompany?.id || companyLeads[0]?.id || '');
       setIsAddContactModalOpen(true);
     }
-  }, [actionParam, companyLeads, selectedCompany]);
+    const next = new URLSearchParams(searchParams.toString());
+    next.delete('action');
+    const qs = next.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  }, [actionParam, pathname, router, searchParams, selectedCompany?.id, companyLeads]);
+
+  // Global Escape dismissal across all Leads modals
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsCreateModalOpen(false);
+        setIsCreateCompanyModalOpen(false);
+        setIsAddContactModalOpen(false);
+        setIsAddProjectModalOpen(false);
+        setIsComplianceModalOpen(false);
+        setIsVisitingCardModalOpen(false);
+        setIsContactKYCModalOpen(false);
+        setPreviewModal((prev) => ({ ...prev, isOpen: false }));
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   // Filter leads based on company context and search query
   const filteredLeads = leads
@@ -641,16 +716,21 @@ export default function LeadsPage() {
 
   const handleSelectCompany = (comp: CompanyLead) => {
     setSelectedCompany(comp);
+    setCompanyNotepadContent(comp.notes || DEFAULT_COMPANY_NOTEPAD);
     setCompanySaveStatus('idle');
   };
 
   const handleSaveCompanyNotepad = () => {
     if (!selectedCompany) return;
     setCompanySaveStatus('saving');
-    setTimeout(() => {
-      setCompanySaveStatus('saved');
-      setTimeout(() => setCompanySaveStatus('idle'), 2000);
-    }, 400);
+    const updatedCompany: CompanyLead = {
+      ...selectedCompany,
+      notes: companyNotepadContent,
+    };
+    updateAndPersistCompanyLeads(prev => prev.map(c => c.id === selectedCompany.id ? updatedCompany : c));
+    setSelectedCompany(updatedCompany);
+    setCompanySaveStatus('saved');
+    setTimeout(() => setCompanySaveStatus('idle'), 2000);
   };
 
   const handleAddContactToCompany = (e: React.FormEvent) => {
@@ -658,7 +738,7 @@ export default function LeadsPage() {
     const targetComp = companyLeads.find(c => c.id === targetCompanyIdForContact) || selectedCompany || companyLeads[0];
     if (!targetComp) return;
     if (!contactFormData.name.trim() || !contactFormData.phone.trim()) {
-      alert('Please enter Contact Person Name and Phone.');
+      setToastNotice({ tone: 'err', text: 'Enter Contact Person Name and Phone before saving.' });
       return;
     }
 
@@ -756,7 +836,7 @@ export default function LeadsPage() {
     reader.readAsDataURL(file);
   };
 
-  // Sync Corporate KYB / Contact KYC Document to Sovereign Vault (with 30-Day Expiry Tracking)
+  // Sync Corporate KYB / Contact KYC Document to Document Vault (same key as Document Center & Header)
   const syncComplianceToDocVault = (
     company: CompanyLead,
     docTitle: string,
@@ -767,7 +847,7 @@ export default function LeadsPage() {
   ) => {
     if (typeof window === 'undefined') return;
     try {
-      const stored = localStorage.getItem('sah_master_crm_documents_v3');
+      const stored = localStorage.getItem(DOCS_STORAGE_KEY);
       const docs: DocumentRecord[] = stored ? JSON.parse(stored) : [];
       const title = `${company.companyName} - ${docTitle}`;
       const existingIdx = docs.findIndex(d => d.title === title && d.companyCode === company.companyCode);
@@ -791,10 +871,11 @@ export default function LeadsPage() {
       };
 
       const updated = existingIdx >= 0 ? docs.map((d, i) => i === existingIdx ? record : d) : [record, ...docs];
-      localStorage.setItem('sah_master_crm_documents_v3', JSON.stringify(updated));
-      window.dispatchEvent(new Event('document-vault-updated'));
+      localStorage.setItem(DOCS_STORAGE_KEY, JSON.stringify(updated));
+      window.dispatchEvent(new Event('documents-updated'));
     } catch (err) {
       console.error('Error syncing document to vault', err);
+      setToastNotice({ tone: 'err', text: 'Could not sync compliance file to Document Center storage.' });
     }
   };
 
@@ -974,7 +1055,7 @@ export default function LeadsPage() {
     e.preventDefault();
     if (!selectedCompany) return;
     if (!projectFormData.title.trim()) {
-      alert('Please enter Project Title.');
+      setToastNotice({ tone: 'err', text: 'Enter a Project Title before adding a project.' });
       return;
     }
 
@@ -1120,7 +1201,7 @@ export default function LeadsPage() {
   const handleCreateCompany = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newCompanyData.companyName.trim()) {
-      alert('Please enter Company / Organization Name');
+      setToastNotice({ tone: 'err', text: 'Enter a Company / Organization Name before registering.' });
       return;
     }
 
@@ -1202,7 +1283,7 @@ export default function LeadsPage() {
   const handleCreateSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.title || !formData.customerName) {
-      alert('Please enter Opportunity / Project Title and Customer Name.');
+      setToastNotice({ tone: 'err', text: 'Enter both an Opportunity / Project Title and Customer Name.' });
       return;
     }
 
@@ -1273,107 +1354,86 @@ export default function LeadsPage() {
 
   return (
     <div className="space-y-6">
+      {toastNotice && (
+        <div
+          role={toastNotice.tone === 'err' ? 'alert' : 'status'}
+          className={`rounded-xl border px-4 py-2.5 text-xs font-bold ${
+            toastNotice.tone === 'err'
+              ? 'border-rose-500/40 bg-rose-500/10 text-rose-600'
+              : 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700'
+          }`}
+        >
+          {toastNotice.text}
+        </div>
+      )}
       {/* =================================================================== */}
       {/* PAGE HEADER */}
       {/* =================================================================== */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#DDE3DD] pb-4">
         <div>
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#C8A96A]">
-            <Users className="h-4 w-4" />
-            <span>Multi-Company Pipeline Engine</span>
-          </div>
-          <h1 className="mt-1 text-2xl font-extrabold text-[#1F3A2E] tracking-tight">
-            Customer & Deal Control
+          <h1 className="text-2xl font-extrabold text-[#1F3A2E] tracking-tight">
+            Customer &amp; Deal Control
           </h1>
-          <p className="text-xs text-[#6B7269]">
-            Active sales pipelines across DOOH campaigns (Bizman), luxury eco-resort bookings (Linda Resort), and export shipments (ArielMC)
+          <p className="text-xs text-[#6B7269] mt-1">
+            Active sales pipelines across DOOH campaigns (Bizman), eco-resort bookings (Linda Resort), solar EPC (Ariel Energy), and export shipments (ArielMC)
           </p>
         </div>
 
-        {/* Top Actions: 4-Way View Switcher & + Create New Lead Button */}
+        {/* Top Actions: 4-Way View Switcher */}
         <div className="flex flex-wrap items-center gap-3">
-          {/* View Mode Switcher: Companies (Bizman Model) vs Grid vs Table vs Kanban */}
-          <div className="flex items-center rounded-xl bg-white border border-[#DDE3DD] p-1 text-xs shadow-xs">
+          {/* View Mode Switcher: Companies vs Grid vs Table vs Kanban */}
+          <div className="flex items-center rounded-xl bg-white border border-[#DDE3DD] p-1 text-xs shadow-sm overflow-x-auto max-w-full">
             <button
+              type="button"
               onClick={() => setViewMode('COMPANIES')}
-              title="Bizman CRM Method: Corporate Lead Companies with Contact Persons & Parallel Projects"
-              className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 font-extrabold text-xs ${
+              title="Corporate Lead Companies with Contact Persons & Parallel Projects"
+              className={`min-h-[44px] lg:min-h-[34px] px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 font-extrabold text-xs whitespace-nowrap ${
                 viewMode === 'COMPANIES' 
                   ? 'bg-[#1F3A2E] text-[#C8A96A] border border-[#1F3A2E] shadow-sm' 
                   : 'text-[#556055] hover:text-[#1F3A2E] hover:bg-[#F4F6F4]'
               }`}
             >
-              <Building2 className="h-3.5 w-3.5" />
+              <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Company Accounts</span>
             </button>
             <button
+              type="button"
               onClick={() => setViewMode('GRID')}
               title="Split Card & Inspector View"
-              className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 font-bold text-xs ${
+              className={`min-h-[44px] lg:min-h-[34px] px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 font-bold text-xs whitespace-nowrap ${
                 viewMode === 'GRID' 
                   ? 'bg-[#1F3A2E] text-[#C8A96A] border border-[#1F3A2E] shadow-sm' 
                   : 'text-[#556055] hover:text-[#1F3A2E] hover:bg-[#F4F6F4]'
               }`}
             >
-              <LayoutGrid className="h-3.5 w-3.5" />
+              <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Deals Grid</span>
             </button>
             <button
+              type="button"
               onClick={() => setViewMode('TABLE')}
               title="Compact Tabular Ledger View"
-              className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 font-bold text-xs ${
+              className={`min-h-[44px] lg:min-h-[34px] px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 font-bold text-xs whitespace-nowrap ${
                 viewMode === 'TABLE' 
                   ? 'bg-[#1F3A2E] text-[#C8A96A] border border-[#1F3A2E] shadow-sm' 
                   : 'text-[#556055] hover:text-[#1F3A2E] hover:bg-[#F4F6F4]'
               }`}
             >
-              <TableIcon className="h-3.5 w-3.5" />
+              <TableIcon className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Table</span>
             </button>
             <button
+              type="button"
               onClick={() => setViewMode('KANBAN')}
               title="Stage Progression Board View"
-              className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 font-bold text-xs ${
+              className={`min-h-[44px] lg:min-h-[34px] px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 font-bold text-xs whitespace-nowrap ${
                 viewMode === 'KANBAN' 
                   ? 'bg-[#1F3A2E] text-[#C8A96A] border border-[#1F3A2E] shadow-sm' 
                   : 'text-[#556055] hover:text-[#1F3A2E] hover:bg-[#F4F6F4]'
               }`}
             >
-              <KanbanIcon className="h-3.5 w-3.5" />
+              <KanbanIcon className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Kanban</span>
-            </button>
-          </div>
-
-          {/* Quick Actions: The 3-Step Lead Journey Action Buttons */}
-          <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
-            <button
-              onClick={() => setIsCreateCompanyModalOpen(true)}
-              className="flex items-center gap-1.5 rounded-xl bg-white hover:bg-[#F4F6F4] text-[#1F3A2E] px-3 py-2 text-xs font-bold border border-[#1F3A2E] shadow-xs transition-all"
-              title="1st: List Company Account (Customer, Supplier, Buyer, Vendor)"
-            >
-              <Building2 className="h-4 w-4 text-[#C8A96A]" />
-              <span>1st. List Company</span>
-            </button>
-
-            <button
-              onClick={() => {
-                setTargetCompanyIdForContact(selectedCompany?.id || companyLeads[0]?.id || '');
-                setIsAddContactModalOpen(true);
-              }}
-              className="flex items-center gap-1.5 rounded-xl bg-white hover:bg-[#EEF2FF] text-[#4338CA] px-3 py-2 text-xs font-bold border border-[#C7D2FE] shadow-xs transition-all"
-              title="2nd: List Contact Person (Assign decision maker to company)"
-            >
-              <UserPlus className="h-4 w-4 text-[#4338CA]" />
-              <span>2nd. List Contact</span>
-            </button>
-
-            <button
-              onClick={() => setIsCreateModalOpen(true)}
-              className="flex items-center gap-1.5 rounded-xl bg-[#1F3A2E] hover:bg-[#2C5240] text-[#C8A96A] px-3.5 py-2 text-xs font-extrabold border border-[#1F3A2E] shadow-sm transition-all"
-              title="3rd: Create New Pipeline Lead / Campaign"
-            >
-              <Plus className="h-4 w-4" />
-              <span>3rd. Create Lead</span>
             </button>
           </div>
         </div>
@@ -1381,81 +1441,74 @@ export default function LeadsPage() {
 
       {/* =================================================================== */}
       {/* 3-STEP COMMERCIAL LEAD JOURNEY WORKFLOW */}
-      {/* 1st. List Company -> 2nd. List Contact Person -> 3rd. Create New Pipeline Lead */}
       {/* =================================================================== */}
-      <div className="rounded-2xl border-2 border-[#C8A96A]/60 bg-gradient-to-r from-[#FBF9F4] via-white to-[#F0FDF4] p-4 shadow-xs">
+      <div className="rounded-2xl border border-[#C8A96A]/60 bg-white p-4 shadow-sm">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-[#1F3A2E] text-[#C8A96A] flex items-center justify-center font-black shadow-xs shrink-0">
-              <Briefcase className="h-5 w-5" />
+            <div className="h-10 w-10 rounded-xl bg-[#1F3A2E] text-[#C8A96A] flex items-center justify-center font-black shadow-sm shrink-0">
+              <Briefcase className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-sm font-black text-[#1F3A2E] tracking-tight">The 3-Step Commercial Lead Journey</span>
-                <span className="text-[10px] bg-[#1F3A2E] text-[#C8A96A] px-2 py-0.5 rounded font-black uppercase tracking-wider">
-                  Lead Journey
-                </span>
+                <span className="text-sm font-black text-[#1F3A2E] tracking-tight">3-Step Commercial Lead Journey</span>
               </div>
               <p className="text-xs text-[#556055] mt-0.5">
-                Standard Business Lifecycle: Register organization &rarr; Assign decision makers &rarr; Launch revenue campaigns.
+                Register organization &rarr; Assign decision makers &rarr; Launch revenue campaigns.
               </p>
             </div>
           </div>
 
           {/* 3-Step Action Buttons */}
           <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
-            {/* Step 1 */}
             <button
               type="button"
               onClick={() => setIsCreateCompanyModalOpen(true)}
-              className="flex-1 sm:flex-initial flex items-center gap-2 rounded-xl bg-white hover:bg-[#F4F6F4] text-[#1F3A2E] px-3.5 py-2 text-xs font-bold border border-[#DDE3DD] hover:border-[#1F3A2E] shadow-xs transition-all text-left"
+              className="min-h-[44px] flex-1 sm:flex-initial flex items-center gap-2 rounded-xl bg-white hover:bg-[#F4F6F4] text-[#1F3A2E] px-3.5 py-2 text-xs font-bold border border-[#DDE3DD] hover:border-[#1F3A2E] shadow-sm transition-all text-left"
             >
-              <span className="h-5 w-5 rounded-full bg-[#1F3A2E] text-[#C8A96A] text-[10px] font-black flex items-center justify-center shrink-0">1</span>
+              <span className="h-5 w-5 rounded-full bg-[#1F3A2E] text-[#C8A96A] text-[11px] font-black flex items-center justify-center shrink-0">1</span>
               <div>
                 <div className="font-extrabold flex items-center gap-1">
-                  <Building2 className="h-3.5 w-3.5 text-[#C8A96A]" />
+                  <Building2 className="h-3.5 w-3.5 text-[#C8A96A]" aria-hidden="true" />
                   <span>1st. List Company</span>
                 </div>
-                <div className="text-[9.5px] text-[#6B7269] font-normal">Customer, Supplier, Buyer</div>
+                <div className="text-[11px] text-[#6B7269] font-normal">Customer, Supplier, Buyer</div>
               </div>
             </button>
 
-            <span className="text-[#8C6D2D] font-black text-sm hidden sm:inline">&rarr;</span>
+            <span className="text-[#8C6D2D] font-black text-sm hidden sm:inline" aria-hidden="true">&rarr;</span>
 
-            {/* Step 2 */}
             <button
               type="button"
               onClick={() => {
                 setTargetCompanyIdForContact(selectedCompany?.id || companyLeads[0]?.id || '');
                 setIsAddContactModalOpen(true);
               }}
-              className="flex-1 sm:flex-initial flex items-center gap-2 rounded-xl bg-white hover:bg-[#EEF2FF] text-[#4338CA] px-3.5 py-2 text-xs font-bold border border-[#C7D2FE] hover:border-[#4338CA] shadow-xs transition-all text-left"
+              className="min-h-[44px] flex-1 sm:flex-initial flex items-center gap-2 rounded-xl bg-white hover:bg-[#F4F6F4] text-[#1F3A2E] px-3.5 py-2 text-xs font-bold border border-[#DDE3DD] hover:border-[#1F3A2E] shadow-sm transition-all text-left"
             >
-              <span className="h-5 w-5 rounded-full bg-[#4338CA] text-white text-[10px] font-black flex items-center justify-center shrink-0">2</span>
+              <span className="h-5 w-5 rounded-full bg-[#4338CA] text-white text-[11px] font-black flex items-center justify-center shrink-0">2</span>
               <div>
                 <div className="font-extrabold flex items-center gap-1">
-                  <UserPlus className="h-3.5 w-3.5 text-[#4338CA]" />
+                  <UserPlus className="h-3.5 w-3.5 text-[#C8A96A]" aria-hidden="true" />
                   <span>2nd. List Contact Person</span>
                 </div>
-                <div className="text-[9.5px] text-[#6B7269] font-normal">Decision Maker, Media Buyer</div>
+                <div className="text-[11px] text-[#6B7269] font-normal">Decision Maker, Media Buyer</div>
               </div>
             </button>
 
-            <span className="text-[#8C6D2D] font-black text-sm hidden sm:inline">&rarr;</span>
+            <span className="text-[#8C6D2D] font-black text-sm hidden sm:inline" aria-hidden="true">&rarr;</span>
 
-            {/* Step 3 */}
             <button
               type="button"
               onClick={() => setIsCreateModalOpen(true)}
-              className="flex-1 sm:flex-initial flex items-center gap-2 rounded-xl bg-[#1F3A2E] hover:bg-[#2C5240] text-[#C8A96A] px-3.5 py-2 text-xs font-extrabold border border-[#1F3A2E] shadow-sm transition-all text-left"
+              className="min-h-[44px] flex-1 sm:flex-initial flex items-center gap-2 rounded-xl bg-[#1F3A2E] hover:bg-[#2C5240] text-[#C8A96A] px-3.5 py-2 text-xs font-extrabold border border-[#1F3A2E] shadow-sm transition-all text-left"
             >
-              <span className="h-5 w-5 rounded-full bg-[#C8A96A] text-[#1F3A2E] text-[10px] font-black flex items-center justify-center shrink-0">3</span>
+              <span className="h-5 w-5 rounded-full bg-[#C8A96A] text-[#1F3A2E] text-[11px] font-black flex items-center justify-center shrink-0">3</span>
               <div>
                 <div className="font-black flex items-center gap-1 text-white">
-                  <Plus className="h-3.5 w-3.5 text-[#C8A96A]" />
-                  <span>3rd. Create Lead (Campaign)</span>
+                  <Plus className="h-3.5 w-3.5 text-[#C8A96A]" aria-hidden="true" />
+                  <span>3rd. Create Lead</span>
                 </div>
-                <div className="text-[9.5px] text-[#C8A96A]/80 font-normal">Launch Deal & Commission</div>
+                <div className="text-[11px] text-[#E6CB8F] font-normal">Launch Deal &amp; Commission</div>
               </div>
             </button>
           </div>
@@ -1468,7 +1521,7 @@ export default function LeadsPage() {
       <div className="space-y-2">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {/* Total Contract Pipeline */}
-          <div className="rounded-xl border border-[#DDE3DD] bg-white p-3 shadow-xs">
+          <div className="rounded-xl border border-[#DDE3DD] bg-white p-3 shadow-sm">
             <div className="text-[10px] font-bold uppercase tracking-wider text-[#6B7269]">
               Total Deals Contract Value
             </div>
@@ -1481,7 +1534,7 @@ export default function LeadsPage() {
           </div>
 
           {/* My Total Personal Earnings Pipeline */}
-          <div className="rounded-xl border border-[#C8A96A]/50 bg-[#FBF9F4] p-3 shadow-xs">
+          <div className="rounded-xl border border-[#C8A96A]/50 bg-[#FBF9F4] p-3 shadow-sm">
             <div className="text-[10px] font-bold uppercase tracking-wider text-[#8C6D2D]">
               My Total Expected Yield
             </div>
@@ -1496,7 +1549,7 @@ export default function LeadsPage() {
           </div>
 
           {/* Ready for Entity Payout to Me */}
-          <div className="rounded-xl border border-[#D8B4FE] bg-[#FAF5FF] p-3 shadow-xs">
+          <div className="rounded-xl border border-[#D8B4FE] bg-[#FAF5FF] p-3 shadow-sm">
             <div className="text-[10px] font-bold uppercase tracking-wider text-[#6B21A8]">
               Ready for Entity Payout to Me
             </div>
@@ -1509,7 +1562,7 @@ export default function LeadsPage() {
           </div>
 
           {/* Realized / Settled to My Account */}
-          <div className="rounded-xl border border-[#A7F3D0] bg-[#F0FDF4] p-3 shadow-xs">
+          <div className="rounded-xl border border-[#A7F3D0] bg-[#F0FDF4] p-3 shadow-sm">
             <div className="text-[10px] font-bold uppercase tracking-wider text-[#166534]">
               Realized & Settled to Me
             </div>
@@ -1523,7 +1576,7 @@ export default function LeadsPage() {
         </div>
 
         {/* Search Bar Strip */}
-        <div className="flex items-center gap-2 bg-white p-2 rounded-xl border border-[#DDE3DD] shadow-xs text-xs">
+        <div className="flex items-center gap-2 bg-white p-2 rounded-xl border border-[#DDE3DD] shadow-sm text-xs">
           <div className="relative w-full">
             <Search className="h-3.5 w-3.5 text-[#888] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
@@ -1554,7 +1607,7 @@ export default function LeadsPage() {
             </div>
             <button
               onClick={() => setIsCreateCompanyModalOpen(true)}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#1F3A2E] hover:bg-[#2C5240] text-[#C8A96A] px-4 py-2 text-xs font-black shadow-sm transition-all"
+              className="min-h-[44px] lg:min-h-[36px] inline-flex items-center gap-2 rounded-xl bg-[#1F3A2E] hover:bg-[#2C5240] text-[#C8A96A] px-4 py-2 text-xs font-black shadow-sm transition-all"
             >
               <Building2 className="h-4 w-4" />
               <span>+ List New Company Account</span>
@@ -1572,7 +1625,7 @@ export default function LeadsPage() {
               <button
                 type="button"
                 onClick={() => setIsCreateCompanyModalOpen(true)}
-                className="flex items-center gap-1 text-[11px] font-extrabold text-[#1F3A2E] bg-white hover:bg-[#F4F6F4] border border-[#DDE3DD] rounded-lg px-2.5 py-1 transition-colors shadow-xs"
+                className="min-h-[44px] lg:min-h-[30px] flex items-center gap-1 text-[11px] font-extrabold text-[#1F3A2E] bg-white hover:bg-[#F4F6F4] border border-[#DDE3DD] rounded-lg px-2.5 py-1 transition-colors shadow-sm"
               >
                 <Plus className="h-3 w-3 text-[#C8A96A]" />
                 <span>Add Company</span>
@@ -1580,7 +1633,12 @@ export default function LeadsPage() {
             </div>
 
             <div className="space-y-3 max-h-[calc(100vh-260px)] overflow-y-auto pr-1">
-              {filteredCompanyLeads.map((comp) => {
+              {loadingCompanies ? (
+                <div role="status" className="rounded-xl border border-[#DDE3DD] bg-white p-6 text-center text-xs text-[#6B7269]">
+                  Loading corporate accounts...
+                </div>
+              ) : (
+              filteredCompanyLeads.map((comp) => {
                 const isSelected = selectedCompany?.id === comp.id;
                 const totalVal = comp.projects.reduce((acc, p) => acc + p.estimatedValue, 0);
                 const totalYield = comp.projects.reduce((acc, p) => acc + (p.commissionAmount || Math.round(p.estimatedValue * (p.commissionRate / 100))) + (p.directCustomerFee || 0), 0);
@@ -1589,16 +1647,24 @@ export default function LeadsPage() {
                 return (
                   <div
                     key={comp.id}
+                    role="button"
+                    tabIndex={0}
                     onClick={() => handleSelectCompany(comp)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        handleSelectCompany(comp);
+                      }
+                    }}
                     className={`cursor-pointer rounded-xl border p-4 transition-all relative ${
                       isSelected
                         ? 'border-[#1F3A2E] bg-white shadow-md ring-2 ring-[#1F3A2E]/20'
-                        : 'border-[#DDE3DD] bg-white hover:border-[#1F3A2E] hover:shadow-xs'
+                        : 'border-[#DDE3DD] bg-white hover:border-[#1F3A2E] hover:shadow-sm'
                     }`}
                   >
                     <div className="flex items-center justify-between text-xs">
                       {/* Entity Badge */}
-                      <span className={`px-2 py-0.5 text-[10px] font-bold rounded shadow-xs ${
+                      <span className={`px-2 py-0.5 text-[10px] font-bold rounded shadow-sm ${
                         comp.companyCode === 'BIZMAN' ? 'bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0]' :
                         comp.companyCode === 'LINDA' ? 'bg-black text-white px-1.5 py-0.5 text-[9px] font-extrabold tracking-wider' :
                         'bg-[#F0FDF4] text-[#166534] border border-[#BBF7D0]'
@@ -1654,7 +1720,12 @@ export default function LeadsPage() {
                     </div>
                   </div>
                 );
-              })}
+              }))}
+              {!loadingCompanies && filteredCompanyLeads.length === 0 && (
+                <div className="rounded-xl border border-dashed border-[#DDE3DD] bg-white p-6 text-center text-xs text-[#6B7269]">
+                  No corporate accounts match the current filter.
+                </div>
+              )}
             </div>
           </div>
 
@@ -1666,7 +1737,7 @@ export default function LeadsPage() {
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DDE3DD] pb-4">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className={`px-2.5 py-1 text-xs font-bold rounded shadow-xs ${
+                      <span className={`px-2.5 py-1 text-xs font-bold rounded shadow-sm ${
                         selectedCompany.companyCode === 'BIZMAN' ? 'bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0]' :
                         selectedCompany.companyCode === 'LINDA' ? 'bg-black text-white px-2 py-0.5 text-[10px] font-extrabold tracking-wider' :
                         'bg-[#F0FDF4] text-[#166534] border border-[#BBF7D0]'
@@ -1692,7 +1763,7 @@ export default function LeadsPage() {
                             href={`https://${selectedCompany.website}`} 
                             target="_blank" 
                             rel="noopener noreferrer"
-                            className="flex items-center gap-1 text-[#1F5FA8] hover:underline"
+                            className="min-h-[44px] lg:min-h-[24px] flex items-center gap-1 text-[#1F5FA8] hover:underline"
                           >
                             <ExternalLink className="h-3 w-3" />
                             <span>{selectedCompany.website}</span>
@@ -1703,22 +1774,22 @@ export default function LeadsPage() {
                   </div>
 
                   {/* Quick Action Buttons for Company */}
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
                       onClick={() => setIsAddContactModalOpen(true)}
-                      className="flex items-center gap-1.5 rounded-lg bg-[#EEF2FF] hover:bg-[#4338CA] text-[#4338CA] hover:text-white border border-[#C7D2FE] px-3 py-1.5 text-xs font-bold transition-all shadow-xs"
+                      className="min-h-[44px] lg:min-h-[34px] flex items-center gap-1.5 rounded-lg bg-[#F4F6F4] hover:bg-[#1F3A2E] text-[#1F3A2E] hover:text-white border border-[#DDE3DD] px-3 py-1.5 text-xs font-bold transition-all shadow-sm"
                     >
-                      <UserPlus className="h-3.5 w-3.5" />
+                      <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>+ Add Contact</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => setIsAddProjectModalOpen(true)}
-                      className="flex items-center gap-1.5 rounded-lg bg-[#1F3A2E] hover:bg-[#2C5240] text-[#C8A96A] px-3.5 py-1.5 text-xs font-extrabold transition-all shadow-xs"
+                      className="min-h-[44px] lg:min-h-[34px] flex items-center gap-1.5 rounded-lg bg-[#1F3A2E] hover:bg-[#2C5240] text-[#C8A96A] px-3.5 py-1.5 text-xs font-extrabold transition-all shadow-sm"
                     >
-                      <FolderPlus className="h-3.5 w-3.5" />
+                      <FolderPlus className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>+ New Project</span>
                     </button>
                   </div>
@@ -1787,7 +1858,7 @@ export default function LeadsPage() {
                   <button
                     type="button"
                     onClick={() => handleOpenComplianceModal(selectedCompany)}
-                    className="flex items-center gap-1.5 rounded-lg bg-[#1F3A2E] hover:bg-[#2C5240] text-[#C8A96A] px-3.5 py-1.5 text-xs font-black transition-all shadow-xs"
+                    className="min-h-[44px] lg:min-h-[34px] flex items-center gap-1.5 rounded-lg bg-[#1F3A2E] hover:bg-[#2C5240] text-[#C8A96A] px-3.5 py-1.5 text-xs font-black transition-all shadow-sm"
                   >
                     <Upload className="h-3.5 w-3.5" />
                     <span>+ Manage & Upload Documents</span>
@@ -1857,7 +1928,7 @@ export default function LeadsPage() {
                                   fileUrl: comp.tradeLicenseDocUrl,
                                   fileType: (comp.tradeLicenseFileName && comp.tradeLicenseFileName.match(/\.(png|jpe?g|webp)$/i)) ? 'IMAGE' : 'PDF'
                                 })}
-                                className="px-2 py-0.5 rounded bg-white hover:bg-[#1F3A2E] text-[#1F3A2E] hover:text-[#C8A96A] border border-[#DDE3DD] text-[10px] font-bold flex items-center gap-1 shadow-2xs"
+                                className="min-h-[44px] lg:min-h-[28px] px-2.5 py-1 rounded bg-white hover:bg-[#1F3A2E] text-[#1F3A2E] hover:text-[#C8A96A] border border-[#DDE3DD] text-[10px] font-bold flex items-center gap-1 shadow-sm"
                               >
                                 <Eye className="h-2.5 w-2.5" />
                                 <span>View</span>
@@ -1866,7 +1937,7 @@ export default function LeadsPage() {
                               <button
                                 type="button"
                                 onClick={() => handleOpenComplianceModal(selectedCompany)}
-                                className="px-2 py-0.5 rounded bg-[#1F3A2E] text-[#C8A96A] text-[10px] font-bold flex items-center gap-1 shadow-2xs"
+                                className="min-h-[44px] lg:min-h-[28px] px-2.5 py-1 rounded bg-[#1F3A2E] text-[#C8A96A] text-[10px] font-bold flex items-center gap-1 shadow-sm"
                               >
                                 <Upload className="h-2.5 w-2.5" />
                                 <span>Upload</span>
@@ -1928,7 +1999,7 @@ export default function LeadsPage() {
                                   fileUrl: comp.tinDocUrl,
                                   fileType: (comp.tinFileName && comp.tinFileName.match(/\.(png|jpe?g|webp)$/i)) ? 'IMAGE' : 'PDF'
                                 })}
-                                className="px-2 py-0.5 rounded bg-white hover:bg-[#1F3A2E] text-[#1F3A2E] hover:text-[#C8A96A] border border-[#DDE3DD] text-[10px] font-bold flex items-center gap-1 shadow-2xs"
+                                className="min-h-[44px] lg:min-h-[28px] px-2.5 py-1 rounded bg-white hover:bg-[#1F3A2E] text-[#1F3A2E] hover:text-[#C8A96A] border border-[#DDE3DD] text-[10px] font-bold flex items-center gap-1 shadow-sm"
                               >
                                 <Eye className="h-2.5 w-2.5" />
                                 <span>View</span>
@@ -1937,7 +2008,7 @@ export default function LeadsPage() {
                               <button
                                 type="button"
                                 onClick={() => handleOpenComplianceModal(selectedCompany)}
-                                className="px-2 py-0.5 rounded bg-[#1F3A2E] text-[#C8A96A] text-[10px] font-bold flex items-center gap-1 shadow-2xs"
+                                className="min-h-[44px] lg:min-h-[28px] px-2.5 py-1 rounded bg-[#1F3A2E] text-[#C8A96A] text-[10px] font-bold flex items-center gap-1 shadow-sm"
                               >
                                 <Upload className="h-2.5 w-2.5" />
                                 <span>Upload</span>
@@ -1999,7 +2070,7 @@ export default function LeadsPage() {
                                   fileUrl: comp.binVatDocUrl,
                                   fileType: (comp.binVatFileName && comp.binVatFileName.match(/\.(png|jpe?g|webp)$/i)) ? 'IMAGE' : 'PDF'
                                 })}
-                                className="px-2 py-0.5 rounded bg-white hover:bg-[#1F3A2E] text-[#1F3A2E] hover:text-[#C8A96A] border border-[#DDE3DD] text-[10px] font-bold flex items-center gap-1 shadow-2xs"
+                                className="min-h-[44px] lg:min-h-[28px] px-2.5 py-1 rounded bg-white hover:bg-[#1F3A2E] text-[#1F3A2E] hover:text-[#C8A96A] border border-[#DDE3DD] text-[10px] font-bold flex items-center gap-1 shadow-sm"
                               >
                                 <Eye className="h-2.5 w-2.5" />
                                 <span>View</span>
@@ -2008,7 +2079,7 @@ export default function LeadsPage() {
                               <button
                                 type="button"
                                 onClick={() => handleOpenComplianceModal(selectedCompany)}
-                                className="px-2 py-0.5 rounded bg-[#1F3A2E] text-[#C8A96A] text-[10px] font-bold flex items-center gap-1 shadow-2xs"
+                                className="min-h-[44px] lg:min-h-[28px] px-2.5 py-1 rounded bg-[#1F3A2E] text-[#C8A96A] text-[10px] font-bold flex items-center gap-1 shadow-sm"
                               >
                                 <Upload className="h-2.5 w-2.5" />
                                 <span>Upload</span>
@@ -2070,7 +2141,7 @@ export default function LeadsPage() {
                                   fileUrl: comp.incorporationDocUrl,
                                   fileType: (comp.incorporationFileName && comp.incorporationFileName.match(/\.(png|jpe?g|webp)$/i)) ? 'IMAGE' : 'PDF'
                                 })}
-                                className="px-2 py-0.5 rounded bg-white hover:bg-[#1F3A2E] text-[#1F3A2E] hover:text-[#C8A96A] border border-[#DDE3DD] text-[10px] font-bold flex items-center gap-1 shadow-2xs"
+                                className="min-h-[44px] lg:min-h-[28px] px-2.5 py-1 rounded bg-white hover:bg-[#1F3A2E] text-[#1F3A2E] hover:text-[#C8A96A] border border-[#DDE3DD] text-[10px] font-bold flex items-center gap-1 shadow-sm"
                               >
                                 <Eye className="h-2.5 w-2.5" />
                                 <span>View</span>
@@ -2079,7 +2150,7 @@ export default function LeadsPage() {
                               <button
                                 type="button"
                                 onClick={() => handleOpenComplianceModal(selectedCompany)}
-                                className="px-2 py-0.5 rounded bg-[#1F3A2E] text-[#C8A96A] text-[10px] font-bold flex items-center gap-1 shadow-2xs"
+                                className="min-h-[44px] lg:min-h-[28px] px-2.5 py-1 rounded bg-[#1F3A2E] text-[#C8A96A] text-[10px] font-bold flex items-center gap-1 shadow-sm"
                               >
                                 <Upload className="h-2.5 w-2.5" />
                                 <span>Upload</span>
@@ -2141,7 +2212,7 @@ export default function LeadsPage() {
                                   fileUrl: comp.bankSolvencyDocUrl,
                                   fileType: (comp.bankSolvencyFileName && comp.bankSolvencyFileName.match(/\.(png|jpe?g|webp)$/i)) ? 'IMAGE' : 'PDF'
                                 })}
-                                className="px-2 py-0.5 rounded bg-white hover:bg-[#1F3A2E] text-[#1F3A2E] hover:text-[#C8A96A] border border-[#DDE3DD] text-[10px] font-bold flex items-center gap-1 shadow-2xs"
+                                className="min-h-[44px] lg:min-h-[28px] px-2.5 py-1 rounded bg-white hover:bg-[#1F3A2E] text-[#1F3A2E] hover:text-[#C8A96A] border border-[#DDE3DD] text-[10px] font-bold flex items-center gap-1 shadow-sm"
                               >
                                 <Eye className="h-2.5 w-2.5" />
                                 <span>View</span>
@@ -2150,7 +2221,7 @@ export default function LeadsPage() {
                               <button
                                 type="button"
                                 onClick={() => handleOpenComplianceModal(selectedCompany)}
-                                className="px-2 py-0.5 rounded bg-[#1F3A2E] text-[#C8A96A] text-[10px] font-bold flex items-center gap-1 shadow-2xs"
+                                className="min-h-[44px] lg:min-h-[28px] px-2.5 py-1 rounded bg-[#1F3A2E] text-[#C8A96A] text-[10px] font-bold flex items-center gap-1 shadow-sm"
                               >
                                 <Upload className="h-2.5 w-2.5" />
                                 <span>Upload</span>
@@ -2212,7 +2283,7 @@ export default function LeadsPage() {
                                   fileUrl: comp.companyProfileDocUrl,
                                   fileType: (comp.companyProfileFileName && comp.companyProfileFileName.match(/\.(png|jpe?g|webp)$/i)) ? 'IMAGE' : 'PDF'
                                 })}
-                                className="px-2 py-0.5 rounded bg-white hover:bg-[#1F3A2E] text-[#1F3A2E] hover:text-[#C8A96A] border border-[#DDE3DD] text-[10px] font-bold flex items-center gap-1 shadow-2xs"
+                                className="min-h-[44px] lg:min-h-[28px] px-2.5 py-1 rounded bg-white hover:bg-[#1F3A2E] text-[#1F3A2E] hover:text-[#C8A96A] border border-[#DDE3DD] text-[10px] font-bold flex items-center gap-1 shadow-sm"
                               >
                                 <Eye className="h-2.5 w-2.5" />
                                 <span>View</span>
@@ -2221,7 +2292,7 @@ export default function LeadsPage() {
                               <button
                                 type="button"
                                 onClick={() => handleOpenComplianceModal(selectedCompany)}
-                                className="px-2 py-0.5 rounded bg-[#1F3A2E] text-[#C8A96A] text-[10px] font-bold flex items-center gap-1 shadow-2xs"
+                                className="min-h-[44px] lg:min-h-[28px] px-2.5 py-1 rounded bg-[#1F3A2E] text-[#C8A96A] text-[10px] font-bold flex items-center gap-1 shadow-sm"
                               >
                                 <Upload className="h-2.5 w-2.5" />
                                 <span>Upload</span>
@@ -2345,14 +2416,14 @@ export default function LeadsPage() {
                                   <img 
                                     src={cnt.photoUrl} 
                                     alt={cnt.name}
-                                    className="h-10 w-10 rounded-full object-cover border border-[#1F3A2E] shadow-2xs group-hover:scale-105 transition-transform" 
+                                    className="h-10 w-10 rounded-full object-cover border border-[#1F3A2E] shadow-sm group-hover:scale-105 transition-transform" 
                                   />
                                 ) : (
-                                  <div className="h-10 w-10 rounded-full bg-[#1F3A2E] text-[#C8A96A] font-extrabold flex items-center justify-center text-xs shadow-2xs group-hover:bg-[#2C5240] transition-colors">
+                                  <div className="h-10 w-10 rounded-full bg-[#1F3A2E] text-[#C8A96A] font-extrabold flex items-center justify-center text-xs shadow-sm group-hover:bg-[#2C5240] transition-colors">
                                     {cnt.name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
                                   </div>
                                 )}
-                                <span className="absolute -bottom-1 -right-1 bg-white text-[#1F3A2E] rounded-full p-0.5 border border-[#DDE3DD] shadow-2xs group-hover:text-[#C8A96A]">
+                                <span className="absolute -bottom-1 -right-1 bg-white text-[#1F3A2E] rounded-full p-0.5 border border-[#DDE3DD] shadow-sm group-hover:text-[#C8A96A]">
                                   <Camera className="h-2.5 w-2.5" />
                                 </span>
                               </div>
@@ -2361,7 +2432,7 @@ export default function LeadsPage() {
                                 <div className="font-extrabold text-sm text-[#1F3A2E] flex items-center gap-1.5">
                                   <span>{cnt.name}</span>
                                   {cnt.isPrimary && (
-                                    <span className="text-[9px] font-black uppercase bg-[#1F3A2E] text-[#C8A96A] px-1.5 py-0.2 rounded">
+                                    <span className="text-[9px] font-black uppercase bg-[#1F3A2E] text-[#C8A96A] px-1.5 py-0.5 rounded">
                                       Primary
                                     </span>
                                   )}
@@ -2381,37 +2452,43 @@ export default function LeadsPage() {
                           {/* Contact Channels */}
                           <div className="pt-2 border-t border-[#DDE3DD] flex items-center justify-between gap-2 text-xs">
                             <div className="text-[11px] font-mono text-[#333] space-y-0.5">
-                              <div>📞 {cnt.phone}</div>
+                              <div className="inline-flex items-center gap-1">
+                                <Phone className="h-3 w-3 text-[#0369A1]" aria-hidden="true" />
+                                <span>{cnt.phone}</span>
+                              </div>
                               {cnt.pabxPhone && (
-                                <div className="text-[10px] text-[#666]">PABX: {cnt.pabxPhone}</div>
+                                <div className="text-[11px] text-[#666]">PABX: {cnt.pabxPhone}</div>
                               )}
                             </div>
 
                             <div className="flex items-center gap-1.5 shrink-0">
                               <a
                                 href={`tel:${cnt.phone}`}
+                                aria-label={`Call ${cnt.name}`}
                                 title="Direct Phone Call"
-                                className="h-7 w-7 rounded-md bg-[#E0F2FE] hover:bg-[#0284C7] text-[#0369A1] hover:text-white border border-[#BAE6FD] flex items-center justify-center transition-colors shadow-xs"
+                                className="min-h-[44px] min-w-[44px] lg:min-h-[30px] lg:min-w-[30px] rounded-md bg-[#E0F2FE] hover:bg-[#0284C7] text-[#0369A1] hover:text-white border border-[#BAE6FD] flex items-center justify-center transition-colors shadow-sm"
                               >
-                                <Phone className="h-3.5 w-3.5" />
+                                <Phone className="h-3.5 w-3.5" aria-hidden="true" />
                               </a>
 
                               <a
                                 href={`https://wa.me/${cnt.whatsapp || cnt.phone.replace(/[^0-9]/g, '')}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
+                                aria-label={`WhatsApp ${cnt.name}`}
                                 title="Direct WhatsApp"
-                                className="h-7 w-7 rounded-md bg-[#25D366] hover:bg-[#20BA5A] text-white flex items-center justify-center transition-colors shadow-xs"
+                                className="min-h-[44px] min-w-[44px] lg:min-h-[30px] lg:min-w-[30px] rounded-md bg-[#25D366] hover:bg-[#20BA5A] text-white flex items-center justify-center transition-colors shadow-sm"
                               >
-                                <MessageSquare className="h-3.5 w-3.5" />
+                                <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
                               </a>
 
                               <a
                                 href={`mailto:${cnt.email}`}
+                                aria-label={`Email ${cnt.name}`}
                                 title={`Email ${cnt.email}`}
-                                className="h-7 w-7 rounded-md bg-[#F4F6F4] hover:bg-[#1F3A2E] text-[#556055] hover:text-[#C8A96A] border border-[#DDE3DD] flex items-center justify-center transition-colors shadow-xs"
+                                className="min-h-[44px] min-w-[44px] lg:min-h-[30px] lg:min-w-[30px] rounded-md bg-[#F4F6F4] hover:bg-[#1F3A2E] text-[#556055] hover:text-[#C8A96A] border border-[#DDE3DD] flex items-center justify-center transition-colors shadow-sm"
                               >
-                                <Mail className="h-3.5 w-3.5" />
+                                <Mail className="h-3.5 w-3.5" aria-hidden="true" />
                               </a>
                             </div>
                           </div>
@@ -2422,7 +2499,7 @@ export default function LeadsPage() {
                             <button
                               type="button"
                               onClick={() => handleOpenVisitingCardModal(cnt)}
-                              className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-white hover:bg-[#F4F6F4] text-[#1F3A2E] border border-[#DDE3DD] text-[10.5px] font-bold transition-all shadow-2xs hover:border-[#1F3A2E]"
+                              className="min-h-[44px] lg:min-h-[28px] flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white hover:bg-[#F4F6F4] text-[#1F3A2E] border border-[#DDE3DD] text-[10.5px] font-bold transition-all shadow-sm hover:border-[#1F3A2E]"
                             >
                               <CreditCard className="h-3 w-3 text-[#1F3A2E]" />
                               <span>Visiting Card</span>
@@ -2439,7 +2516,7 @@ export default function LeadsPage() {
                             <button
                               type="button"
                               onClick={() => handleOpenContactKYCModal(cnt)}
-                              className={`flex items-center gap-1.5 px-2 py-1 rounded-md text-[10.5px] font-bold border transition-all shadow-2xs ${
+                              className={`min-h-[44px] lg:min-h-[28px] flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10.5px] font-bold border transition-all shadow-sm ${
                                 isPassportDue 
                                   ? 'bg-amber-50 text-amber-900 border-amber-300 ring-1 ring-amber-300/50' 
                                   : hasKYC
@@ -2491,7 +2568,7 @@ export default function LeadsPage() {
                   <button
                     type="button"
                     onClick={() => setIsAddProjectModalOpen(true)}
-                    className="flex items-center gap-1.5 rounded-lg bg-[#1F3A2E] hover:bg-[#2C5240] text-[#C8A96A] px-3 py-1 text-xs font-bold transition-all shadow-xs"
+                    className="min-h-[44px] lg:min-h-[34px] flex items-center gap-1.5 rounded-lg bg-[#1F3A2E] hover:bg-[#2C5240] text-[#C8A96A] px-3 py-1 text-xs font-bold transition-all shadow-sm"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     <span>+ New Project</span>
@@ -2511,7 +2588,7 @@ export default function LeadsPage() {
                     <button
                       type="button"
                       onClick={() => setIsAddProjectModalOpen(true)}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#1F3A2E] hover:bg-[#2C5240] text-[#C8A96A] px-3.5 py-1.5 text-xs font-extrabold transition-all shadow-xs mt-1"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#1F3A2E] hover:bg-[#2C5240] text-[#C8A96A] px-3.5 py-1.5 text-xs font-extrabold transition-all shadow-sm mt-1"
                     >
                       <Plus className="h-3.5 w-3.5" />
                       <span>Initiate First Project / Campaign</span>
@@ -2528,7 +2605,7 @@ export default function LeadsPage() {
                     return (
                       <div 
                         key={proj.id}
-                        className="rounded-xl border border-[#DDE3DD] bg-white p-4 space-y-3 shadow-xs hover:border-[#C8A96A] transition-all"
+                        className="rounded-xl border border-[#DDE3DD] bg-white p-4 space-y-3 shadow-sm hover:border-[#C8A96A] transition-all"
                       >
                         {/* Project Header */}
                         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F0F2F0] pb-2">
@@ -2550,7 +2627,7 @@ export default function LeadsPage() {
 
                           {/* Stage Badge & Advance Action */}
                           <div className="flex items-center gap-1.5">
-                            <span className={`px-2.5 py-1 text-xs font-bold rounded shadow-xs ${stageCfg.badge}`}>
+                            <span className={`px-2.5 py-1 text-xs font-bold rounded shadow-sm ${stageCfg.badge}`}>
                               {stageCfg.label}
                             </span>
 
@@ -2558,7 +2635,7 @@ export default function LeadsPage() {
                               <button
                                 type="button"
                                 onClick={() => handleAdvanceCompanyProjectStage(selectedCompany.id, proj.id, proj.stage)}
-                                className="flex items-center gap-1 rounded bg-[#1F3A2E] hover:bg-[#2C5240] text-[#C8A96A] px-2 py-1 text-[10px] font-bold shadow-xs transition-colors"
+                                className="min-h-[44px] lg:min-h-[28px] flex items-center gap-1 rounded bg-[#1F3A2E] hover:bg-[#2C5240] text-[#C8A96A] px-2.5 py-1 text-[10px] font-bold shadow-sm transition-colors"
                                 title="Advance to Next Stage"
                               >
                                 <span>Advance</span>
@@ -2612,7 +2689,7 @@ export default function LeadsPage() {
                               <button
                                 type="button"
                                 onClick={() => handleUpdateCompanyProjectCustomerPayment(selectedCompany.id, proj.id, 'PENDING')}
-                                className={`flex-1 py-1 rounded text-[10px] font-bold border ${
+                                className={`min-h-[44px] lg:min-h-[28px] flex-1 py-1 rounded text-[10px] font-bold border ${
                                   (proj.customerPaymentStatus || 'PENDING') === 'PENDING'
                                     ? 'bg-[#FEF3C7] text-[#B45309] border-[#FDE68A]'
                                     : 'bg-white text-[#6B7269] border-[#DDE3DD]'
@@ -2623,7 +2700,7 @@ export default function LeadsPage() {
                               <button
                                 type="button"
                                 onClick={() => handleUpdateCompanyProjectCustomerPayment(selectedCompany.id, proj.id, 'PARTIAL')}
-                                className={`flex-1 py-1 rounded text-[10px] font-bold border ${
+                                className={`min-h-[44px] lg:min-h-[28px] flex-1 py-1 rounded text-[10px] font-bold border ${
                                   proj.customerPaymentStatus === 'PARTIAL'
                                     ? 'bg-[#E0F2FE] text-[#0369A1] border-[#BAE6FD]'
                                     : 'bg-white text-[#6B7269] border-[#DDE3DD]'
@@ -2634,7 +2711,7 @@ export default function LeadsPage() {
                               <button
                                 type="button"
                                 onClick={() => handleUpdateCompanyProjectCustomerPayment(selectedCompany.id, proj.id, 'RECEIVED')}
-                                className={`flex-1 py-1 rounded text-[10px] font-black border ${
+                                className={`min-h-[44px] lg:min-h-[28px] flex-1 py-1 rounded text-[10px] font-black border ${
                                   proj.customerPaymentStatus === 'RECEIVED'
                                     ? 'bg-[#DCFCE7] text-[#15803D] border-[#86EFAC]'
                                     : 'bg-white text-[#6B7269] border-[#DDE3DD]'
@@ -2652,7 +2729,7 @@ export default function LeadsPage() {
                               <button
                                 type="button"
                                 onClick={() => handleUpdateCompanyProjectEntityPayout(selectedCompany.id, proj.id, 'READY_FOR_SETTLEMENT')}
-                                className={`flex-1 py-1 rounded text-[10px] font-bold border ${
+                                className={`min-h-[44px] lg:min-h-[28px] flex-1 py-1 rounded text-[10px] font-bold border ${
                                   proj.entityPayoutStatus === 'READY_FOR_SETTLEMENT'
                                     ? 'bg-[#F3E8FF] text-[#7E22CE] border-[#D8B4FE]'
                                     : 'bg-white text-[#6B7269] border-[#DDE3DD]'
@@ -2663,7 +2740,7 @@ export default function LeadsPage() {
                               <button
                                 type="button"
                                 onClick={() => handleUpdateCompanyProjectEntityPayout(selectedCompany.id, proj.id, 'SETTLED')}
-                                className={`flex-1 py-1 rounded text-[10px] font-black border ${
+                                className={`min-h-[44px] lg:min-h-[28px] flex-1 py-1 rounded text-[10px] font-black border ${
                                   proj.entityPayoutStatus === 'SETTLED'
                                     ? 'bg-[#15803D] text-white border-[#15803D]'
                                     : 'bg-white text-[#15803D] border-[#86EFAC]'
@@ -2681,7 +2758,7 @@ export default function LeadsPage() {
                               <button
                                 type="button"
                                 onClick={() => handleUpdateCompanyProjectDirectPayment(selectedCompany.id, proj.id, 'PENDING')}
-                                className={`flex-1 py-1 rounded text-[10px] font-bold border ${
+                                className={`min-h-[44px] lg:min-h-[28px] flex-1 py-1 rounded text-[10px] font-bold border ${
                                   (proj.directCustomerPaymentStatus || 'PENDING') === 'PENDING'
                                     ? 'bg-[#FEF3C7] text-[#B45309] border-[#FDE68A]'
                                     : 'bg-white text-[#6B7269] border-[#DDE3DD]'
@@ -2692,7 +2769,7 @@ export default function LeadsPage() {
                               <button
                                 type="button"
                                 onClick={() => handleUpdateCompanyProjectDirectPayment(selectedCompany.id, proj.id, 'RECEIVED')}
-                                className={`flex-1 py-1 rounded text-[10px] font-black border ${
+                                className={`min-h-[44px] lg:min-h-[28px] flex-1 py-1 rounded text-[10px] font-black border ${
                                   proj.directCustomerPaymentStatus === 'RECEIVED'
                                     ? 'bg-[#15803D] text-white border-[#15803D]'
                                     : 'bg-white text-[#15803D] border-[#86EFAC]'
@@ -2723,7 +2800,7 @@ export default function LeadsPage() {
                   <button
                     type="button"
                     onClick={handleSaveCompanyNotepad}
-                    className="flex items-center gap-1.5 rounded-lg bg-[#1F3A2E] hover:bg-[#2C5240] text-[#C8A96A] px-3 py-1 text-xs font-bold transition-all shadow-xs"
+                    className="min-h-[44px] lg:min-h-[32px] flex items-center gap-1.5 rounded-lg bg-[#1F3A2E] hover:bg-[#2C5240] text-[#C8A96A] px-3 py-1.5 text-xs font-bold transition-all shadow-sm"
                   >
                     {companySaveStatus === 'saving' ? (
                       <Clock className="h-3.5 w-3.5 animate-spin" />
@@ -2785,16 +2862,24 @@ export default function LeadsPage() {
                 return (
                   <div
                     key={lead.id}
+                    role="button"
+                    tabIndex={0}
                     onClick={() => handleSelectLead(lead)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        handleSelectLead(lead);
+                      }
+                    }}
                     className={`cursor-pointer rounded-xl border p-3.5 transition-all relative ${
                       isSelected
                         ? 'border-[#1F3A2E] bg-white shadow-md ring-1 ring-[#1F3A2E]/20'
-                        : 'border-[#DDE3DD] bg-white hover:border-[#1F3A2E] hover:shadow-xs'
+                        : 'border-[#DDE3DD] bg-white hover:border-[#1F3A2E] hover:shadow-sm'
                     }`}
                   >
                     <div className="flex items-center justify-between text-xs">
                       {/* Entity Badge */}
-                      <span className={`px-2 py-0.5 text-[10px] font-bold rounded shadow-xs ${
+                      <span className={`px-2 py-0.5 text-[10px] font-bold rounded shadow-sm ${
                         lead.companyCode === 'BIZMAN' ? 'bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0]' :
                         lead.companyCode === 'LINDA' ? 'bg-black text-white px-1.5 py-0.5 text-[9px] font-extrabold tracking-wider' :
                         'bg-[#F0FDF4] text-[#166534] border border-[#BBF7D0]'
@@ -2862,10 +2947,11 @@ export default function LeadsPage() {
                         <a
                           href={`tel:${lead.phone}`}
                           onClick={(e) => e.stopPropagation()}
-                          className="p-1 rounded-md bg-[#E0F2FE] text-[#0369A1] hover:bg-[#0284C7] hover:text-white border border-[#BAE6FD] hover:border-[#0284C7] transition-all shadow-xs group"
+                          aria-label={`Call ${lead.contactPerson}`}
+                          className="min-w-[44px] min-h-[44px] lg:min-w-[28px] lg:min-h-[28px] inline-flex items-center justify-center p-1 rounded-md bg-[#E0F2FE] text-[#0369A1] hover:bg-[#0284C7] hover:text-white border border-[#BAE6FD] hover:border-[#0284C7] transition-all shadow-sm group"
                           title={`Call ${lead.contactPerson} (${lead.phone})`}
                         >
-                          <PhoneCall className="h-3 w-3 text-[#0369A1] group-hover:text-white transition-colors" />
+                          <PhoneCall className="h-3 w-3 text-[#0369A1] group-hover:text-white transition-colors" aria-hidden="true" />
                         </a>
                         <span className="font-mono text-[#6B7269] text-xs font-semibold">
                           Close: {lead.expectedCloseDate}
@@ -2885,7 +2971,7 @@ export default function LeadsPage() {
               <div className="border-b border-[#DDE3DD] pb-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className={`px-2.5 py-1 text-xs font-bold rounded shadow-xs ${
+                    <span className={`px-2.5 py-1 text-xs font-bold rounded shadow-sm ${
                       selectedLead.companyCode === 'BIZMAN' ? 'bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0]' :
                       selectedLead.companyCode === 'LINDA' ? 'bg-black text-white px-2 py-0.5 text-[10px] font-extrabold tracking-wider' :
                       'bg-[#F0FDF4] text-[#166534] border border-[#BBF7D0]'
@@ -2901,7 +2987,7 @@ export default function LeadsPage() {
                   <div className="flex items-center gap-2">
                     <a
                       href={`tel:${selectedLead.phone}`}
-                      className="flex items-center gap-1.5 rounded-lg bg-[#E0F2FE] hover:bg-[#0284C7] text-[#0369A1] hover:text-white border border-[#BAE6FD] hover:border-[#0284C7] px-3 py-1.5 text-xs font-bold transition-all shadow-xs group"
+                      className="flex items-center gap-1.5 rounded-lg bg-[#E0F2FE] hover:bg-[#0284C7] text-[#0369A1] hover:text-white border border-[#BAE6FD] hover:border-[#0284C7] px-3 py-1.5 text-xs font-bold transition-all shadow-sm group"
                     >
                       <PhoneCall className="h-3.5 w-3.5 text-[#0369A1] group-hover:text-white transition-colors" />
                       <span>Call ({selectedLead.phone})</span>
@@ -2911,7 +2997,7 @@ export default function LeadsPage() {
                       href={`https://wa.me/${selectedLead.whatsapp}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center gap-1.5 rounded-lg bg-[#25D366] hover:bg-[#20BA5A] text-white border border-[#1EBE5D] px-3 py-1.5 text-xs font-extrabold transition-colors shadow-xs"
+                      className="flex items-center gap-1.5 rounded-lg bg-[#25D366] hover:bg-[#20BA5A] text-white border border-[#1EBE5D] px-3 py-1.5 text-xs font-extrabold transition-colors shadow-sm"
                     >
                       <MessageSquare className="h-3.5 w-3.5" />
                       <span>WhatsApp</span>
@@ -2931,7 +3017,7 @@ export default function LeadsPage() {
               <div className="rounded-xl border-2 border-[#C8A96A] bg-gradient-to-br from-[#FBF9F4] to-white p-4 space-y-3.5 shadow-sm">
                 <div className="flex flex-wrap items-center justify-between border-b border-[#C8A96A]/30 pb-2 gap-2">
                   <div className="flex items-center gap-2">
-                    <div className="h-7 w-7 rounded-lg bg-[#1F3A2E] text-[#C8A96A] flex items-center justify-center font-bold shadow-xs">
+                    <div className="h-7 w-7 rounded-lg bg-[#1F3A2E] text-[#C8A96A] flex items-center justify-center font-bold shadow-sm">
                       <DollarSign className="h-4 w-4" />
                     </div>
                     <div>
@@ -3014,7 +3100,7 @@ export default function LeadsPage() {
                         <button
                           type="button"
                           onClick={() => handleUpdateCustomerPayment(selectedLead.id, 'PENDING')}
-                          className={`flex-1 py-1 px-1.5 rounded text-[10.5px] font-bold border ${
+                          className={`min-h-[44px] lg:min-h-[28px] flex-1 py-1 px-1.5 rounded text-[10.5px] font-bold border ${
                             (selectedLead.customerPaymentStatus || 'PENDING') === 'PENDING'
                               ? 'bg-[#FEF3C7] text-[#B45309] border-[#FDE68A]'
                               : 'bg-white text-[#6B7269] border-[#DDE3DD]'
@@ -3025,7 +3111,7 @@ export default function LeadsPage() {
                         <button
                           type="button"
                           onClick={() => handleUpdateCustomerPayment(selectedLead.id, 'PARTIAL')}
-                          className={`flex-1 py-1 px-1.5 rounded text-[10.5px] font-bold border ${
+                          className={`min-h-[44px] lg:min-h-[28px] flex-1 py-1 px-1.5 rounded text-[10.5px] font-bold border ${
                             selectedLead.customerPaymentStatus === 'PARTIAL'
                               ? 'bg-[#E0F2FE] text-[#0369A1] border-[#BAE6FD]'
                               : 'bg-white text-[#6B7269] border-[#DDE3DD]'
@@ -3036,7 +3122,7 @@ export default function LeadsPage() {
                         <button
                           type="button"
                           onClick={() => handleUpdateCustomerPayment(selectedLead.id, 'RECEIVED')}
-                          className={`flex-1 py-1 px-1.5 rounded text-[10.5px] font-black border ${
+                          className={`min-h-[44px] lg:min-h-[28px] flex-1 py-1 px-1.5 rounded text-[10.5px] font-black border ${
                             selectedLead.customerPaymentStatus === 'RECEIVED'
                               ? 'bg-[#DCFCE7] text-[#15803D] border-[#86EFAC]'
                               : 'bg-white text-[#6B7269] border-[#DDE3DD]'
@@ -3054,7 +3140,7 @@ export default function LeadsPage() {
                         <button
                           type="button"
                           onClick={() => handleUpdateEntityPayout(selectedLead.id, 'READY_FOR_SETTLEMENT')}
-                          className={`flex-1 py-1 px-1.5 rounded text-[10.5px] font-bold border ${
+                          className={`min-h-[44px] lg:min-h-[28px] flex-1 py-1 px-1.5 rounded text-[10.5px] font-bold border ${
                             selectedLead.entityPayoutStatus === 'READY_FOR_SETTLEMENT'
                               ? 'bg-[#F3E8FF] text-[#7E22CE] border-[#D8B4FE]'
                               : 'bg-white text-[#6B7269] border-[#DDE3DD]'
@@ -3065,7 +3151,7 @@ export default function LeadsPage() {
                         <button
                           type="button"
                           onClick={() => handleUpdateEntityPayout(selectedLead.id, 'SETTLED')}
-                          className={`flex-1 py-1 px-1.5 rounded text-[10.5px] font-black border ${
+                          className={`min-h-[44px] lg:min-h-[28px] flex-1 py-1 px-1.5 rounded text-[10.5px] font-black border ${
                             selectedLead.entityPayoutStatus === 'SETTLED'
                               ? 'bg-[#15803D] text-white border-[#15803D]'
                               : 'bg-[#DCFCE7] text-[#15803D] border-[#86EFAC]'
@@ -3104,7 +3190,7 @@ export default function LeadsPage() {
                       <button
                         type="button"
                         onClick={() => handleUpdateDirectCustomerPayment(selectedLead.id, 'PENDING')}
-                        className={`px-3 py-1 rounded text-xs font-bold border transition-all ${
+                        className={`min-h-[44px] lg:min-h-[30px] px-3 py-1 rounded text-xs font-bold border transition-all ${
                           (selectedLead.directCustomerPaymentStatus || 'PENDING') === 'PENDING'
                             ? 'bg-[#FEF3C7] text-[#B45309] border-[#FDE68A]'
                             : 'bg-white text-[#6B7269] border-[#DDE3DD]'
@@ -3115,9 +3201,9 @@ export default function LeadsPage() {
                       <button
                         type="button"
                         onClick={() => handleUpdateDirectCustomerPayment(selectedLead.id, 'RECEIVED')}
-                        className={`px-3 py-1 rounded text-xs font-black border transition-all ${
+                        className={`min-h-[44px] lg:min-h-[30px] px-3 py-1 rounded text-xs font-black border transition-all ${
                           selectedLead.directCustomerPaymentStatus === 'RECEIVED'
-                            ? 'bg-[#15803D] text-white border-[#15803D] shadow-xs'
+                            ? 'bg-[#15803D] text-white border-[#15803D] shadow-sm'
                             : 'bg-[#DCFCE7] text-[#15803D] border-[#86EFAC]'
                         }`}
                       >
@@ -3131,7 +3217,7 @@ export default function LeadsPage() {
               {/* =================================================================== */}
               {/* PARALLEL ACTIVE PROJECTS WITH THIS CLIENT ORGANIZATION */}
               {/* =================================================================== */}
-              <div className="rounded-xl border border-[#DDE3DD] bg-white p-4 space-y-3 shadow-xs">
+              <div className="rounded-xl border border-[#DDE3DD] bg-white p-4 space-y-3 shadow-sm">
                 <div className="flex flex-wrap items-center justify-between border-b border-[#DDE3DD] pb-2 gap-2">
                   <div className="flex items-center gap-2">
                     <Layers className="h-4 w-4 text-[#C8A96A]" />
@@ -3146,7 +3232,7 @@ export default function LeadsPage() {
                   <button
                     type="button"
                     onClick={() => handleOpenParallelProjectModal(selectedLead)}
-                    className="flex items-center gap-1.5 rounded-lg bg-[#1F3A2E] hover:bg-[#2C5240] text-[#C8A96A] px-2.5 py-1 text-[11px] font-bold transition-all shadow-xs"
+                    className="flex items-center gap-1.5 rounded-lg bg-[#1F3A2E] hover:bg-[#2C5240] text-[#C8A96A] px-2.5 py-1 text-[11px] font-bold transition-all shadow-sm"
                     title={`Create another parallel project for ${selectedLead.customerName} with different contact person`}
                   >
                     <Plus className="h-3.5 w-3.5" />
@@ -3178,7 +3264,7 @@ export default function LeadsPage() {
                                 {proj.projectName || proj.title}
                               </span>
                               {isCurrent && (
-                                <span className="text-[9px] font-black uppercase text-[#1F3A2E] bg-[#DDE3DD] px-1.5 py-0.2 rounded">
+                                <span className="text-[9px] font-black uppercase text-[#1F3A2E] bg-[#DDE3DD] px-1.5 py-0.5 rounded">
                                   Current
                                 </span>
                               )}
@@ -3225,7 +3311,7 @@ export default function LeadsPage() {
                         onClick={() => handleStageChange(stgKey)}
                         className={`rounded-lg px-3 py-1 text-xs font-bold transition-all flex items-center gap-1.5 ${
                           isActive
-                            ? `${cfg.badge} shadow-xs ring-2 ring-[#1F3A2E]`
+                            ? `${cfg.badge} shadow-sm ring-2 ring-[#1F3A2E]`
                             : 'bg-[#F4F6F4] border border-[#DDE3DD] text-[#556055] hover:bg-white hover:text-[#1F3A2E]'
                         }`}
                       >
@@ -3289,7 +3375,7 @@ export default function LeadsPage() {
                     <button
                       onClick={handleSaveNotepad}
                       disabled={saveStatus === 'saving'}
-                      className="flex items-center gap-1 rounded-lg bg-[#1F3A2E] hover:bg-[#2C5240] text-[#C8A96A] px-3 py-1 text-xs font-bold transition-all shadow-xs"
+                      className="min-h-[44px] lg:min-h-[32px] flex items-center gap-1 rounded-lg bg-[#1F3A2E] hover:bg-[#2C5240] text-[#C8A96A] px-3 py-1.5 text-xs font-bold transition-all shadow-sm"
                     >
                       <Save className="h-3 w-3" />
                       <span>{saveStatus === 'saving' ? 'Saving...' : 'Save Notes'}</span>
@@ -3319,7 +3405,7 @@ export default function LeadsPage() {
           <div className="md:hidden divide-y divide-[#DDE3DD]">
             {filteredLeads.length === 0 ? (
               <div className="py-10 px-4 text-center text-xs text-[#6B7269]">
-                No project deals in pipeline yet. Click &quot;+ Create New Lead&quot; above to log your first contract.
+                No project deals in pipeline yet. Click &quot;3rd. Create Lead&quot; above to log your first contract.
               </div>
             ) : (
               filteredLeads.map((lead) => {
@@ -3426,7 +3512,7 @@ export default function LeadsPage() {
                 {filteredLeads.length === 0 ? (
                   <tr>
                     <td colSpan={9} className="py-12 text-center text-xs text-[#6B7269] font-sans">
-                      No project deals in pipeline yet. Click &quot;+ Create New Lead&quot; above to log your first contract.
+                      No project deals in pipeline yet. Click &quot;3rd. Create Lead&quot; above to log your first contract.
                     </td>
                   </tr>
                 ) : (
@@ -3439,7 +3525,7 @@ export default function LeadsPage() {
                     <tr key={lead.id} className="hover:bg-[#F9FAF9] transition-colors">
                       {/* Entity */}
                       <td className="py-3.5 px-4 font-sans">
-                        <span className={`px-2 py-0.5 text-[10px] font-bold rounded shadow-xs ${
+                        <span className={`px-2 py-0.5 text-[10px] font-bold rounded shadow-sm ${
                           lead.companyCode === 'BIZMAN' ? 'bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0]' :
                           lead.companyCode === 'LINDA' ? 'bg-black text-white px-1.5 py-0.5 text-[9px] font-extrabold tracking-wider' :
                           'bg-[#F0FDF4] text-[#166534] border border-[#BBF7D0]'
@@ -3520,7 +3606,7 @@ export default function LeadsPage() {
                           {/* Call Button (Telephony Blue with Crisp White onMouseOver) */}
                           <a
                             href={`tel:${lead.phone}`}
-                            className="p-1.5 rounded-lg bg-[#E0F2FE] text-[#0369A1] hover:bg-[#0284C7] hover:text-white border border-[#BAE6FD] hover:border-[#0284C7] transition-all shadow-xs group"
+                            className="p-1.5 rounded-lg bg-[#E0F2FE] text-[#0369A1] hover:bg-[#0284C7] hover:text-white border border-[#BAE6FD] hover:border-[#0284C7] transition-all shadow-sm group"
                             title={`Call ${lead.contactPerson} (${lead.phone})`}
                           >
                             <PhoneCall className="h-3.5 w-3.5 text-[#0369A1] group-hover:text-white transition-colors" />
@@ -3531,7 +3617,7 @@ export default function LeadsPage() {
                             href={`https://wa.me/${lead.whatsapp}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="p-1.5 rounded-lg bg-[#25D366] hover:bg-[#20BA5A] text-white transition-all shadow-xs border border-[#1EBE5D]"
+                            className="p-1.5 rounded-lg bg-[#25D366] hover:bg-[#20BA5A] text-white transition-all shadow-sm border border-[#1EBE5D]"
                             title="WhatsApp Chat"
                           >
                             <MessageSquare className="h-3.5 w-3.5" />
@@ -3603,10 +3689,10 @@ export default function LeadsPage() {
                         return (
                           <div
                             key={lead.id}
-                            className="rounded-xl border border-[#DDE3DD] bg-white p-3 shadow-xs hover:border-[#1F3A2E] transition-all space-y-2"
+                            className="rounded-xl border border-[#DDE3DD] bg-white p-3 shadow-sm hover:border-[#1F3A2E] transition-all space-y-2"
                           >
                             <div className="flex items-center justify-between text-[10px]">
-                              <span className={`px-1.5 py-0.5 font-bold rounded shadow-xs ${
+                              <span className={`px-1.5 py-0.5 font-bold rounded shadow-sm ${
                                 lead.companyCode === 'BIZMAN' ? 'bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0]' :
                                 lead.companyCode === 'LINDA' ? 'bg-black text-white px-1 py-0.5 text-[8px] font-extrabold tracking-wider' :
                                 'bg-[#F0FDF4] text-[#166534] border border-[#BBF7D0]'
@@ -3652,7 +3738,7 @@ export default function LeadsPage() {
                                 <a
                                   href={`tel:${lead.phone}`}
                                   onClick={(e) => e.stopPropagation()}
-                                  className="p-1 rounded bg-[#E0F2FE] text-[#0369A1] hover:bg-[#0284C7] hover:text-white border border-[#BAE6FD] hover:border-[#0284C7] transition-all shadow-xs group"
+                                  className="min-w-[44px] min-h-[44px] lg:min-w-[28px] lg:min-h-[28px] flex items-center justify-center p-1 rounded bg-[#E0F2FE] text-[#0369A1] hover:bg-[#0284C7] hover:text-white border border-[#BAE6FD] hover:border-[#0284C7] transition-all shadow-sm group"
                                   title={`Call ${lead.contactPerson} (${lead.phone})`}
                                 >
                                   <PhoneCall className="h-3 w-3 text-[#0369A1] group-hover:text-white transition-colors" />
@@ -3665,7 +3751,7 @@ export default function LeadsPage() {
                                       e.stopPropagation();
                                       handleAdvanceStage(lead.id, lead.stage);
                                     }}
-                                    className="flex items-center gap-1 rounded-lg bg-[#E8F5E9] text-[#166534] hover:bg-[#166534] hover:text-white border border-[#A7F3D0] hover:border-[#166534] px-2 py-0.5 font-bold text-[10px] transition-all shadow-xs group cursor-pointer"
+                                    className="min-h-[44px] lg:min-h-[28px] flex items-center gap-1 rounded-lg bg-[#E8F5E9] text-[#166534] hover:bg-[#166534] hover:text-white border border-[#A7F3D0] hover:border-[#166534] px-2.5 py-1 font-bold text-[10px] transition-all shadow-sm group cursor-pointer"
                                     title="Advance to next pipeline stage"
                                   >
                                     <span>Advance</span>
@@ -3710,25 +3796,27 @@ export default function LeadsPage() {
       {/* =================================================================== */}
       {isCreateModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
-          <div className="w-full max-w-xl rounded-2xl border border-[#DDE3DD] bg-white p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+          <div role="dialog" aria-modal="true" className="w-full max-w-xl rounded-2xl border border-[#DDE3DD] bg-white p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             {/* Modal Header */}
             <div className="flex items-center justify-between border-b border-[#DDE3DD] pb-3">
               <div className="flex items-center gap-2.5">
-                <div className="h-9 w-9 rounded-xl bg-[#1F3A2E] text-[#C8A96A] flex items-center justify-center font-bold shadow-xs">
-                  <Briefcase className="h-4.5 w-4.5" />
+                <div className="h-9 w-9 rounded-xl bg-[#1F3A2E] text-[#C8A96A] flex items-center justify-center font-bold shadow-sm">
+                  <Briefcase className="h-[18px] w-[18px]" aria-hidden="true" />
                 </div>
                 <div>
                   <h3 className="text-base font-extrabold text-[#1F3A2E]">Create New Pipeline Lead</h3>
                   <p className="text-xs text-[#6B7269]">
-                    Register a new business opportunity for ArielMC, Bizman Media, or Linda Resort
+                    Register a new business opportunity for ArielMC, Ariel Energy, Bizman Media, or Linda Resort
                   </p>
                 </div>
               </div>
               <button
+                type="button"
+                aria-label="Close create lead modal"
                 onClick={() => setIsCreateModalOpen(false)}
-                className="rounded-lg p-1 text-[#6B7269] hover:bg-[#F4F6F4] hover:text-[#1A1A1A]"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg p-1 text-[#6B7269] hover:bg-[#F4F6F4] hover:text-[#1A1A1A]"
               >
-                <X className="h-5 w-5" />
+                <X className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
 
@@ -3736,12 +3824,12 @@ export default function LeadsPage() {
             <form onSubmit={handleCreateSubmit} className="space-y-4 text-xs">
               {/* Entity Selection */}
               <div>
-                <label className="block font-extrabold text-[#1F3A2E] mb-1">Company Entity:</label>
-                <div className="grid grid-cols-3 gap-2">
+                <span className="block font-extrabold text-[#1F3A2E] mb-1">Company Entity:</span>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   <button
                     type="button"
                     onClick={() => setFormData({ ...formData, companyCode: 'ARIELMC', currency: 'USD' })}
-                    className={`py-2 px-3 rounded-lg font-bold border transition-all text-center ${
+                    className={`min-h-[44px] py-2 px-3 rounded-lg font-bold border transition-all text-center ${
                       formData.companyCode === 'ARIELMC'
                         ? 'bg-[#1F3A2E] text-[#C8A96A] border-[#1F3A2E] shadow-sm'
                         : 'bg-white border-[#DDE3DD] text-[#556055] hover:bg-[#F4F6F4]'
@@ -3751,25 +3839,36 @@ export default function LeadsPage() {
                   </button>
                   <button
                     type="button"
+                    onClick={() => setFormData({ ...formData, companyCode: 'ARIEL_ENERGY', currency: 'BDT' })}
+                    className={`min-h-[44px] py-2 px-3 rounded-lg font-bold border transition-all text-center ${
+                      formData.companyCode === 'ARIEL_ENERGY'
+                        ? 'bg-[#1F3A2E] text-[#C8A96A] border-[#1F3A2E] shadow-sm'
+                        : 'bg-white border-[#DDE3DD] text-[#556055] hover:bg-[#F4F6F4]'
+                    }`}
+                  >
+                    Ariel Energy
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => setFormData({ ...formData, companyCode: 'BIZMAN', currency: 'BDT' })}
-                    className={`py-2 px-3 rounded-lg font-bold border transition-all text-center ${
+                    className={`min-h-[44px] py-2 px-3 rounded-lg font-bold border transition-all text-center ${
                       formData.companyCode === 'BIZMAN'
                         ? 'bg-[#1F3A2E] text-[#C8A96A] border-[#1F3A2E] shadow-sm'
                         : 'bg-white border-[#DDE3DD] text-[#556055] hover:bg-[#F4F6F4]'
                     }`}
                   >
-                    Bizman Media (DOOH)
+                    Bizman Media
                   </button>
                   <button
                     type="button"
                     onClick={() => setFormData({ ...formData, companyCode: 'LINDA', currency: 'BDT' })}
-                    className={`py-2 px-3 rounded-lg font-bold border transition-all text-center ${
+                    className={`min-h-[44px] py-2 px-3 rounded-lg font-bold border transition-all text-center ${
                       formData.companyCode === 'LINDA'
                         ? 'bg-[#1F3A2E] text-[#C8A96A] border-[#1F3A2E] shadow-sm'
                         : 'bg-white border-[#DDE3DD] text-[#556055] hover:bg-[#F4F6F4]'
                     }`}
                   >
-                    Linda Resort Limited
+                    Linda Resort
                   </button>
                 </div>
               </div>
@@ -4024,7 +4123,7 @@ export default function LeadsPage() {
                         onClick={() => setFormData({ ...formData, commissionRate: rate })}
                         className={`px-2 py-1 rounded text-xs font-bold border transition-all ${
                           formData.commissionRate === rate
-                            ? 'bg-[#1F3A2E] text-[#C8A96A] border-[#1F3A2E] shadow-xs'
+                            ? 'bg-[#1F3A2E] text-[#C8A96A] border-[#1F3A2E] shadow-sm'
                             : 'bg-white border-[#DDE3DD] text-[#6B7269] hover:border-[#C8A96A] hover:text-[#1F3A2E]'
                         }`}
                       >
@@ -4152,7 +4251,7 @@ export default function LeadsPage() {
 
         return (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-            <div className="w-full max-w-lg rounded-2xl border-2 border-[#1F3A2E] bg-white p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div role="dialog" aria-modal="true" className="w-full max-w-lg rounded-2xl border-2 border-[#1F3A2E] bg-white p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
               <div className="flex items-center justify-between border-b border-[#DDE3DD] pb-3">
                 <div className="flex items-center gap-2">
                   <div className="h-8 w-8 rounded-lg bg-[#EEF2FF] text-[#4338CA] flex items-center justify-center font-bold">
@@ -4160,7 +4259,7 @@ export default function LeadsPage() {
                   </div>
                   <div>
                     <div className="flex items-center gap-1.5">
-                      <span className="text-[10px] font-black bg-[#4338CA] text-white px-1.5 py-0.2 rounded">Step 2</span>
+                      <span className="text-[10px] font-black bg-[#4338CA] text-white px-1.5 py-0.5 rounded">Step 2</span>
                       <h3 className="font-extrabold text-[#1F3A2E] text-base">2nd. List Contact Person</h3>
                     </div>
                     <div className="text-xs text-[#6B7269]">
@@ -4467,7 +4566,7 @@ export default function LeadsPage() {
       {/* =================================================================== */}
       {isAddProjectModalOpen && selectedCompany && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="w-full max-w-xl rounded-2xl border-2 border-[#1F3A2E] bg-white p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+          <div role="dialog" aria-modal="true" className="w-full max-w-xl rounded-2xl border-2 border-[#1F3A2E] bg-white p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-[#DDE3DD] pb-3">
               <div className="flex items-center gap-2">
                 <div className="h-8 w-8 rounded-lg bg-[#1F3A2E] text-[#C8A96A] flex items-center justify-center font-bold">
@@ -4606,7 +4705,7 @@ export default function LeadsPage() {
                         onClick={() => setProjectFormData({ ...projectFormData, commissionRate: rate })}
                         className={`px-2 py-1 rounded text-xs font-bold border transition-all ${
                           projectFormData.commissionRate === rate
-                            ? 'bg-[#1F3A2E] text-[#C8A96A] border-[#1F3A2E] shadow-xs'
+                            ? 'bg-[#1F3A2E] text-[#C8A96A] border-[#1F3A2E] shadow-sm'
                             : 'bg-white border-[#DDE3DD] text-[#6B7269] hover:border-[#C8A96A] hover:text-[#1F3A2E]'
                         }`}
                       >
@@ -4704,11 +4803,11 @@ export default function LeadsPage() {
       {/* =================================================================== */}
       {isCreateCompanyModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
-          <div className="w-full max-w-2xl rounded-2xl border-2 border-[#1F3A2E] bg-white p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+          <div role="dialog" aria-modal="true" className="w-full max-w-2xl rounded-2xl border-2 border-[#1F3A2E] bg-white p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             {/* Modal Header */}
             <div className="flex items-center justify-between border-b border-[#DDE3DD] pb-3">
               <div className="flex items-center gap-2.5">
-                <div className="h-9 w-9 rounded-xl bg-[#1F3A2E] text-[#C8A96A] flex items-center justify-center font-bold shadow-xs">
+                <div className="h-9 w-9 rounded-xl bg-[#1F3A2E] text-[#C8A96A] flex items-center justify-center font-bold shadow-sm">
                   <Building2 className="h-5 w-5" />
                 </div>
                 <div>
@@ -4982,7 +5081,7 @@ export default function LeadsPage() {
       {/* =================================================================== */}
       {isComplianceModalOpen && selectedCompany && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="w-full max-w-2xl rounded-2xl border-2 border-[#1F3A2E] bg-white p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+          <div role="dialog" aria-modal="true" className="w-full max-w-2xl rounded-2xl border-2 border-[#1F3A2E] bg-white p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-[#DDE3DD] pb-3">
               <div className="flex items-center gap-2">
                 <div className="h-8 w-8 rounded-lg bg-[#1F3A2E] text-[#C8A96A] flex items-center justify-center font-bold">
@@ -5291,7 +5390,7 @@ export default function LeadsPage() {
       {/* =================================================================== */}
       {isVisitingCardModalOpen && activeContact && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="w-full max-w-lg rounded-2xl border-2 border-[#1F3A2E] bg-white p-6 shadow-2xl space-y-4">
+          <div role="dialog" aria-modal="true" className="w-full max-w-lg rounded-2xl border-2 border-[#1F3A2E] bg-white p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-[#DDE3DD] pb-3">
               <div className="flex items-center gap-2">
                 <div className="h-8 w-8 rounded-lg bg-[#1F3A2E] text-[#C8A96A] flex items-center justify-center font-bold">
@@ -5322,7 +5421,7 @@ export default function LeadsPage() {
                 onClick={() => setCardSideView('FRONT')}
                 className={`flex-1 py-1.5 text-xs font-black rounded-lg transition-all ${
                   cardSideView === 'FRONT'
-                    ? 'bg-[#1F3A2E] text-[#C8A96A] shadow-xs'
+                    ? 'bg-[#1F3A2E] text-[#C8A96A] shadow-sm'
                     : 'text-[#6B7269] hover:text-[#1A1A1A]'
                 }`}
               >
@@ -5333,7 +5432,7 @@ export default function LeadsPage() {
                 onClick={() => setCardSideView('BACK')}
                 className={`flex-1 py-1.5 text-xs font-black rounded-lg transition-all ${
                   cardSideView === 'BACK'
-                    ? 'bg-[#1F3A2E] text-[#C8A96A] shadow-xs'
+                    ? 'bg-[#1F3A2E] text-[#C8A96A] shadow-sm'
                     : 'text-[#6B7269] hover:text-[#1A1A1A]'
                 }`}
               >
@@ -5342,7 +5441,7 @@ export default function LeadsPage() {
             </div>
 
             {/* Card Display Area */}
-            <div className="aspect-16/9 w-full rounded-2xl border-2 border-dashed border-[#DDE3DD] bg-gradient-to-br from-[#FAFAF8] to-[#F0F2F0] p-4 flex flex-col items-center justify-center relative overflow-hidden shadow-inner">
+            <div className="aspect-video w-full rounded-2xl border-2 border-dashed border-[#DDE3DD] bg-gradient-to-br from-[#FAFAF8] to-[#F0F2F0] p-4 flex flex-col items-center justify-center relative overflow-hidden shadow-inner">
               {cardSideView === 'FRONT' ? (
                 contactKYCFormData.visitingCardFrontUrl ? (
                   <img
@@ -5420,7 +5519,7 @@ export default function LeadsPage() {
                   <button
                     type="button"
                     onClick={handleSaveContactKYC}
-                    className="flex items-center gap-1.5 rounded-lg bg-[#1F3A2E] hover:bg-[#2C5240] text-[#C8A96A] px-4 py-1.5 text-xs font-black shadow-xs"
+                    className="flex items-center gap-1.5 rounded-lg bg-[#1F3A2E] hover:bg-[#2C5240] text-[#C8A96A] px-4 py-1.5 text-xs font-black shadow-sm"
                   >
                     <Check className="h-3.5 w-3.5" />
                     <span>Save Card</span>
@@ -5437,7 +5536,7 @@ export default function LeadsPage() {
       {/* =================================================================== */}
       {isContactKYCModalOpen && activeContact && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="w-full max-w-lg rounded-2xl border-2 border-[#1F3A2E] bg-white p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+          <div role="dialog" aria-modal="true" className="w-full max-w-lg rounded-2xl border-2 border-[#1F3A2E] bg-white p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-[#DDE3DD] pb-3">
               <div className="flex items-center gap-2">
                 <div className="h-8 w-8 rounded-lg bg-[#FAF5FF] text-[#7E22CE] flex items-center justify-center font-bold border border-[#E9D5FF]">
@@ -5653,7 +5752,7 @@ export default function LeadsPage() {
       {/* =================================================================== */}
       {previewModal.isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-          <div className="w-full max-w-3xl rounded-2xl border-2 border-[#1F3A2E] bg-white p-5 shadow-2xl space-y-3 max-h-[92vh] flex flex-col">
+          <div role="dialog" aria-modal="true" className="w-full max-w-3xl rounded-2xl border-2 border-[#1F3A2E] bg-white p-5 shadow-2xl space-y-3 max-h-[92vh] flex flex-col">
             <div className="flex items-center justify-between border-b border-[#DDE3DD] pb-3 shrink-0">
               <div className="flex items-center gap-2">
                 <FileText className="h-5 w-5 text-[#1F3A2E]" />

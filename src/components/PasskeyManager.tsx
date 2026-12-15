@@ -15,6 +15,7 @@ export function PasskeyManager() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [label, setLabel] = useState('');
+  const [confirmRevokeId, setConfirmRevokeId] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ tone: 'ok' | 'err'; text: string } | null>(null);
 
   const loadPasskeys = useCallback(async () => {
@@ -26,9 +27,11 @@ export function PasskeyManager() {
       } | null;
       if (res.ok && data?.ok && Array.isArray(data.passkeys)) {
         setPasskeys(data.passkeys);
+      } else if (!res.ok) {
+        setNotice({ tone: 'err', text: 'Could not load enrolled passkeys from the server.' });
       }
     } catch {
-      /* ignore transient fetch failure */
+      setNotice({ tone: 'err', text: 'Could not load enrolled passkeys right now.' });
     } finally {
       setLoading(false);
     }
@@ -113,7 +116,7 @@ export function PasskeyManager() {
           onChange={(e) => setLabel(e.target.value)}
           placeholder="Device label (e.g., iPhone 16 Pro · Face ID)"
           aria-label="Passkey device label"
-          className="min-h-[44px] flex-1 rounded-xl border border-[#2C5240] bg-[#0F1E16] px-3 py-2 text-base md:text-xs text-white placeholder-[#CFE0D5]/50 focus:border-[#C8A96A] focus:outline-none"
+          className="min-h-[44px] flex-1 rounded-xl border border-[#2C5240] bg-[#0F1E16] px-3 py-2 text-base md:text-xs text-white placeholder-[#CFE0D5]/50 focus:border-[#C8A96A]"
         />
         <button
           type="button"
@@ -149,15 +152,37 @@ export function PasskeyManager() {
                   </div>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => void handleRevoke(pk.id)}
-                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-red-300 hover:bg-red-950/60 cursor-pointer shrink-0"
-                title="Revoke passkey"
-                aria-label={`Revoke ${pk.label}`}
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
+              {confirmRevokeId === pk.id ? (
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setConfirmRevokeId(null);
+                      void handleRevoke(pk.id);
+                    }}
+                    className="min-h-[44px] px-3 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs"
+                  >
+                    Revoke
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmRevokeId(null)}
+                    className="min-h-[44px] px-2.5 rounded-lg border border-[#2C5240] bg-[#162B22] text-[#CFE0D5] text-xs"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setConfirmRevokeId(pk.id)}
+                  className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-red-300 hover:bg-red-950/60 cursor-pointer shrink-0"
+                  title="Revoke passkey"
+                  aria-label={`Revoke ${pk.label}`}
+                >
+                  <Trash2 className="w-4 h-4" aria-hidden="true" />
+                </button>
+              )}
             </div>
           ))}
         </div>

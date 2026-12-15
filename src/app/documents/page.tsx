@@ -55,7 +55,7 @@ import {
   getDaysUntilExpiration,
   isRenewalDue
 } from '@/lib/types';
-import { INITIAL_DOCUMENTS } from '@/lib/mock-data';
+import { INITIAL_DOCUMENTS } from '@/lib/mock-data/documents';
 
 export default function DocumentCenterPage() {
   const searchParams = useSearchParams();
@@ -79,7 +79,28 @@ export default function DocumentCenterPage() {
   const [previewDoc, setPreviewDoc] = useState<DocumentRecord | null>(null);
   const [deleteConfirmDoc, setDeleteConfirmDoc] = useState<DocumentRecord | null>(null);
   const [bulkDeleteConfirmOpen, setBulkDeleteConfirmOpen] = useState(false);
+  const [restoreConfirmOpen, setRestoreConfirmOpen] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
+
+  useEffect(() => {
+    setSelectedEntity(queryCompany || 'CONSOLIDATED');
+  }, [queryCompany]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsUploadModalOpen(false);
+        setEditingDoc(null);
+        setSharingDoc(null);
+        setPreviewDoc(null);
+        setDeleteConfirmDoc(null);
+        setBulkDeleteConfirmOpen(false);
+        setRestoreConfirmOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   // Persistent Storage in Browser & Feedback
   const [isLoadedFromStorage, setIsLoadedFromStorage] = useState(false);
@@ -132,8 +153,10 @@ export default function DocumentCenterPage() {
         }));
         localStorage.setItem('sah_master_crm_documents_v2', JSON.stringify(stripped));
         window.dispatchEvent(new Event('documents-updated'));
+        setToastMessage('Browser storage quota reached: metadata saved, large (>200 KB) previews kept for this session only.');
       } catch (err2) {
         console.error('LocalStorage persistence failed', err2);
+        setToastMessage('Unable to save changes to browser storage because storage is full.');
       }
     }
   }, [documents, isLoadedFromStorage]);
@@ -471,7 +494,7 @@ EXECUTIVE SCOPE & CONFIDENTIAL NOTES:
 --------------------------------------------------------------------------------
 ${doc.notes || 'No extra notes recorded.'}
 ================================================================================
-Transmitted securely via Syed Akramul Hassan - Personal CRM Sovereign Enclave
+Transmitted securely via Syed Akramul Hassan - Master CRM Private Executive Vault
 `;
       const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
       const url = URL.createObjectURL(blob);
@@ -491,19 +514,40 @@ Transmitted securely via Syed Akramul Hassan - Personal CRM Sovereign Enclave
   const handleOpenExternalPrintPreview = (doc: DocumentRecord, autoPrint = false) => {
     const printWindow = window.open('', '_blank', 'width=920,height=1000,scrollbars=yes,resizable=yes');
     if (!printWindow) {
-      alert('Popup window was blocked by your browser. Please allow popups for Master CRM to inspect and print this document.');
+      setToastMessage('Popup blocked by browser. Allow popups for Master CRM to open print preview.');
       return;
     }
 
+    const escapeHtml = (str: string): string =>
+      str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+
     const entityLabel = doc.companyCode === 'ARIELMC' 
       ? 'ArielMC (Ariel Marketing & Communications Limited)'
+      : doc.companyCode === 'ARIEL_ENERGY'
+      ? 'Ariel Renewable Energy Limited'
       : doc.companyCode === 'BIZMAN'
       ? 'Bizman Media Limited'
       : doc.companyCode === 'LINDA'
       ? 'Linda Resort Limited'
       : doc.companyCode === 'PERSONAL'
-      ? 'Personal / Director Sovereign Vault'
+      ? 'Personal / Director Vault'
       : 'Consolidated Group Master';
+
+    const safeTitle = escapeHtml(doc.title || '');
+    const safeFileName = escapeHtml(doc.fileName || '');
+    const safeNotes = escapeHtml(doc.notes || '');
+    const safeEntity = escapeHtml(entityLabel);
+    const safeCategory = escapeHtml((doc.category || '').replace(/_/g, ' '));
+    const safeExpiry = doc.expiryDate ? escapeHtml(doc.expiryDate) : '';
+    const safeUpload = escapeHtml(doc.uploadDate || '');
+    const safeId = escapeHtml(doc.id || '');
+    const safeSec = escapeHtml(doc.securityLevel || '');
+    const safeTags = Array.isArray(doc.tags) ? doc.tags.map(t => `<span class="tag-pill">#${escapeHtml(t)}</span>`).join('') : '';
 
     const cleanDate = new Date().toLocaleDateString('en-GB', {
       day: '2-digit',
@@ -714,12 +758,12 @@ Transmitted securely via Syed Akramul Hassan - Personal CRM Sovereign Enclave
     <table class="header-table">
       <tr>
         <td>
-          <h1 class="main-title">${doc.title}</h1>
-          <div class="sub-head">Syed Akramul Hassan &bull; Sovereign Vault Attested Record</div>
+          <h1 class="main-title">${safeTitle}</h1>
+          <div class="sub-head">Syed Akramul Hassan &bull; Private Executive Vault Record</div>
         </td>
         <td style="text-align: right; vertical-align: top;">
-          <span class="sec-badge">${doc.securityLevel}</span>
-          <div style="font-size: 11px; font-family: monospace; color: #888; margin-top: 6px;">ID: ${doc.id}</div>
+          <span class="sec-badge">${safeSec}</span>
+          <div style="font-size: 11px; font-family: monospace; color: #888; margin-top: 6px;">ID: ${safeId}</div>
         </td>
       </tr>
     </table>
@@ -727,51 +771,51 @@ Transmitted securely via Syed Akramul Hassan - Personal CRM Sovereign Enclave
     <div class="meta-grid">
       <div class="meta-box">
         <span class="meta-label">Affiliated Business Entity</span>
-        <span class="meta-val">${entityLabel}</span>
+        <span class="meta-val">${safeEntity}</span>
       </div>
       <div class="meta-box">
         <span class="meta-label">Document Category</span>
-        <span class="meta-val">${doc.category.replace(/_/g, ' ')}</span>
+        <span class="meta-val">${safeCategory}</span>
       </div>
       <div class="meta-box">
         <span class="meta-label">Original Vault Filename</span>
-        <span class="meta-val" style="font-family:monospace; font-size:12px;">${doc.fileName} (${doc.fileType} &bull; ${doc.fileSize})</span>
+        <span class="meta-val" style="font-family:monospace; font-size:12px;">${safeFileName} (${escapeHtml(doc.fileType)} &bull; ${escapeHtml(doc.fileSize)})</span>
       </div>
       <div class="meta-box">
-        <span class="meta-label">Vault Upload Date ${doc.expiryDate ? '&bull; Renewal Expiry' : ''}</span>
-        <span class="meta-val">${doc.uploadDate} ${doc.expiryDate ? `<span style="color:#8A5A00;">(Exp: ${doc.expiryDate})</span>` : ''}</span>
+        <span class="meta-label">Vault Upload Date ${safeExpiry ? '&bull; Renewal Expiry' : ''}</span>
+        <span class="meta-val">${safeUpload} ${safeExpiry ? `<span style="color:#8A5A00;">(Exp: ${safeExpiry})</span>` : ''}</span>
       </div>
     </div>
 
-    ${doc.notes ? `
-    <div style="font-size: 12px; font-weight: 800; color: #1F3A2E; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 24px;">Executive Scope & Details</div>
-    <div class="notes-card">${doc.notes}</div>
+    ${safeNotes ? `
+    <div style="font-size: 12px; font-weight: 800; color: #1F3A2E; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 24px;">Executive Scope &amp; Details</div>
+    <div class="notes-card">${safeNotes}</div>
     ` : ''}
 
-    ${doc.tags && doc.tags.length > 0 ? `
+    ${safeTags ? `
     <div style="margin-top: 16px;">
       <span style="font-size: 11px; font-weight: 700; color: #6B7269; display:block; margin-bottom: 6px;">Indexed Search Tags:</span>
-      ${doc.tags.map(t => `<span class="tag-pill">#${t}</span>`).join('')}
+      ${safeTags}
     </div>
     ` : ''}
 
     ${doc.fileDataUrl && doc.fileType === 'IMAGE' ? `
     <div style="text-align: center;">
-      <img src="${doc.fileDataUrl}" class="preview-img" alt="${doc.title}" />
+      <img src="${doc.fileDataUrl}" class="preview-img" alt="${safeTitle}" />
     </div>
     ` : ''}
 
     ${doc.fileDataUrl && doc.fileType === 'PDF' ? `
     <div>
-      <iframe src="${doc.fileDataUrl}" class="preview-frame" title="${doc.title}"></iframe>
+      <iframe src="${doc.fileDataUrl}" class="preview-frame" title="${safeTitle}"></iframe>
     </div>
     ` : ''}
 
     <div class="footer-attestation">
       <div>
-        <strong>Sovereign Vault Attestation:</strong><br>
-        Digitally registered & archived in Syed Akramul Hassan - Personal CRM.<br>
-        Verification Date: ${cleanDate} &bull; Sovereign Status: Verified
+        <strong>Executive Vault Attestation:</strong><br>
+        Digitally registered &amp; archived in Syed Akramul Hassan - Master CRM.<br>
+        Verification Date: ${cleanDate} &bull; Status: Verified
       </div>
       <div style="text-align: right;">
         <div class="sig-name">Syed Akramul Hassan</div>
@@ -826,13 +870,16 @@ Transmitted securely via Syed Akramul Hassan - Personal CRM Sovereign Enclave
 
   // Restore Factory Preset Documents
   const handleRestoreDefaults = () => {
-    if (window.confirm('Restore standard repository templates? (Your custom uploaded documents will reset to factory preset)')) {
-      setDocuments(INITIAL_DOCUMENTS);
-      try {
-        localStorage.removeItem('sah_master_crm_documents_v2');
-      } catch (e) {}
-      setToastMessage('Default vault documents restored.');
-    }
+    setRestoreConfirmOpen(true);
+  };
+
+  const executeRestoreDefaults = () => {
+    setDocuments(INITIAL_DOCUMENTS);
+    try {
+      localStorage.removeItem('sah_master_crm_documents_v2');
+    } catch {}
+    setRestoreConfirmOpen(false);
+    setToastMessage('Default vault documents restored.');
   };
 
   // WhatsApp & Share Message Generator
@@ -914,11 +961,11 @@ Attested: Syed Akramul Hassan`;
 
         <div className="flex items-center gap-2.5">
           {/* Grid vs Table View Toggle */}
-          <div className="flex items-center rounded-xl bg-white border border-[#DDE3DD] p-1 text-xs shadow-xs">
+          <div className="flex items-center rounded-xl bg-white border border-[#DDE3DD] p-1 text-xs shadow-sm">
             <button
               onClick={() => setViewMode('GRID')}
               title="Grid Card View"
-              className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 font-bold text-xs ${
+              className={`min-h-[44px] lg:min-h-[34px] px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 font-bold text-xs ${
                 viewMode === 'GRID' 
                   ? 'bg-[#1F3A2E] text-[#C8A96A] border border-[#1F3A2E] shadow-sm' 
                   : 'text-[#556055] hover:text-[#1F3A2E] hover:bg-[#F4F6F4]'
@@ -930,7 +977,7 @@ Attested: Syed Akramul Hassan`;
             <button
               onClick={() => setViewMode('TABLE')}
               title="Table View"
-              className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 font-bold text-xs ${
+              className={`min-h-[44px] lg:min-h-[34px] px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 font-bold text-xs ${
                 viewMode === 'TABLE' 
                   ? 'bg-[#1F3A2E] text-[#C8A96A] border border-[#1F3A2E] shadow-sm' 
                   : 'text-[#556055] hover:text-[#1F3A2E] hover:bg-[#F4F6F4]'
@@ -945,7 +992,7 @@ Attested: Syed Akramul Hassan`;
           <button
             onClick={handleRestoreDefaults}
             title="Restore standard sample templates"
-            className="hidden sm:flex items-center gap-1.5 rounded-lg border border-[#DDE3DD] bg-white hover:bg-[#F4F6F4] text-[#6B7269] hover:text-[#1A1A1A] px-2.5 py-2 text-xs font-semibold shadow-xs"
+            className="hidden sm:flex min-h-[44px] lg:min-h-[34px] items-center gap-1.5 rounded-lg border border-[#DDE3DD] bg-white hover:bg-[#F4F6F4] text-[#6B7269] hover:text-[#1A1A1A] px-2.5 py-2 text-xs font-semibold shadow-sm"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>Reset Defaults</span>
@@ -954,7 +1001,7 @@ Attested: Syed Akramul Hassan`;
           {/* Primary Action: Upload Document */}
           <button
             onClick={handleOpenUpload}
-            className="flex items-center gap-2 rounded-lg bg-[#1F3A2E] hover:bg-[#2C5240] text-white px-4 py-2 text-xs font-extrabold shadow-sm transition-all border border-[#1F3A2E]"
+            className="min-h-[44px] lg:min-h-[36px] flex items-center gap-2 rounded-lg bg-[#1F3A2E] hover:bg-[#2C5240] text-white px-4 py-2 text-xs font-extrabold shadow-sm transition-all border border-[#1F3A2E]"
           >
             <Upload className="h-4 w-4 text-[#C8A96A]" />
             <span>Upload Document</span>
@@ -964,7 +1011,7 @@ Attested: Syed Akramul Hassan`;
 
       {/* Toast Notification Alert */}
       {toastMessage && (
-        <div className="flex items-center justify-between gap-3 bg-emerald-50 border border-emerald-300 text-emerald-950 px-4 py-3 rounded-xl shadow-xs transition-all animate-in fade-in">
+        <div className="flex items-center justify-between gap-3 bg-emerald-50 border border-emerald-300 text-emerald-950 px-4 py-3 rounded-xl shadow-sm transition-all animate-in fade-in">
           <div className="flex items-center gap-2.5 text-xs font-semibold">
             <div className="h-6 w-6 rounded-full bg-emerald-700 text-white flex items-center justify-center shrink-0">
               <Check className="h-3.5 w-3.5" />
@@ -973,7 +1020,7 @@ Attested: Syed Akramul Hassan`;
           </div>
           <button 
             onClick={() => setToastMessage(null)}
-            className="text-emerald-800 hover:text-emerald-950 text-xs font-bold px-2 py-1"
+            className="min-h-[44px] lg:min-h-[32px] text-emerald-800 hover:text-emerald-950 text-xs font-bold px-2.5 py-1"
           >
             Dismiss
           </button>
@@ -1008,20 +1055,22 @@ Attested: Syed Akramul Hassan`;
             <div className="flex items-center gap-2 shrink-0">
               <button
                 onClick={() => setRenewalOnlyFilter(!renewalOnlyFilter)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all border ${
+                className={`min-h-[44px] lg:min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-bold transition-all border ${
                   renewalOnlyFilter
-                    ? 'bg-amber-800 text-white border-amber-900 shadow-xs'
+                    ? 'bg-amber-800 text-white border-amber-900 shadow-sm'
                     : 'bg-white text-amber-900 border-amber-300 hover:bg-amber-100'
                 }`}
               >
                 {renewalOnlyFilter ? 'Show All Documents' : 'Filter Due Renewals'}
               </button>
               <button
+                type="button"
                 onClick={() => setRenewalBannerDismissed(true)}
-                className="text-[#6B7269] hover:text-[#1A1A1A] p-1 rounded-lg"
+                aria-label="Dismiss renewal alert banner"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center text-[#6B7269] hover:text-[#1A1A1A] p-1 rounded-lg"
                 title="Dismiss Banner"
               >
-                <X className="h-4 w-4" />
+                <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -1031,11 +1080,11 @@ Attested: Syed Akramul Hassan`;
             {expiringDocuments.map((doc) => (
               <div
                 key={doc.id}
-                className="rounded-xl border border-amber-300 bg-white/90 p-2.5 flex items-center justify-between gap-2 shadow-2xs"
+                className="rounded-xl border border-amber-300 bg-white/90 p-2.5 flex items-center justify-between gap-2 shadow-sm"
               >
                 <div className="min-w-0">
                   <div className="font-extrabold text-xs text-[#1F3A2E] truncate">{doc.title}</div>
-                  <div className="text-[10px] text-amber-800 font-medium">
+                  <div className="text-[11px] text-amber-800 font-medium">
                     {doc.daysLeft < 0 ? (
                       <span className="text-rose-700 font-bold">Expired {Math.abs(doc.daysLeft)} days ago</span>
                     ) : (
@@ -1044,11 +1093,12 @@ Attested: Syed Akramul Hassan`;
                   </div>
                 </div>
                 <button
+                  type="button"
                   onClick={() => handleScheduleRenewalTask(doc)}
                   title="Schedule high-priority renewal reminder in Calendar & Tasks"
-                  className="px-2 py-1 rounded-md bg-[#1F3A2E] hover:bg-[#2C5240] text-white text-[10px] font-extrabold shrink-0 flex items-center gap-1 shadow-xs"
+                  className="min-h-[44px] lg:min-h-[32px] px-2.5 py-1 rounded-md bg-[#1F3A2E] hover:bg-[#2C5240] text-white text-xs font-extrabold shrink-0 flex items-center gap-1 shadow-sm"
                 >
-                  <Calendar className="h-3 w-3" />
+                  <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Schedule</span>
                 </button>
               </div>
@@ -1062,9 +1112,10 @@ Attested: Syed Akramul Hassan`;
       {/* =================================================================== */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3.5">
         {/* Total Documents */}
-        <div 
+        <button
+          type="button"
           onClick={() => { setSelectedEntity('CONSOLIDATED'); setSelectedCategory('ALL'); }}
-          className={`cursor-pointer rounded-xl border p-3.5 transition-all shadow-xs ${
+          className={`text-left cursor-pointer rounded-xl border p-3.5 transition-all shadow-sm ${
             selectedEntity === 'CONSOLIDATED'
               ? 'border-[#1F3A2E] bg-white ring-2 ring-[#1F3A2E]/10'
               : 'border-[#DDE3DD] bg-white hover:border-[#1F3A2E]/40'
@@ -1072,16 +1123,17 @@ Attested: Syed Akramul Hassan`;
         >
           <div className="flex items-center justify-between text-xs text-[#556055] font-semibold">
             <span>Total Vault</span>
-            <Layers className="h-3.5 w-3.5 text-[#1F3A2E]" />
+            <Layers className="h-3.5 w-3.5 text-[#1F3A2E]" aria-hidden="true" />
           </div>
           <div className="mt-1 text-2xl font-black text-[#1F3A2E] font-mono">{stats.total}</div>
-          <div className="text-[10px] text-[#6B7269] mt-0.5">Encrypted Records</div>
-        </div>
+          <div className="text-[11px] text-[#6B7269] mt-0.5">Vault Records</div>
+        </button>
 
         {/* ArielMC */}
-        <div 
+        <button
+          type="button"
           onClick={() => { setSelectedEntity('ARIELMC'); setSelectedCategory('ALL'); }}
-          className={`cursor-pointer rounded-xl border p-3.5 transition-all shadow-xs ${
+          className={`text-left cursor-pointer rounded-xl border p-3.5 transition-all shadow-sm ${
             selectedEntity === 'ARIELMC'
               ? 'border-[#1E6B3A] bg-white ring-2 ring-[#1E6B3A]/20'
               : 'border-[#DDE3DD] bg-white hover:border-[#1E6B3A]/40'
@@ -1089,16 +1141,17 @@ Attested: Syed Akramul Hassan`;
         >
           <div className="flex items-center justify-between text-xs text-[#1E6B3A] font-bold">
             <span>ArielMC</span>
-            <Globe2 className="h-3.5 w-3.5" />
+            <Globe2 className="h-3.5 w-3.5" aria-hidden="true" />
           </div>
           <div className="mt-1 text-2xl font-black text-[#1E6B3A] font-mono">{stats.ariel}</div>
-          <div className="text-[10px] text-[#556055] mt-0.5">Export LCs & Port BLs</div>
-        </div>
+          <div className="text-[11px] text-[#556055] mt-0.5">Export LCs &amp; Port BLs</div>
+        </button>
 
         {/* Bizman Media */}
-        <div 
+        <button
+          type="button"
           onClick={() => { setSelectedEntity('BIZMAN'); setSelectedCategory('ALL'); }}
-          className={`cursor-pointer rounded-xl border p-3.5 transition-all shadow-xs ${
+          className={`text-left cursor-pointer rounded-xl border p-3.5 transition-all shadow-sm ${
             selectedEntity === 'BIZMAN'
               ? 'border-[#1F5FA8] bg-white ring-2 ring-[#1F5FA8]/20'
               : 'border-[#DDE3DD] bg-white hover:border-[#1F5FA8]/40'
@@ -1106,16 +1159,17 @@ Attested: Syed Akramul Hassan`;
         >
           <div className="flex items-center justify-between text-xs text-[#1F5FA8] font-bold">
             <span>Bizman Media</span>
-            <Tv2 className="h-3.5 w-3.5" />
+            <Tv2 className="h-3.5 w-3.5" aria-hidden="true" />
           </div>
           <div className="mt-1 text-2xl font-black text-[#1F5FA8] font-mono">{stats.bizman}</div>
-          <div className="text-[10px] text-[#556055] mt-0.5">DOOH & City Leases</div>
-        </div>
+          <div className="text-[11px] text-[#556055] mt-0.5">DOOH &amp; City Leases</div>
+        </button>
 
         {/* Linda Resort */}
-        <div 
+        <button
+          type="button"
           onClick={() => { setSelectedEntity('LINDA'); setSelectedCategory('ALL'); }}
-          className={`cursor-pointer rounded-xl border p-3.5 transition-all shadow-xs ${
+          className={`text-left cursor-pointer rounded-xl border p-3.5 transition-all shadow-sm ${
             selectedEntity === 'LINDA'
               ? 'border-[#8A5A00] bg-white ring-2 ring-[#8A5A00]/20'
               : 'border-[#DDE3DD] bg-white hover:border-[#8A5A00]/40'
@@ -1123,16 +1177,17 @@ Attested: Syed Akramul Hassan`;
         >
           <div className="flex items-center justify-between text-xs text-[#8A5A00] font-bold">
             <span>Linda Resort</span>
-            <Building2 className="h-3.5 w-3.5" />
+            <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
           </div>
           <div className="mt-1 text-2xl font-black text-[#8A5A00] font-mono">{stats.linda}</div>
-          <div className="text-[10px] text-[#556055] mt-0.5">Deeds & Blueprints</div>
-        </div>
+          <div className="text-[11px] text-[#556055] mt-0.5">Deeds &amp; Blueprints</div>
+        </button>
 
         {/* Personal Vault */}
-        <div 
+        <button
+          type="button"
           onClick={() => { setSelectedEntity('PERSONAL'); setSelectedCategory('ALL'); }}
-          className={`cursor-pointer rounded-xl border p-3.5 transition-all shadow-xs col-span-2 sm:col-span-1 ${
+          className={`text-left cursor-pointer rounded-xl border p-3.5 transition-all shadow-sm col-span-2 sm:col-span-1 ${
             selectedEntity === 'PERSONAL'
               ? 'border-purple-600 bg-white ring-2 ring-purple-600/20'
               : 'border-[#DDE3DD] bg-white hover:border-purple-400'
@@ -1140,11 +1195,11 @@ Attested: Syed Akramul Hassan`;
         >
           <div className="flex items-center justify-between text-xs text-purple-700 font-bold">
             <span>Personal Vault</span>
-            <Lock className="h-3.5 w-3.5" />
+            <Lock className="h-3.5 w-3.5" aria-hidden="true" />
           </div>
           <div className="mt-1 text-2xl font-black text-purple-800 font-mono">{stats.personal}</div>
-          <div className="text-[10px] text-[#556055] mt-0.5">NBR Tax & Passports</div>
-        </div>
+          <div className="text-[11px] text-[#556055] mt-0.5">NBR Tax &amp; Passports</div>
+        </button>
       </div>
 
       {/* =================================================================== */}
@@ -1155,9 +1210,9 @@ Attested: Syed Akramul Hassan`;
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
           <button
             onClick={() => setSelectedEntity('CONSOLIDATED')}
-            className={`rounded-lg px-3.5 py-1.5 font-bold whitespace-nowrap transition-all border ${
+            className={`min-h-[44px] lg:min-h-[34px] inline-flex items-center rounded-lg px-3.5 py-1.5 font-bold whitespace-nowrap transition-all border ${
               selectedEntity === 'CONSOLIDATED'
-                ? 'bg-[#1F3A2E] text-[#C8A96A] border-[#1F3A2E] shadow-xs'
+                ? 'bg-[#1F3A2E] text-[#C8A96A] border-[#1F3A2E] shadow-sm'
                 : 'bg-white border-[#DDE3DD] text-[#556055] hover:text-[#1F3A2E] hover:bg-[#F4F6F4]'
             }`}
           >
@@ -1165,9 +1220,9 @@ Attested: Syed Akramul Hassan`;
           </button>
           <button
             onClick={() => setSelectedEntity('ARIELMC')}
-            className={`rounded-lg px-3.5 py-1.5 font-bold whitespace-nowrap transition-all border ${
+            className={`min-h-[44px] lg:min-h-[34px] inline-flex items-center rounded-lg px-3.5 py-1.5 font-bold whitespace-nowrap transition-all border ${
               selectedEntity === 'ARIELMC'
-                ? 'bg-[#1E6B3A] text-white border-[#1E6B3A] shadow-xs'
+                ? 'bg-[#1E6B3A] text-white border-[#1E6B3A] shadow-sm'
                 : 'bg-white border-[#DDE3DD] text-[#556055] hover:text-[#1E6B3A] hover:bg-[#F4F6F4]'
             }`}
           >
@@ -1175,9 +1230,9 @@ Attested: Syed Akramul Hassan`;
           </button>
           <button
             onClick={() => setSelectedEntity('BIZMAN')}
-            className={`rounded-lg px-3.5 py-1.5 font-bold whitespace-nowrap transition-all border ${
+            className={`min-h-[44px] lg:min-h-[34px] inline-flex items-center rounded-lg px-3.5 py-1.5 font-bold whitespace-nowrap transition-all border ${
               selectedEntity === 'BIZMAN'
-                ? 'bg-[#1F5FA8] text-white border-[#1F5FA8] shadow-xs'
+                ? 'bg-[#1F5FA8] text-white border-[#1F5FA8] shadow-sm'
                 : 'bg-white border-[#DDE3DD] text-[#556055] hover:text-[#1F5FA8] hover:bg-[#F4F6F4]'
             }`}
           >
@@ -1185,9 +1240,9 @@ Attested: Syed Akramul Hassan`;
           </button>
           <button
             onClick={() => setSelectedEntity('LINDA')}
-            className={`rounded-lg px-3.5 py-1.5 font-bold whitespace-nowrap transition-all border ${
+            className={`min-h-[44px] lg:min-h-[34px] inline-flex items-center rounded-lg px-3.5 py-1.5 font-bold whitespace-nowrap transition-all border ${
               selectedEntity === 'LINDA'
-                ? 'bg-[#8A5A00] text-white border-[#8A5A00] shadow-xs'
+                ? 'bg-[#8A5A00] text-white border-[#8A5A00] shadow-sm'
                 : 'bg-white border-[#DDE3DD] text-[#556055] hover:text-[#8A5A00] hover:bg-[#F4F6F4]'
             }`}
           >
@@ -1195,9 +1250,9 @@ Attested: Syed Akramul Hassan`;
           </button>
           <button
             onClick={() => setSelectedEntity('PERSONAL')}
-            className={`rounded-lg px-3.5 py-1.5 font-bold whitespace-nowrap transition-all border ${
+            className={`min-h-[44px] lg:min-h-[34px] inline-flex items-center rounded-lg px-3.5 py-1.5 font-bold whitespace-nowrap transition-all border ${
               selectedEntity === 'PERSONAL'
-                ? 'bg-purple-800 text-white border-purple-800 shadow-xs'
+                ? 'bg-purple-800 text-white border-purple-800 shadow-sm'
                 : 'bg-white border-[#DDE3DD] text-[#556055] hover:text-purple-800 hover:bg-[#F4F6F4]'
             }`}
           >
@@ -1208,20 +1263,21 @@ Attested: Syed Akramul Hassan`;
         {/* Search Bar & Category Filters */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="relative flex-1 max-w-md">
-            <Search className="absolute left-3 top-2.5 h-4 w-4 text-[#8FA899]" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#8FA899]" />
             <input
               type="text"
               placeholder="Search by title, filename, tags, or notes..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full rounded-lg border border-[#DDE3DD] bg-white pl-9 pr-3 py-2 text-xs text-[#1A1A1A] placeholder:text-[#8FA899] focus:outline-none focus:ring-1 focus:ring-[#1F3A2E]"
+              className="w-full min-h-[44px] lg:min-h-[36px] rounded-lg border border-[#DDE3DD] bg-white pl-9 pr-11 py-2 text-xs text-[#1A1A1A] placeholder:text-[#8FA899] focus:outline-none focus:ring-1 focus:ring-[#1F3A2E]"
             />
             {searchQuery && (
               <button 
                 onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 top-2.5 text-[#8FA899] hover:text-[#1A1A1A]"
+                aria-label="Clear document search"
+                className="min-w-[44px] min-h-[44px] lg:min-w-[28px] lg:min-h-[28px] flex items-center justify-center absolute right-1 top-1/2 -translate-y-1/2 text-[#8FA899] hover:text-[#1A1A1A]"
               >
-                <X className="h-3.5 w-3.5" />
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             )}
           </div>
@@ -1231,9 +1287,9 @@ Attested: Syed Akramul Hassan`;
             {/* 30-Day Renewal Quick Filter */}
             <button
               onClick={() => setRenewalOnlyFilter(!renewalOnlyFilter)}
-              className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold transition-all border ${
+              className={`min-h-[44px] lg:min-h-[34px] flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold transition-all border ${
                 renewalOnlyFilter
-                  ? 'bg-amber-700 text-white border-amber-800 shadow-xs'
+                  ? 'bg-amber-700 text-white border-amber-800 shadow-sm'
                   : expiringDocuments.length > 0
                   ? 'bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100'
                   : 'bg-white text-[#556055] border-[#DDE3DD] hover:bg-[#F4F6F4]'
@@ -1242,7 +1298,7 @@ Attested: Syed Akramul Hassan`;
               <Clock className="h-3.5 w-3.5" />
               <span>Renewals Due (30d)</span>
               {expiringDocuments.length > 0 && (
-                <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold ${
+                <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold ${
                   renewalOnlyFilter ? 'bg-amber-900 text-white' : 'bg-amber-200 text-amber-950'
                 }`}>
                   {expiringDocuments.length}
@@ -1286,7 +1342,7 @@ Attested: Syed Akramul Hassan`;
             </span>
           </div>
 
-          <div className="flex items-center gap-2 text-xs">
+          <div className="flex flex-wrap items-center gap-2 text-xs">
             {/* Bulk WhatsApp Share */}
             <button
               onClick={() => {
@@ -1296,7 +1352,7 @@ Attested: Syed Akramul Hassan`;
                   `\n━━━━━━━━━━━━━━━━━━━━\nAttested: Syed Akramul Hassan`;
                 window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
               }}
-              className="flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 font-bold transition-all"
+              className="min-h-[44px] lg:min-h-[32px] flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 font-bold transition-all"
             >
               <MessageSquare className="h-3.5 w-3.5" />
               <span>Share Selected via WhatsApp</span>
@@ -1305,7 +1361,7 @@ Attested: Syed Akramul Hassan`;
             {/* Bulk Delete */}
             <button
               onClick={() => setBulkDeleteConfirmOpen(true)}
-              className="flex items-center gap-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 font-bold transition-all"
+              className="min-h-[44px] lg:min-h-[32px] flex items-center gap-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 font-bold transition-all"
             >
               <Trash2 className="h-3.5 w-3.5" />
               <span>Delete Selected</span>
@@ -1314,7 +1370,7 @@ Attested: Syed Akramul Hassan`;
             {/* Clear Selection */}
             <button
               onClick={handleClearSelection}
-              className="rounded-lg bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 font-semibold transition-all"
+              className="min-h-[44px] lg:min-h-[32px] rounded-lg bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 font-semibold transition-all"
             >
               Deselect All
             </button>
@@ -1338,7 +1394,7 @@ Attested: Syed Akramul Hassan`;
           </div>
           <button
             onClick={handleOpenUpload}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#1F3A2E] hover:bg-[#2C5240] text-white px-5 py-2.5 text-xs font-bold transition-all shadow-md mx-auto"
+            className="min-h-[44px] inline-flex items-center gap-2 rounded-xl bg-[#1F3A2E] hover:bg-[#2C5240] text-white px-5 py-2.5 text-xs font-bold transition-all shadow-md mx-auto"
           >
             <Upload className="h-4 w-4 text-[#C8A96A]" />
             <span>Upload First Document</span>
@@ -1356,7 +1412,7 @@ Attested: Syed Akramul Hassan`;
             return (
               <div
                 key={doc.id}
-                className={`rounded-xl border p-6 space-y-4 transition-all bg-white relative shadow-xs ${
+                className={`rounded-xl border p-6 space-y-4 transition-all bg-white relative shadow-sm ${
                   isSelected 
                     ? 'border-[#1F3A2E] ring-2 ring-[#1F3A2E]/10 bg-[#F4F6F4]/30' 
                     : 'border-[#DDE3DD] hover:border-[#1F3A2E]/50 hover:shadow-sm'
@@ -1367,7 +1423,8 @@ Attested: Syed Akramul Hassan`;
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => handleToggleSelect(doc.id)}
-                      className="text-[#6B7269] hover:text-[#1F3A2E]"
+                      aria-label={`Select ${doc.title}`}
+                      className="min-w-[44px] min-h-[44px] lg:min-w-[28px] lg:min-h-[28px] -ml-2 flex items-center justify-center text-[#6B7269] hover:text-[#1F3A2E]"
                       title="Select Document"
                     >
                       {isSelected ? (
@@ -1443,7 +1500,7 @@ Attested: Syed Akramul Hassan`;
 
                 {/* 30-Day Renewal Alert Notice & One-Click Calendar Reminder */}
                 {doc.expiryDate && isRenewalDue(doc.expiryDate) && (
-                  <div className="flex items-center justify-between p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-xs shadow-2xs">
+                  <div className="flex items-center justify-between p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-xs shadow-sm">
                     <div className="flex items-center gap-1.5 min-w-0">
                       <Clock className="h-4 w-4 text-amber-700 shrink-0" />
                       <span className="font-bold truncate">
@@ -1457,7 +1514,7 @@ Attested: Syed Akramul Hassan`;
                     <button
                       onClick={() => handleScheduleRenewalTask(doc)}
                       title="Schedule high-priority renewal reminder in Calendar & Tasks"
-                      className="px-2 py-1 rounded bg-[#1F3A2E] hover:bg-[#2C5240] text-white text-[10px] font-extrabold shrink-0 flex items-center gap-1 shadow-xs"
+                      className="min-h-[44px] lg:min-h-[30px] px-2.5 py-1 rounded bg-[#1F3A2E] hover:bg-[#2C5240] text-white text-[10px] font-extrabold shrink-0 flex items-center gap-1 shadow-sm"
                     >
                       <Calendar className="h-3 w-3" />
                       <span>Schedule</span>
@@ -1479,46 +1536,51 @@ Attested: Syed Akramul Hassan`;
                     {/* Preview */}
                     <button
                       onClick={() => setPreviewDoc(doc)}
+                      aria-label={`Preview ${doc.title}`}
                       title="Preview Document"
-                      className="p-1.5 rounded-md hover:bg-[#F4F6F4] text-[#556055] hover:text-[#1F3A2E] transition-colors"
+                      className="min-w-[44px] min-h-[44px] lg:min-w-[30px] lg:min-h-[30px] flex items-center justify-center p-1.5 rounded-md hover:bg-[#F4F6F4] text-[#556055] hover:text-[#1F3A2E] transition-colors"
                     >
-                      <Eye className="h-3.5 w-3.5" />
+                      <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
 
                     {/* Direct Download */}
                     <button
                       onClick={() => handleDownload(doc)}
+                      aria-label={`Download ${doc.title}`}
                       title="Download File"
-                      className="p-1.5 rounded-md hover:bg-emerald-50 text-[#556055] hover:text-emerald-700 transition-colors"
+                      className="min-w-[44px] min-h-[44px] lg:min-w-[30px] lg:min-h-[30px] flex items-center justify-center p-1.5 rounded-md hover:bg-emerald-50 text-[#556055] hover:text-emerald-700 transition-colors"
                     >
-                      <Download className="h-3.5 w-3.5" />
+                      <Download className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
 
                     {/* Share */}
                     <button
                       onClick={() => setSharingDoc(doc)}
+                      aria-label={`Share ${doc.title}`}
                       title="Share Document"
-                      className="p-1.5 rounded-md hover:bg-emerald-50 text-[#556055] hover:text-emerald-700 transition-colors"
+                      className="min-w-[44px] min-h-[44px] lg:min-w-[30px] lg:min-h-[30px] flex items-center justify-center p-1.5 rounded-md hover:bg-emerald-50 text-[#556055] hover:text-emerald-700 transition-colors"
                     >
-                      <Share2 className="h-3.5 w-3.5" />
+                      <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
 
                     {/* Edit */}
                     <button
                       onClick={() => handleOpenEdit(doc)}
+                      aria-label={`Edit ${doc.title}`}
                       title="Edit Document Details"
-                      className="p-1.5 rounded-md hover:bg-[#F4F6F4] text-[#556055] hover:text-[#1F3A2E] transition-colors"
+                      className="min-w-[44px] min-h-[44px] lg:min-w-[30px] lg:min-h-[30px] flex items-center justify-center p-1.5 rounded-md hover:bg-[#F4F6F4] text-[#556055] hover:text-[#1F3A2E] transition-colors"
                     >
-                      <Edit2 className="h-3.5 w-3.5" />
+                      <Edit2 className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
 
                     {/* Delete */}
                     <button
                       onClick={() => setDeleteConfirmDoc(doc)}
+                      aria-label={`Delete ${doc.title}`}
                       title="Delete Document"
-                      className="p-1.5 rounded-md hover:bg-rose-50 text-[#556055] hover:text-rose-600 transition-colors"
+                      className="min-w-[44px] min-h-[44px] lg:min-w-[30px] lg:min-h-[30px] flex items-center justify-center p-1.5 rounded-md hover:bg-rose-50 text-[#556055] hover:text-rose-600 transition-colors"
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
                   </div>
                 </div>
@@ -1532,7 +1594,7 @@ Attested: Syed Akramul Hassan`;
       {/* 7. DOCUMENTS DISPLAY: TABLE VIEW */}
       {/* =================================================================== */}
       {filteredDocuments.length > 0 && viewMode === 'TABLE' && (
-        <div className="rounded-xl border border-[#DDE3DD] bg-white overflow-hidden shadow-xs">
+        <div className="rounded-xl border border-[#DDE3DD] bg-white overflow-hidden shadow-sm">
           <div className="md:hidden divide-y divide-[#DDE3DD]">
             {filteredDocuments.map((doc) => {
               const isSelected = selectedIds.includes(doc.id);
@@ -1555,7 +1617,7 @@ Attested: Syed Akramul Hassan`;
                         <button
                           type="button"
                           onClick={() => setPreviewDoc(doc)}
-                          className="text-left font-bold text-sm text-[#1F3A2E] flex items-center gap-1.5"
+                          className="min-h-[44px] lg:min-h-[24px] text-left font-bold text-sm text-[#1F3A2E] flex items-center gap-1.5"
                         >
                           <span className="shrink-0">{getFileIcon(doc.fileType)}</span>
                           <span className="break-words">{doc.title}</span>
@@ -1719,7 +1781,7 @@ Attested: Syed Akramul Hassan`;
                             <div className="text-[10px] text-[#8A5A00] font-semibold">Exp: {doc.expiryDate}</div>
                             {isRenewalDue(doc.expiryDate) && (
                               <div className="mt-0.5 flex items-center gap-1">
-                                <span className="inline-flex items-center gap-1 text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-amber-100 text-amber-900 border border-amber-300 font-mono">
+                                <span className="inline-flex items-center gap-1 text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 font-mono">
                                   <Clock className="h-2.5 w-2.5" />
                                   {(() => {
                                     const d = getDaysUntilExpiration(doc.expiryDate);
@@ -1792,7 +1854,7 @@ Attested: Syed Akramul Hassan`;
       {/* =================================================================== */}
       {isUploadModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-2xl border border-[#DDE3DD] bg-white p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+          <div role="dialog" aria-modal="true" className="w-full max-w-lg rounded-2xl border border-[#DDE3DD] bg-white p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-[#DDE3DD] pb-3">
               <div className="flex items-center gap-2">
                 <div className="h-8 w-8 rounded-lg bg-[#F4F6F4] text-[#1F3A2E] flex items-center justify-center font-bold">
@@ -1834,7 +1896,7 @@ Attested: Syed Akramul Hassan`;
                 />
                 
                 {selectedFile ? (
-                  <div className="flex items-center justify-between p-3.5 rounded-xl border border-emerald-300 bg-emerald-50/70 transition-all shadow-xs">
+                  <div className="flex items-center justify-between p-3.5 rounded-xl border border-emerald-300 bg-emerald-50/70 transition-all shadow-sm">
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="h-10 w-10 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0 border border-emerald-200">
                         {getFileIcon(formData.fileType)}
@@ -1848,7 +1910,7 @@ Attested: Syed Akramul Hassan`;
                       <button
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
-                        className="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-50 transition-colors shadow-xs"
+                        className="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-50 transition-colors shadow-sm"
                       >
                         Change
                       </button>
@@ -1867,7 +1929,15 @@ Attested: Syed Akramul Hassan`;
                   </div>
                 ) : (
                   <div
+                    role="button"
+                    tabIndex={0}
                     onClick={() => fileInputRef.current?.click()}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        fileInputRef.current?.click();
+                      }
+                    }}
                     onDragOver={(e) => {
                       e.preventDefault();
                       setIsDragging(true);
@@ -1882,10 +1952,10 @@ Attested: Syed Akramul Hassan`;
                     className={`border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-all ${
                       isDragging 
                         ? 'border-emerald-600 bg-emerald-50 scale-[1.01]' 
-                        : 'border-[#1F3A2E]/30 hover:border-[#1F3A2E] bg-[#F9FAF9] hover:bg-white shadow-xs'
+                        : 'border-[#1F3A2E]/30 hover:border-[#1F3A2E] bg-[#F9FAF9] hover:bg-white shadow-sm'
                     }`}
                   >
-                    <div className="w-12 h-12 rounded-xl bg-white shadow-xs border border-[#DDE3DD] flex items-center justify-center mx-auto mb-2 text-[#1F3A2E]">
+                    <div className="w-12 h-12 rounded-xl bg-white shadow-sm border border-[#DDE3DD] flex items-center justify-center mx-auto mb-2 text-[#1F3A2E]">
                       <UploadCloud className="h-6 w-6 text-[#1F3A2E]" />
                     </div>
                     <div className="font-extrabold text-xs text-[#1F3A2E]">
@@ -1920,6 +1990,7 @@ Attested: Syed Akramul Hassan`;
                     className="w-full rounded-lg border border-[#DDE3DD] p-2 text-[#1A1A1A] focus:outline-none"
                   >
                     <option value="ARIELMC">ArielMC (Global Export Trade)</option>
+                    <option value="ARIEL_ENERGY">Ariel Renewable Energy Limited</option>
                     <option value="BIZMAN">Bizman Media Limited (DOOH / Media)</option>
                     <option value="LINDA">Linda Resort Limited (Eco-Resort / Land)</option>
                     <option value="PERSONAL">Personal / Director Vault</option>
@@ -2040,7 +2111,7 @@ Attested: Syed Akramul Hassan`;
       {/* =================================================================== */}
       {editingDoc && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-2xl border border-[#DDE3DD] bg-white p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+          <div role="dialog" aria-modal="true" className="w-full max-w-lg rounded-2xl border border-[#DDE3DD] bg-white p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-[#DDE3DD] pb-3">
               <div className="flex items-center gap-2">
                 <div className="h-8 w-8 rounded-lg bg-[#F4F6F4] text-[#1F3A2E] flex items-center justify-center font-bold">
@@ -2181,7 +2252,7 @@ Attested: Syed Akramul Hassan`;
       {/* =================================================================== */}
       {sharingDoc && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-2xl border border-[#DDE3DD] bg-white p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+          <div role="dialog" aria-modal="true" className="w-full max-w-lg rounded-2xl border border-[#DDE3DD] bg-white p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-[#DDE3DD] pb-3">
               <div className="flex items-center gap-2">
                 <div className="h-8 w-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">
@@ -2232,7 +2303,7 @@ Attested: Syed Akramul Hassan`;
             <div className="flex flex-col sm:flex-row items-center justify-end gap-2 pt-2 border-t border-[#DDE3DD]">
               <button
                 onClick={() => handleOpenExternalPrintPreview(sharingDoc, true)}
-                className="w-full sm:w-auto flex items-center justify-center gap-1.5 rounded-lg border border-[#1F3A2E] bg-[#1F3A2E] hover:bg-[#2C5240] text-white px-3.5 py-2 text-xs font-bold transition-all shadow-xs"
+                className="w-full sm:w-auto flex items-center justify-center gap-1.5 rounded-lg border border-[#1F3A2E] bg-[#1F3A2E] hover:bg-[#2C5240] text-white px-3.5 py-2 text-xs font-bold transition-all shadow-sm"
                 title="Print or save this document memo as PDF"
               >
                 <Printer className="h-3.5 w-3.5 text-[#C8A96A]" />
@@ -2264,7 +2335,7 @@ Attested: Syed Akramul Hassan`;
       {/* =================================================================== */}
       {previewDoc && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
-          <div className="w-full max-w-xl rounded-2xl border border-[#DDE3DD] bg-white p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+          <div role="dialog" aria-modal="true" className="w-full max-w-xl rounded-2xl border border-[#DDE3DD] bg-white p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-[#DDE3DD] pb-3">
               <div className="flex items-center gap-2.5">
                 <div className="h-9 w-9 rounded-xl bg-[#F4F6F4] border border-[#DDE3DD] flex items-center justify-center">
@@ -2340,7 +2411,7 @@ Attested: Syed Akramul Hassan`;
                 {previewDoc.fileType === 'IMAGE' ? (
                   <div className="rounded-xl border border-[#DDE3DD] overflow-hidden max-h-72 flex items-center justify-center bg-[#F9FAF9] p-2">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={previewDoc.fileDataUrl} alt={previewDoc.title} className="max-h-68 object-contain rounded-lg" />
+                    <img src={previewDoc.fileDataUrl} alt={previewDoc.title} loading="lazy" className="max-h-72 object-contain rounded-lg" />
                   </div>
                 ) : previewDoc.fileType === 'PDF' ? (
                   <div className="rounded-xl border border-[#DDE3DD] overflow-hidden h-72 bg-[#F9FAF9]">
@@ -2370,7 +2441,7 @@ Attested: Syed Akramul Hassan`;
                 {/* 1. View Document (External Window) */}
                 <button
                   onClick={() => handleOpenExternalPrintPreview(previewDoc, false)}
-                  className="flex items-center justify-center gap-1.5 rounded-lg border border-[#DDE3DD] bg-white hover:bg-[#F4F6F4] text-[#1F3A2E] px-3 py-2 text-xs font-bold transition-all shadow-xs"
+                  className="flex items-center justify-center gap-1.5 rounded-lg border border-[#DDE3DD] bg-white hover:bg-[#F4F6F4] text-[#1F3A2E] px-3 py-2 text-xs font-bold transition-all shadow-sm"
                   title="Open full document dossier in an external dedicated window"
                 >
                   <ExternalLink className="h-3.5 w-3.5 text-[#C8A96A]" />
@@ -2380,7 +2451,7 @@ Attested: Syed Akramul Hassan`;
                 {/* 2. Print Preview */}
                 <button
                   onClick={() => handleOpenExternalPrintPreview(previewDoc, true)}
-                  className="flex items-center justify-center gap-1.5 rounded-lg border border-[#1F3A2E] bg-[#1F3A2E] hover:bg-[#2C5240] text-white px-3 py-2 text-xs font-bold transition-all shadow-xs"
+                  className="flex items-center justify-center gap-1.5 rounded-lg border border-[#1F3A2E] bg-[#1F3A2E] hover:bg-[#2C5240] text-white px-3 py-2 text-xs font-bold transition-all shadow-sm"
                   title="Open print preview and print dialog"
                 >
                   <Printer className="h-3.5 w-3.5 text-[#C8A96A]" />
@@ -2390,7 +2461,7 @@ Attested: Syed Akramul Hassan`;
                 {/* 3. Download PDF */}
                 <button
                   onClick={() => handleDownloadPDF(previewDoc)}
-                  className="flex items-center justify-center gap-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-2 text-xs font-extrabold transition-all shadow-xs"
+                  className="flex items-center justify-center gap-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-2 text-xs font-extrabold transition-all shadow-sm"
                   title="Download document as PDF or raw vault asset"
                 >
                   <Download className="h-3.5 w-3.5 text-[#C8A96A]" />
@@ -2404,7 +2475,7 @@ Attested: Syed Akramul Hassan`;
                     setPreviewDoc(null);
                     setSharingDoc(docToShare);
                   }}
-                  className="flex items-center justify-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 px-3 py-2 text-xs font-bold transition-all shadow-xs"
+                  className="flex items-center justify-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 px-3 py-2 text-xs font-bold transition-all shadow-sm"
                   title="Share document memo as printable PDF or WhatsApp message"
                 >
                   <Share2 className="h-3.5 w-3.5 text-emerald-700" />
@@ -2438,7 +2509,7 @@ Attested: Syed Akramul Hassan`;
       {/* =================================================================== */}
       {deleteConfirmDoc && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl border border-[#DDE3DD] bg-white p-6 shadow-2xl space-y-4">
+          <div role="dialog" aria-modal="true" className="w-full max-w-md rounded-2xl border border-[#DDE3DD] bg-white p-6 shadow-2xl space-y-4">
             <div className="flex items-center gap-3">
               <div className="h-10 w-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
                 <AlertTriangle className="h-5 w-5" />
@@ -2455,16 +2526,18 @@ Attested: Syed Akramul Hassan`;
 
             <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#DDE3DD]">
               <button
+                type="button"
                 onClick={() => setDeleteConfirmDoc(null)}
-                className="rounded-lg border border-[#DDE3DD] px-4 py-2 text-xs font-bold text-[#556055] hover:bg-[#F4F6F4]"
+                className="min-h-[44px] rounded-lg border border-[#DDE3DD] px-4 py-2 text-xs font-bold text-[#556055] hover:bg-[#F4F6F4]"
               >
                 Cancel
               </button>
               <button
+                type="button"
                 onClick={handleConfirmDelete}
-                className="rounded-lg bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 text-xs font-extrabold shadow-xs transition-all"
+                className="min-h-[44px] rounded-lg bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 text-xs font-extrabold shadow-sm transition-all"
               >
-                Yes, Delete Document
+                Delete Document
               </button>
             </div>
           </div>
@@ -2476,7 +2549,7 @@ Attested: Syed Akramul Hassan`;
       {/* =================================================================== */}
       {bulkDeleteConfirmOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl border border-[#DDE3DD] bg-white p-6 shadow-2xl space-y-4">
+          <div role="dialog" aria-modal="true" className="w-full max-w-md rounded-2xl border border-[#DDE3DD] bg-white p-6 shadow-2xl space-y-4">
             <div className="flex items-center gap-3">
               <div className="h-10 w-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
                 <AlertTriangle className="h-5 w-5" />
@@ -2493,16 +2566,60 @@ Attested: Syed Akramul Hassan`;
 
             <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#DDE3DD]">
               <button
+                type="button"
                 onClick={() => setBulkDeleteConfirmOpen(false)}
-                className="rounded-lg border border-[#DDE3DD] px-4 py-2 text-xs font-bold text-[#556055] hover:bg-[#F4F6F4]"
+                className="min-h-[44px] rounded-lg border border-[#DDE3DD] px-4 py-2 text-xs font-bold text-[#556055] hover:bg-[#F4F6F4]"
               >
                 Cancel
               </button>
               <button
+                type="button"
                 onClick={handleConfirmBulkDelete}
-                className="rounded-lg bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 text-xs font-extrabold shadow-xs transition-all"
+                className="min-h-[44px] rounded-lg bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 text-xs font-extrabold shadow-sm transition-all"
               >
-                Yes, Delete {selectedIds.length} Items
+                Delete {selectedIds.length} Documents
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Restore Factory Presets Confirmation */}
+      {restoreConfirmOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+          onClick={() => setRestoreConfirmOpen(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="restore-defaults-title"
+            className="w-full max-w-md rounded-2xl border border-[#DDE3DD] bg-white p-6 shadow-2xl space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center gap-3">
+              <div className="h-10 w-10 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                <AlertTriangle className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <div>
+                <h3 id="restore-defaults-title" className="text-base font-extrabold text-[#1F3A2E]">Restore Repository Defaults?</h3>
+                <p className="text-xs text-[#6B7269]">Custom uploaded documents will be reset to factory presets.</p>
+              </div>
+            </div>
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#DDE3DD]">
+              <button
+                type="button"
+                onClick={() => setRestoreConfirmOpen(false)}
+                className="min-h-[44px] rounded-lg border border-[#DDE3DD] px-4 py-2 text-xs font-bold text-[#556055] hover:bg-[#F4F6F4]"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={executeRestoreDefaults}
+                className="min-h-[44px] rounded-lg bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 text-xs font-extrabold shadow-sm transition-all"
+              >
+                Restore Factory Presets
               </button>
             </div>
           </div>

@@ -318,23 +318,39 @@ export default function InventoryPage() {
   const showProducts = activeCompany === 'CONSOLIDATED' || activeCompany === 'ARIELMC';
   const showBillboards = activeCompany === 'CONSOLIDATED' || activeCompany === 'BIZMAN';
   const showResort = activeCompany === 'CONSOLIDATED' || activeCompany === 'LINDA';
+  const showEnergyOnly = activeCompany === 'ARIEL_ENERGY';
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--main-border)] pb-4">
         <div>
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-indigo-400">
-            <Layers className="h-4 w-4" />
-            <span>Asset Fleet, Resort Capacity & Export Catalogs</span>
-          </div>
-          <h1 className="mt-1 text-2xl font-extrabold text-white">
-            Asset Inventory & Catalogs
+          <h1 className="text-2xl font-extrabold text-[var(--main-brand-green)]">
+            Asset Inventory &amp; Catalogs
           </h1>
-          <p className="text-xs text-slate-400">
-            ArielMC Global Export lines, Bizman Media DOOH fleet (18 Own Fixed Panels + 38 Partner Fixed + 5 Mobile Vans = 61 Reconciled Units), and Linda Resort Eco-Hospitality
+          <p className="text-xs text-[var(--main-muted)] mt-1">
+            ArielMC Global Export lines, Bizman Media DOOH fleet (18 Own Fixed + 38 Partner Fixed + 5 Mobile Vans = 61 Units), and Linda Resort Eco-Hospitality
           </p>
         </div>
       </div>
+
+      {showEnergyOnly && (
+        <div className="rounded-xl border border-[var(--main-border)] bg-[var(--main-card)] p-6 text-center space-y-3 shadow-sm">
+          <h2 className="text-base font-bold text-[var(--main-text)]">
+            Ariel Renewable Energy Hardware &amp; EPC Catalog
+          </h2>
+          <p className="text-xs text-[var(--main-muted)] max-w-lg mx-auto">
+            Solar inverter BOMs, Tier-1 PV modules, and SREDA net-metering inventories live directly in the Solar Technical Hub.
+          </p>
+          <a
+            href="https://energy.arielmc.com/crm"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="min-h-[44px] inline-flex items-center justify-center rounded-xl bg-[var(--main-brand-green)] px-5 py-2 text-xs font-bold text-[var(--main-bg)]"
+          >
+            Open Solar Technical Hub →
+          </a>
+        </div>
+      )}
 
       {/* 1. Export Product Catalog (ArielMC) */}
       {showProducts && (
@@ -433,21 +449,21 @@ export default function InventoryPage() {
                     </div>
                   </div>
 
-                  <div className="rounded-lg bg-slate-950/70 p-2.5 text-xs grid grid-cols-2 gap-2 border border-slate-800/60">
+                  <div className="rounded-lg bg-[var(--main-card-sub)] p-2.5 text-xs grid grid-cols-2 gap-2 border border-[var(--main-border)]">
                     <div>
-                      <span className="text-slate-500 text-[10px] block">Dimensions:</span>
-                      <span className="text-slate-200 font-medium">{b.dimensions}</span>
+                      <span className="text-[var(--main-muted)] text-[11px] block">Dimensions:</span>
+                      <span className="text-[var(--main-text)] font-medium">{b.dimensions}</span>
                     </div>
                     <div>
-                      <span className="text-slate-500 text-[10px] block">Daily Traffic:</span>
-                      <span className="text-slate-200 font-medium font-mono">{b.dailyImpressions.toLocaleString()} views</span>
+                      <span className="text-[var(--main-muted)] text-[11px] block">Daily Traffic:</span>
+                      <span className="text-[var(--main-text)] font-medium font-mono">{b.dailyImpressions.toLocaleString()} views</span>
                     </div>
                     <div>
-                      <span className="text-slate-500 text-[10px] block">Slot Availability:</span>
+                      <span className="text-[var(--main-muted)] text-[11px] block">Slot Availability:</span>
                       <span className="text-emerald-400 font-bold">{b.availableSlots} of {b.totalSlots} Slots Free</span>
                     </div>
                     <div>
-                      <span className="text-slate-500 text-[10px] block">Rate / Month:</span>
+                      <span className="text-[var(--main-muted)] text-[11px] block">Rate / Month:</span>
                       <span className="text-indigo-400 font-bold font-mono">৳ {b.monthlyRate.toLocaleString()}</span>
                     </div>
                   </div>

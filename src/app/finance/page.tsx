@@ -22,7 +22,7 @@ import {
   Printer
 } from 'lucide-react';
 import { CompanyCode, JournalEntryItem, formatEntityLabel } from '@/lib/types';
-import { FINANCIAL_BALANCES, INITIAL_JOURNAL_ENTRIES } from '@/lib/mock-data';
+import { FINANCIAL_BALANCES, INITIAL_JOURNAL_ENTRIES } from '@/lib/mock-data/finance';
 import { generatePLStatement, generateBalanceSheet, validateJournalEntry, PLStatement } from '@/lib/accounting-engine';
 
 export type TimePeriodPreset = 
@@ -206,7 +206,7 @@ export default function FinancePage() {
 
         {/* Tab Switcher & Official Letterhead Action */}
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center rounded-xl bg-white border border-[#DDE3DD] p-1 text-xs shadow-xs">
+          <div className="flex items-center rounded-xl bg-white border border-[#DDE3DD] p-1 text-xs shadow-sm">
             <button
               onClick={() => setActiveTab('PL')}
               className={`rounded-lg px-3.5 py-1.5 font-extrabold transition-all ${
@@ -263,11 +263,11 @@ export default function FinancePage() {
       {/* =================================================================== */}
       {/* TIME PERIOD SELECTOR (CUSTOMIZED ACCOUNTING PERIOD) */}
       {/* =================================================================== */}
-      <div className="rounded-xl border border-[#DDE3DD] bg-white p-4 shadow-xs space-y-3">
+      <div className="rounded-xl border border-[#DDE3DD] bg-white p-4 shadow-sm space-y-3">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <div className="h-8 w-8 rounded-lg bg-[#E4F3E9] text-[#1E6B3A] flex items-center justify-center font-bold shrink-0">
-              <CalendarDays className="h-4.5 w-4.5 text-[#1E6B3A]" />
+              <CalendarDays className="h-[18px] w-4.5 text-[#1E6B3A]" />
             </div>
             <div>
               <div className="text-xs font-extrabold text-[#1F3A2E] flex items-center gap-2">
@@ -283,7 +283,7 @@ export default function FinancePage() {
           </div>
 
           {/* Active Period Display Badge */}
-          <div className="flex items-center gap-2 bg-[#F4F6F4] px-3 py-1.5 rounded-lg border border-[#DDE3DD] text-xs font-mono self-start md:self-auto shadow-xs">
+          <div className="flex items-center gap-2 bg-[#F4F6F4] px-3 py-1.5 rounded-lg border border-[#DDE3DD] text-xs font-mono self-start md:self-auto shadow-sm">
             <Clock className="h-3.5 w-3.5 text-[#C8A96A]" />
             <span className="text-[#556055] font-sans font-semibold">Accounts Period:</span>
             <span className="font-extrabold text-[#1F3A2E]">{periodLabel}</span>
@@ -303,7 +303,7 @@ export default function FinancePage() {
                 onClick={() => setActivePreset(p.id)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
                   isSelected
-                    ? 'bg-[#1F3A2E] text-[#C8A96A] shadow-xs border border-[#1F3A2E]'
+                    ? 'bg-[#1F3A2E] text-[#C8A96A] shadow-sm border border-[#1F3A2E]'
                     : 'bg-[#F4F6F4] text-[#556055] border border-[#DDE3DD] hover:bg-white hover:text-[#1F3A2E]'
                 }`}
               >
@@ -444,7 +444,7 @@ export default function FinancePage() {
             </div>
 
             {/* Net Income Summary */}
-            <div className="rounded-xl bg-[#E4F3E9] border border-[#B6E2C5] p-4 flex items-center justify-between shadow-xs">
+            <div className="rounded-xl bg-[#E4F3E9] border border-[#B6E2C5] p-4 flex items-center justify-between shadow-sm">
               <div>
                 <div className="text-xs font-black uppercase tracking-wider text-[#1E6B3A]">Net Operating Income (EBITDA)</div>
                 <div className="text-xs text-[#556055] font-medium">After all direct vendor payouts, logistics & overhead for {periodLabel}</div>
@@ -678,7 +678,7 @@ export default function FinancePage() {
                     <td className="p-3 font-mono font-extrabold text-[#1F3A2E]">{acc.code}</td>
                     <td className="p-3 font-extrabold text-[#1A1A1A]">{acc.name}</td>
                     <td className="p-3">
-                      <span className={`px-2 py-0.5 rounded text-[10px] font-bold shadow-xs ${
+                      <span className={`px-2 py-0.5 rounded text-[10px] font-bold shadow-sm ${
                         acc.type === 'ASSET' ? 'bg-[#E8F0FA] text-[#1F5FA8] border border-[#BBD5F2]' :
                         acc.type === 'LIABILITY' ? 'bg-[#FEE8E8] text-[#C5221F] border border-[#F8B4B4]' :
                         acc.type === 'EQUITY' ? 'bg-[#F3E8FF] text-[#6B21A8] border border-[#E9D5FF]' :

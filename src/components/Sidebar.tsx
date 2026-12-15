@@ -39,11 +39,16 @@ export default function Sidebar() {
   useEffect(() => {
     const handleToggle = () => setMobileOpen(prev => !prev);
     const handleClose = () => setMobileOpen(false);
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileOpen(false);
+    };
     window.addEventListener('toggle-mobile-sidebar', handleToggle);
     window.addEventListener('close-mobile-sidebar', handleClose);
+    window.addEventListener('keydown', handleKeyDown);
     return () => {
       window.removeEventListener('toggle-mobile-sidebar', handleToggle);
       window.removeEventListener('close-mobile-sidebar', handleClose);
+      window.removeEventListener('keydown', handleKeyDown);
     };
   }, []);
 
@@ -95,54 +100,56 @@ export default function Sidebar() {
         />
       )}
 
-      {/* Persistent Left Sidebar: Dark Themed (Non-scrollable, fits viewport) */}
+      {/* Persistent Left Sidebar: Responsive Drawer + Desktop Rail */}
       <aside
+        aria-label="Master CRM Navigation"
         className={`
-        fixed inset-y-0 left-0 z-50 w-64 border-r border-[var(--sidebar-border)] bg-[var(--sidebar-bg)] text-white flex flex-col justify-between transition-transform duration-200 ease-in-out shadow-2xl h-screen overflow-hidden
+        fixed inset-y-0 left-0 z-50 w-64 border-r border-[var(--sidebar-border)] bg-[var(--sidebar-bg)] text-white flex flex-col transition-transform duration-200 ease-in-out shadow-2xl h-dvh overflow-hidden
         ${mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
       `}
         style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
-        <div className="flex flex-col h-full justify-between overflow-hidden">
+        <div className="flex flex-col h-full min-h-0 overflow-hidden">
           {/* Top Section: Brand Header & Active Context */}
-          <div>
+          <div className="shrink-0">
             {/* Brand Header */}
             <div className="p-3 pb-2 border-b border-[var(--sidebar-border)]">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <div className="h-8 w-8 rounded-lg overflow-hidden border border-[#C8A96A]/60 bg-[#0A1628] shadow-md flex items-center justify-center shrink-0 p-0.5">
-                    <img src="/logos/master-crm-icon.png" alt="Master CRM" className="h-full w-full object-contain" />
+                    <img src="/logos/master-crm-icon.png" alt="Master CRM" width={32} height={32} className="h-full w-full object-contain" />
                   </div>
                   <div>
                     <div className="font-extrabold text-xs text-white tracking-tight flex items-center gap-1.5">
                       <span>PERSONAL</span>
                       <span className="text-[var(--sidebar-active-text)] font-extrabold">CRM</span>
-                      <span className="h-1.5 w-1.5 rounded-full bg-[var(--sidebar-active-text)]" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-[var(--sidebar-active-text)]" aria-hidden="true" />
                     </div>
-                    <div className="text-[8.5px] text-[#C8A96A] font-serif tracking-wider uppercase font-semibold">SYED AKRAMUL HASSAN</div>
+                    <div className="text-[11px] text-[#C8A96A] font-serif tracking-wide uppercase font-semibold">Syed Akramul Hassan</div>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-1.5">
-                  <span className="rounded bg-[var(--sidebar-border)] px-1.5 py-0.5 text-[8.5px] font-mono text-[var(--sidebar-active-text)] font-bold">
-                    ERP
+                  <span className="rounded bg-[var(--sidebar-border)] px-1.5 py-0.5 text-[11px] font-mono text-[var(--sidebar-active-text)] font-bold">
+                    OS
                   </span>
                   <button
+                    type="button"
                     onClick={() => setMobileOpen(false)}
                     aria-label="Close Menu"
                     className="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-md text-[var(--sidebar-muted)] hover:text-white hover:bg-[var(--sidebar-hover)]"
                     title="Close Menu"
                   >
-                    <X className="h-5 w-5" />
+                    <X className="h-5 w-5" aria-hidden="true" />
                   </button>
                 </div>
               </div>
 
               {/* Selected Active Entity Box with Official Brand Logo */}
               <div className="mt-2 rounded-xl bg-[var(--sidebar-box-bg)] border border-[var(--sidebar-border)] p-2 space-y-1.5">
-                <div className="flex items-center justify-between text-[9.5px] font-bold uppercase tracking-wider text-[var(--sidebar-muted)]">
+                <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-[var(--sidebar-muted)]">
                   <span>Active Context</span>
-                  <span className="h-1.5 w-1.5 rounded-full bg-[var(--sidebar-active-text)]" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-[var(--sidebar-active-text)]" aria-hidden="true" />
                 </div>
 
                 {/* Line 1: Brand Logos Row (Centered with No Overlap) */}
@@ -183,7 +190,7 @@ export default function Sidebar() {
                         <img src="/logos/bizman-logo.jpg" alt="Bizman" className="h-full w-full object-contain" />
                       </div>
                       <div className="h-7 px-1.5 rounded-md overflow-hidden border border-[var(--sidebar-border)] bg-[#112717] shadow flex items-center justify-center">
-                        <img src="/logos/linda-logo.png" alt="Linda Resort" className="h-4.5 w-auto object-contain" />
+                        <img src="/logos/linda-logo.png" alt="Linda Resort" className="h-[18px] w-auto object-contain" />
                       </div>
                     </div>
                   )}
@@ -191,25 +198,26 @@ export default function Sidebar() {
 
                 {/* Line 2 (Under the Logos): Role & Currency Badge - Center Aligned */}
                 <div className="border-t border-[var(--sidebar-border)]/60 pt-1.5 flex items-center justify-center gap-1.5 text-center">
-                  <span className="text-[10.5px] font-bold text-[var(--sidebar-active-text)] tracking-wide">
+                  <span className="text-[11px] font-bold text-[var(--sidebar-active-text)] tracking-wide">
                     {currentMeta.role}
                   </span>
-                  <span className="h-1 w-1 rounded-full bg-[var(--sidebar-active-text)] opacity-60" />
-                  <span className="font-mono text-[8.5px] font-bold text-[var(--sidebar-active-text)] bg-[var(--sidebar-hover)] px-1.5 py-0.5 rounded border border-[var(--sidebar-border)]">
+                  <span className="h-1 w-1 rounded-full bg-[var(--sidebar-active-text)] opacity-60" aria-hidden="true" />
+                  <span className="font-mono text-[11px] font-bold text-[var(--sidebar-active-text)] bg-[var(--sidebar-hover)] px-1.5 py-0.5 rounded border border-[var(--sidebar-border)]">
                     {currentMeta.currency}
                   </span>
                 </div>
               </div>
             </div>
+          </div>
 
-            {/* Navigation Links (Compact Spacing to Fit Any Viewport Without Scrolling) */}
-            <div className="px-2.5 py-2.5 space-y-3">
-              {menuSections.map((section, sIdx) => (
-                <div key={sIdx} className="space-y-0.5">
-                  <div className="px-2.5 text-[10px] font-black uppercase tracking-widest text-[#C8A96A] mb-1 flex items-center gap-1.5">
-                    <span className="h-1 w-1.5 rounded-full bg-[#C8A96A] shrink-0 opacity-80" />
-                    <span>{section.title}</span>
-                  </div>
+          {/* Navigation Links (Scrollable middle region so short viewports & 200% zoom never clip Sign Out) */}
+          <nav aria-label="Primary Sections" className="flex-1 min-h-0 overflow-y-auto px-2.5 py-2.5 space-y-3">
+            {menuSections.map((section, sIdx) => (
+              <div key={sIdx} className="space-y-0.5">
+                <div className="px-2.5 text-[11px] font-black uppercase tracking-wider text-[#C8A96A] mb-1 flex items-center gap-1.5">
+                  <span className="h-1 w-1.5 rounded-full bg-[#C8A96A] shrink-0 opacity-80" aria-hidden="true" />
+                  <span>{section.title}</span>
+                </div>
 
                   <div className="space-y-0.5">
                     {section.items.map((item: any) => {
@@ -253,12 +261,11 @@ export default function Sidebar() {
                   </div>
                 </div>
               ))}
-            </div>
-          </div>
+          </nav>
 
           {/* User Profile Footer (Always Docked at Bottom) */}
           <div
-            className="p-2.5 border-t border-[var(--sidebar-border)] bg-[var(--sidebar-box-bg)] space-y-2"
+            className="shrink-0 p-2.5 border-t border-[var(--sidebar-border)] bg-[var(--sidebar-box-bg)] space-y-2"
             style={{ paddingBottom: 'max(0.625rem, env(safe-area-inset-bottom))' }}
           >
             <button

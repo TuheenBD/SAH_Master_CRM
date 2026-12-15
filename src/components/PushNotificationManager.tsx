@@ -63,6 +63,7 @@ export function PushNotificationManager({
   const [busy, setBusy] = useState(false);
   const [testBusy, setTestBusy] = useState(false);
   const [label, setLabel] = useState('');
+  const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
   const [statusNotice, setStatusNotice] = useState<{ tone: 'ok' | 'err' | 'info'; text: string } | null>(null);
   const [permission, setPermission] = useState<NotificationPermission | 'unsupported'>('default');
   const [currentEndpoint, setCurrentEndpoint] = useState<string | null>(null);
@@ -93,7 +94,7 @@ export function PushNotificationManager({
         setDevices(Array.isArray(data.subscriptions) ? data.subscriptions : []);
       }
     } catch {
-      /* ignore transient fetch failures */
+      setStatusNotice({ tone: 'err', text: 'Could not refresh push notification status.' });
     } finally {
       setLoading(false);
     }
@@ -346,7 +347,7 @@ export function PushNotificationManager({
           onChange={(e) => setLabel(e.target.value)}
           placeholder="Device label (e.g., iPhone 16 Pro · CRM)"
           aria-label="Push device label"
-          className="min-h-[44px] flex-1 rounded-xl border border-[#2C5240] bg-[#0F1E16] px-3 py-2 text-base md:text-xs text-white placeholder-[#CFE0D5]/50 focus:border-[#C8A96A] focus:outline-none"
+          className="min-h-[44px] flex-1 rounded-xl border border-[#2C5240] bg-[#0F1E16] px-3 py-2 text-base md:text-xs text-white placeholder-[#CFE0D5]/50 focus:border-[#C8A96A]"
         />
 
         {!isSubscribedHere ? (
@@ -409,15 +410,37 @@ export function PushNotificationManager({
                   </div>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => void handleRemoveDevice(device)}
-                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-red-300 hover:bg-red-950/60 cursor-pointer shrink-0"
-                title="Revoke push device"
-                aria-label={`Revoke ${device.label}`}
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
+              {confirmRemoveId === device.id ? (
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setConfirmRemoveId(null);
+                      void handleRemoveDevice(device);
+                    }}
+                    className="min-h-[44px] px-3 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs"
+                  >
+                    Remove
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmRemoveId(null)}
+                    className="min-h-[44px] px-2.5 rounded-lg border border-[#2C5240] bg-[#162B22] text-[#CFE0D5] text-xs"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setConfirmRemoveId(device.id)}
+                  className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-red-300 hover:bg-red-950/60 cursor-pointer shrink-0"
+                  title="Revoke push device"
+                  aria-label={`Revoke ${device.label}`}
+                >
+                  <Trash2 className="w-4 h-4" aria-hidden="true" />
+                </button>
+              )}
             </div>
           ))}
         </div>

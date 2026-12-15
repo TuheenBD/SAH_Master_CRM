@@ -1,35 +1,70 @@
 'use client';
 
-import React, { useState } from 'react';
-import { useSearchParams } from 'next/navigation';
+import React, { useState, useEffect } from 'react';
+import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import { 
   Receipt, 
   Plus, 
-  DollarSign, 
-  FileText, 
-  Tag, 
   CheckCircle2, 
-  Building2, 
-  ArrowRight, 
-  TrendingDown, 
-  Layers, 
-  Filter, 
-  AlertCircle, 
   Check, 
   Wallet, 
-  CreditCard,
   Clock
 } from 'lucide-react';
-import { CompanyCode, ExpenseItem, ExpensePayer, ReimbursementStatus } from '@/lib/types';
-import { INITIAL_EXPENSES, INITIAL_LEADS } from '@/lib/mock-data';
+import { CompanyCode, ExpenseItem, ExpensePayer } from '@/lib/types';
+import { INITIAL_EXPENSES } from '@/lib/mock-data/finance';
+import { INITIAL_LEADS } from '@/lib/mock-data/leads';
+import { Modal } from '@/components/ui/Modal';
+
+const EXPENSES_STORAGE_KEY = 'sah_master_crm_expenses_v1';
 
 export default function ExpensesPage() {
   const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
   const activeCompany = (searchParams.get('company') as CompanyCode) || 'CONSOLIDATED';
 
   const [expenses, setExpenses] = useState<ExpenseItem[]>(INITIAL_EXPENSES);
+  const [hydrated, setHydrated] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [filterTab, setFilterTab] = useState<'ALL' | 'DUE_FROM_ENTITY' | 'SETTLED' | 'PERSONAL'>('ALL');
+  const [toastMsg, setToastMsg] = useState<string>('');
+  const [formError, setFormError] = useState<string>('');
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(EXPENSES_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) setExpenses(parsed);
+      }
+    } catch {}
+    setHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      localStorage.setItem(EXPENSES_STORAGE_KEY, JSON.stringify(expenses));
+    } catch {}
+  }, [expenses, hydrated]);
+
+  useEffect(() => {
+    if (searchParams.get('action') === 'new') {
+      setTargetCompany(activeCompany === 'CONSOLIDATED' ? 'BIZMAN' : activeCompany);
+      setFormError('');
+      setShowModal(true);
+      const next = new URLSearchParams(searchParams.toString());
+      next.delete('action');
+      const qs = next.toString();
+      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    }
+  }, [searchParams, activeCompany, pathname, router]);
+
+  useEffect(() => {
+    if (!toastMsg) return;
+    const t = setTimeout(() => setToastMsg(''), 3000);
+    return () => clearTimeout(t);
+  }, [toastMsg]);
 
   // Form State
   const [targetCompany, setTargetCompany] = useState<'BIZMAN' | 'LINDA' | 'ARIELMC' | 'ARIEL_ENERGY'>(
@@ -94,11 +129,17 @@ export default function ExpensesPage() {
 
   const handleMarkReimbursed = (expId: string) => {
     setExpenses(prev => prev.map(e => e.id === expId ? { ...e, reimbursementStatus: 'REIMBURSED' } : e));
+    setToastMsg('Expense marked as reimbursed.');
   };
 
   const handleCreateExpense = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!amount || !description) return;
+    const num = parseFloat(amount);
+    if (!Number.isFinite(num) || num <= 0 || !description.trim()) {
+      setFormError('Enter an outlay amount greater than 0 and a description.');
+      return;
+    }
+    setFormError('');
 
     const matchedLead = INITIAL_LEADS.find(l => l.id === selectedLeadId);
 
@@ -107,11 +148,11 @@ export default function ExpensesPage() {
       companyCode: targetCompany,
       expenseNumber: `EXP-${targetCompany.slice(0, 3)}-2026-${Math.floor(1000 + Math.random() * 9000)}`,
       date: new Date().toISOString().split('T')[0],
-      amount: parseFloat(amount),
+      amount: num,
       currency: targetCompany === 'ARIELMC' ? 'USD' : currency,
       category,
-      description,
-      vendorRecipient: vendorRecipient || 'Vendor',
+      description: description.trim(),
+      vendorRecipient: vendorRecipient.trim() || 'Vendor',
       leadId: selectedLeadId || undefined,
       leadTitle: matchedLead?.title,
       paidFromAccount: paidBy === 'MY_PERSONAL_FUNDS' ? '1010 - Personal Funds Advanced' : '1020 - Corporate Entity Bank',
@@ -124,6 +165,7 @@ export default function ExpensesPage() {
 
     setExpenses([newExpense, ...expenses]);
     setShowModal(false);
+    setToastMsg(`Saved ${newExpense.expenseNumber}.`);
     // Reset
     setAmount('');
     setDescription('');
@@ -133,26 +175,31 @@ export default function ExpensesPage() {
 
   return (
     <div className="space-y-6">
+      {toastMsg && (
+        <div role="status" className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-xs font-bold text-emerald-700">
+          {toastMsg}
+        </div>
+      )}
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#DDE3DD] pb-4">
         <div>
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#C8A96A]">
-            <Receipt className="h-4 w-4" />
-            <span>Personal Project Outlays & Entity Settlements</span>
-          </div>
-          <h1 className="mt-1 text-2xl font-extrabold text-[#1F3A2E] tracking-tight">
-            My Project Expenses & Reimbursables
+          <h1 className="text-2xl font-extrabold text-[#1F3A2E] tracking-tight">
+            My Project Expenses &amp; Reimbursables
           </h1>
-          <p className="text-xs text-[#6B7269]">
+          <p className="text-xs text-[#6B7269] mt-1">
             Track out-of-pocket project expenses advanced by Syed Akramul Hassan. Entities reimburse approved outlays upon customer project settlement.
           </p>
         </div>
 
         <button
-          onClick={() => setShowModal(true)}
-          className="flex items-center gap-2 rounded-xl bg-[#1F3A2E] hover:bg-[#2C5240] text-[#C8A96A] px-4 py-2 text-xs font-bold border border-[#1F3A2E] shadow-sm transition-all"
+          type="button"
+          onClick={() => {
+            setFormError('');
+            setShowModal(true);
+          }}
+          className="min-h-[44px] flex items-center justify-center gap-2 rounded-xl bg-[#1F3A2E] hover:bg-[#2C5240] text-[#C8A96A] px-4 py-2 text-xs font-bold border border-[#1F3A2E] shadow-sm transition-all"
         >
-          <Plus className="h-4 w-4" />
+          <Plus className="h-4 w-4" aria-hidden="true" />
           <span>Record Project Outlay</span>
         </button>
       </div>
@@ -160,7 +207,7 @@ export default function ExpensesPage() {
       {/* Aggregate Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {/* Total Project Outlays */}
-        <div className="rounded-xl border border-[#DDE3DD] bg-white p-4 shadow-xs">
+        <div className="rounded-xl border border-[#DDE3DD] bg-white p-4 shadow-sm">
           <div className="text-xs font-bold text-[#6B7269] uppercase tracking-wider">
             Total Project Outlays
           </div>
@@ -176,7 +223,7 @@ export default function ExpensesPage() {
         </div>
 
         {/* Reimbursable Owed by Entities to Me */}
-        <div className="rounded-xl border-2 border-[#D8B4FE] bg-[#FAF5FF] p-4 shadow-xs">
+        <div className="rounded-xl border-2 border-[#D8B4FE] bg-[#FAF5FF] p-4 shadow-sm">
           <div className="flex items-center justify-between">
             <span className="text-xs font-black text-[#7E22CE] uppercase tracking-wider">
               Reimbursable Owed to Me
@@ -197,7 +244,7 @@ export default function ExpensesPage() {
         </div>
 
         {/* Settled / Reimbursed by Entities */}
-        <div className="rounded-xl border border-[#A7F3D0] bg-[#F0FDF4] p-4 shadow-xs">
+        <div className="rounded-xl border border-[#A7F3D0] bg-[#F0FDF4] p-4 shadow-sm">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-[#166534] uppercase tracking-wider">
               Settled & Reimbursed to Me
@@ -222,7 +269,7 @@ export default function ExpensesPage() {
           onClick={() => setFilterTab('ALL')}
           className={`px-3 py-1.5 rounded-lg font-bold transition-all ${
             filterTab === 'ALL'
-              ? 'bg-[#1F3A2E] text-[#C8A96A] shadow-xs'
+              ? 'bg-[#1F3A2E] text-[#C8A96A] shadow-sm'
               : 'text-[#6B7269] hover:bg-[#F4F6F4] hover:text-[#1F3A2E]'
           }`}
         >
@@ -232,7 +279,7 @@ export default function ExpensesPage() {
           onClick={() => setFilterTab('DUE_FROM_ENTITY')}
           className={`px-3 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5 ${
             filterTab === 'DUE_FROM_ENTITY'
-              ? 'bg-[#7E22CE] text-white shadow-xs'
+              ? 'bg-[#7E22CE] text-white shadow-sm'
               : 'text-[#7E22CE] hover:bg-[#FAF5FF]'
           }`}
         >
@@ -243,7 +290,7 @@ export default function ExpensesPage() {
           onClick={() => setFilterTab('SETTLED')}
           className={`px-3 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5 ${
             filterTab === 'SETTLED'
-              ? 'bg-[#15803D] text-white shadow-xs'
+              ? 'bg-[#15803D] text-white shadow-sm'
               : 'text-[#15803D] hover:bg-[#F0FDF4]'
           }`}
         >
@@ -253,7 +300,7 @@ export default function ExpensesPage() {
           onClick={() => setFilterTab('PERSONAL')}
           className={`px-3 py-1.5 rounded-lg font-bold transition-all ${
             filterTab === 'PERSONAL'
-              ? 'bg-[#556055] text-white shadow-xs'
+              ? 'bg-[#556055] text-white shadow-sm'
               : 'text-[#6B7269] hover:bg-[#F4F6F4]'
           }`}
         >
@@ -266,7 +313,7 @@ export default function ExpensesPage() {
         <div className="md:hidden divide-y divide-[#DDE3DD]">
           {filteredExpenses.length === 0 ? (
             <div className="py-10 px-4 text-center text-xs text-[#6B7269]">
-              No deal expenses logged yet. Click &quot;+ Record Deal Expense&quot; above to log your first expenditure.
+              No deal expenses logged yet. Click &quot;Record Project Outlay&quot; above to log your first expenditure.
             </div>
           ) : (
             filteredExpenses.map((exp) => (
@@ -312,7 +359,7 @@ export default function ExpensesPage() {
                   {exp.isReimbursable && exp.reimbursementStatus === 'PENDING_REIMBURSEMENT' ? (
                     <button
                       onClick={() => handleMarkReimbursed(exp.id)}
-                      className="min-h-[44px] rounded-lg bg-[#DCFCE7] hover:bg-[#15803D] text-[#15803D] hover:text-white px-3 text-xs font-bold border border-[#86EFAC] transition-all shadow-xs"
+                      className="min-h-[44px] rounded-lg bg-[#DCFCE7] hover:bg-[#15803D] text-[#15803D] hover:text-white px-3 text-xs font-bold border border-[#86EFAC] transition-all shadow-sm"
                     >
                       Mark Reimbursed
                     </button>
@@ -346,7 +393,7 @@ export default function ExpensesPage() {
               {filteredExpenses.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="py-12 text-center text-xs text-[#6B7269]">
-                    No deal expenses logged yet. Click &quot;+ Record Deal Expense&quot; above to log your first expenditure.
+                    No deal expenses logged yet. Click &quot;Record Project Outlay&quot; above to log your first expenditure.
                   </td>
                 </tr>
               ) : (
@@ -357,7 +404,7 @@ export default function ExpensesPage() {
                     <div className="text-[10px] text-[#888] font-mono">{exp.date}</div>
                   </td>
                   <td className="py-3.5 px-4 whitespace-nowrap">
-                    <span className={`px-2 py-0.5 text-[10px] font-bold rounded shadow-xs ${
+                    <span className={`px-2 py-0.5 text-[10px] font-bold rounded shadow-sm ${
                       exp.companyCode === 'BIZMAN' ? 'bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0]' :
                       exp.companyCode === 'LINDA' ? 'bg-black text-white px-1.5 py-0.5 text-[9px] font-extrabold tracking-wider' :
                       'bg-[#F0FDF4] text-[#166534] border border-[#BBF7D0]'
@@ -367,7 +414,7 @@ export default function ExpensesPage() {
                   </td>
                   <td className="py-3.5 px-4">
                     {exp.leadTitle ? (
-                      <span className="inline-block max-w-xs truncate rounded-md bg-[#EEF2FF] border border-[#C7D2FE] px-2.5 py-1 text-xs font-bold text-[#4338CA] shadow-xs">
+                      <span className="inline-block max-w-xs truncate rounded-md bg-[#EEF2FF] border border-[#C7D2FE] px-2.5 py-1 text-xs font-bold text-[#4338CA] shadow-sm">
                         {exp.leadTitle}
                       </span>
                     ) : (
@@ -412,7 +459,7 @@ export default function ExpensesPage() {
                     {exp.isReimbursable && exp.reimbursementStatus === 'PENDING_REIMBURSEMENT' ? (
                       <button
                         onClick={() => handleMarkReimbursed(exp.id)}
-                        className="rounded-lg bg-[#DCFCE7] hover:bg-[#15803D] text-[#15803D] hover:text-white px-2.5 py-1 text-[10.5px] font-bold border border-[#86EFAC] transition-all shadow-xs"
+                        className="rounded-lg bg-[#DCFCE7] hover:bg-[#15803D] text-[#15803D] hover:text-white px-2.5 py-1 text-[10.5px] font-bold border border-[#86EFAC] transition-all shadow-sm"
                         title="Mark that the entity has reimbursed this expense to your personal funds"
                       >
                         Mark Reimbursed
@@ -429,182 +476,185 @@ export default function ExpensesPage() {
       </div>
 
       {/* Record Expense Modal */}
-      {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4">
-          <div className="w-full max-w-lg rounded-2xl border border-[#DDE3DD] bg-white p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-[#DDE3DD] pb-3">
-              <h2 className="text-lg font-extrabold text-[#1F3A2E] flex items-center gap-2">
-                <Receipt className="h-5 w-5 text-[#C8A96A]" />
-                <span>Record Project Expense Outlay</span>
-              </h2>
-              <button
-                onClick={() => setShowModal(false)}
-                className="text-[#6B7269] hover:text-[#1A1A1A] text-sm font-bold"
+      <Modal
+        open={showModal}
+        onClose={() => setShowModal(false)}
+        title="Record Project Expense Outlay"
+        maxWidthClass="max-w-lg"
+      >
+        <form onSubmit={handleCreateExpense} className="space-y-4 text-xs">
+          {formError && (
+            <div role="alert" className="rounded-lg border border-rose-500/40 bg-rose-500/10 p-2.5 text-xs text-rose-600 font-semibold">
+              {formError}
+            </div>
+          )}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="exp-company" className="text-[var(--main-text)] font-extrabold block mb-1">Company Entity</label>
+              <select
+                id="exp-company"
+                value={targetCompany}
+                onChange={(e) => setTargetCompany(e.target.value as any)}
+                className="w-full min-h-[44px] rounded-lg border border-[#DDE3DD] bg-white px-2.5 py-2 text-[#1A1A1A] font-bold"
               >
-                ✕
-              </button>
+                <option value="ARIELMC">ArielMC (Export)</option>
+                <option value="ARIEL_ENERGY">Ariel Renewable Energy (Solar)</option>
+                <option value="BIZMAN">Bizman Media Limited (DOOH)</option>
+                <option value="LINDA">Linda Resort Limited (Eco-Resort)</option>
+              </select>
             </div>
 
-            <form onSubmit={handleCreateExpense} className="space-y-4 text-xs">
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="text-[#1F3A2E] font-extrabold block mb-1">Company Entity</label>
-                  <select
-                    value={targetCompany}
-                    onChange={(e) => setTargetCompany(e.target.value as any)}
-                    className="w-full rounded-lg border border-[#DDE3DD] bg-white p-2 text-[#1A1A1A] font-bold focus:outline-none focus:ring-1 focus:ring-[#1F3A2E]"
-                  >
-                    <option value="ARIELMC">ArielMC (Export)</option>
-                    <option value="BIZMAN">Bizman Media Limited (DOOH)</option>
-                    <option value="LINDA">Linda Resort Limited (Eco-Resort)</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="text-[#1F3A2E] font-extrabold block mb-1">Amount</label>
-                  <div className="relative">
-                    <input
-                      type="number"
-                      required
-                      placeholder="0.00"
-                      value={amount}
-                      onChange={(e) => setAmount(e.target.value)}
-                      className="w-full rounded-lg border border-[#DDE3DD] bg-white p-2 pr-12 text-[#1A1A1A] font-mono font-black focus:outline-none focus:ring-1 focus:ring-[#1F3A2E]"
-                    />
-                    <span className="absolute right-2 top-2 text-[#6B7269] font-mono font-bold">
-                      {targetCompany === 'ARIELMC' ? 'USD' : 'BDT'}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Tag Project / Lead */}
-              <div>
-                <label className="text-[#1F3A2E] font-extrabold block mb-1">Tag Project / Lead *</label>
-                <select
-                  value={selectedLeadId}
-                  onChange={(e) => setSelectedLeadId(e.target.value)}
-                  className="w-full rounded-lg border border-[#DDE3DD] bg-white p-2 text-[#1A1A1A] font-bold focus:outline-none focus:ring-1 focus:ring-[#1F3A2E]"
-                >
-                  <option value="">General Project Overhead (Untagged)</option>
-                  {INITIAL_LEADS.map((l) => (
-                    <option key={l.id} value={l.id}>
-                      [{l.companyCode}] {l.customerName} - {l.title.slice(0, 35)}...
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Who Paid & Reimbursable Toggle */}
-              <div className="rounded-xl border border-[#C8A96A] bg-[#FBF9F4] p-3 space-y-2.5">
-                <div>
-                  <label className="text-[#1F3A2E] font-black uppercase text-[10.5px] block mb-1">
-                    Who Paid for this Expense?
-                  </label>
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => { setPaidBy('MY_PERSONAL_FUNDS'); setIsReimbursable(true); }}
-                      className={`p-2 rounded-lg font-bold text-center border transition-all ${
-                        paidBy === 'MY_PERSONAL_FUNDS'
-                          ? 'bg-[#1F3A2E] text-[#C8A96A] border-[#1F3A2E] shadow-xs'
-                          : 'bg-white border-[#DDE3DD] text-[#6B7269]'
-                      }`}
-                    >
-                      My Personal Funds (Out of Pocket)
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => { setPaidBy('ENTITY_DIRECT'); setIsReimbursable(false); }}
-                      className={`p-2 rounded-lg font-bold text-center border transition-all ${
-                        paidBy === 'ENTITY_DIRECT'
-                          ? 'bg-[#1F3A2E] text-[#C8A96A] border-[#1F3A2E] shadow-xs'
-                          : 'bg-white border-[#DDE3DD] text-[#6B7269]'
-                      }`}
-                    >
-                      Entity Direct Account
-                    </button>
-                  </div>
-                </div>
-
-                {paidBy === 'MY_PERSONAL_FUNDS' && (
-                  <div className="flex items-center justify-between pt-1 border-t border-[#C8A96A]/30">
-                    <div>
-                      <div className="font-bold text-[#1F3A2E]">Should Entity Reimburse You?</div>
-                      <div className="text-[10px] text-[#6B7269]">Entity pays back Syed Akramul Hassan upon settlement</div>
-                    </div>
-                    <label className="relative inline-flex items-center cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={isReimbursable}
-                        onChange={(e) => setIsReimbursable(e.target.checked)}
-                        className="sr-only peer"
-                      />
-                      <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#15803D]"></div>
-                    </label>
-                  </div>
-                )}
-              </div>
-
-              <div>
-                <label className="text-[#1F3A2E] font-extrabold block mb-1">Expense Category</label>
-                <select
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value)}
-                  className="w-full rounded-lg border border-[#DDE3DD] bg-white p-2 text-[#1A1A1A] focus:outline-none focus:ring-1 focus:ring-[#1F3A2E]"
-                >
-                  <option value="VENDOR_BOARD_RENTAL">Vendor Board Rental (DOOH Screen Slots)</option>
-                  <option value="CLIENT_ENTERTAINMENT_DINNER">Client Entertainment & Meeting Dinner</option>
-                  <option value="TRAVEL_AND_CONVEYANCE">Conveyance, Fuel & Field Travel</option>
-                  <option value="PRINTING_AND_STATIC_FLEX">Printing, Mounting & Fabrication</option>
-                  <option value="PRODUCT_SAMPLE_DEV">Export Product Samples & DHL Courier</option>
-                  <option value="EXPORT_FREIGHT_LOGISTICS">Freight, Port Handling & Forwarding</option>
-                  <option value="OFFICE_AND_ADMIN">Project Office / Operational Overhead</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="text-[#1F3A2E] font-extrabold block mb-1">Expense Description *</label>
+            <div>
+              <label htmlFor="exp-amount" className="text-[var(--main-text)] font-extrabold block mb-1">Amount</label>
+              <div className="relative">
                 <input
-                  type="text"
+                  id="exp-amount"
+                  type="number"
+                  min="0.01"
+                  step="any"
                   required
-                  placeholder="e.g. Advance paid for client Ramadan dinner meeting at Westin"
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  className="w-full rounded-lg border border-[#DDE3DD] bg-white p-2 text-[#1A1A1A] focus:outline-none focus:ring-1 focus:ring-[#1F3A2E]"
+                  placeholder="0.00"
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                  className="w-full min-h-[44px] rounded-lg border border-[#DDE3DD] bg-white p-2 pr-12 text-[#1A1A1A] font-mono font-black"
                 />
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B7269] font-mono font-bold">
+                  {targetCompany === 'ARIELMC' ? 'USD' : 'BDT'}
+                </span>
               </div>
+            </div>
+          </div>
 
-              <div>
-                <label className="text-[#1F3A2E] font-extrabold block mb-1">Recipient / Vendor Name</label>
-                <input
-                  type="text"
-                  placeholder="e.g. Westin Dhaka / Chittagong Media Vision"
-                  value={vendorRecipient}
-                  onChange={(e) => setVendorRecipient(e.target.value)}
-                  className="w-full rounded-lg border border-[#DDE3DD] bg-white p-2 text-[#1A1A1A] focus:outline-none focus:ring-1 focus:ring-[#1F3A2E]"
-                />
-              </div>
+          {/* Tag Project / Lead */}
+          <div>
+            <label htmlFor="exp-lead" className="text-[var(--main-text)] font-extrabold block mb-1">Tag Project / Lead</label>
+            <select
+              id="exp-lead"
+              value={selectedLeadId}
+              onChange={(e) => setSelectedLeadId(e.target.value)}
+              className="w-full min-h-[44px] rounded-lg border border-[#DDE3DD] bg-white p-2 text-[#1A1A1A] font-bold"
+            >
+              <option value="">General Project Overhead (Untagged)</option>
+              {INITIAL_LEADS.map((l) => (
+                <option key={l.id} value={l.id}>
+                  [{l.companyCode}] {l.customerName} - {l.title.slice(0, 35)}...
+                </option>
+              ))}
+            </select>
+          </div>
 
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#DDE3DD]">
+          {/* Who Paid & Reimbursable Toggle */}
+          <div className="rounded-xl border border-[#C8A96A] bg-[#FBF9F4] p-3 space-y-2.5">
+            <div>
+              <span className="text-[#1F3A2E] font-black uppercase text-[11px] block mb-1">
+                Who Paid for this Expense?
+              </span>
+              <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
-                  onClick={() => setShowModal(false)}
-                  className="rounded-lg border border-[#DDE3DD] px-4 py-2 text-[#6B7269] hover:bg-[#F4F6F4]"
+                  onClick={() => { setPaidBy('MY_PERSONAL_FUNDS'); setIsReimbursable(true); }}
+                  className={`min-h-[44px] p-2 rounded-lg font-bold text-center border transition-all ${
+                    paidBy === 'MY_PERSONAL_FUNDS'
+                      ? 'bg-[#1F3A2E] text-[#C8A96A] border-[#1F3A2E] shadow-sm'
+                      : 'bg-white border-[#DDE3DD] text-[#6B7269]'
+                  }`}
                 >
-                  Cancel
+                  My Personal Funds (Out of Pocket)
                 </button>
                 <button
-                  type="submit"
-                  className="rounded-lg bg-[#1F3A2E] hover:bg-[#2C5240] px-4 py-2 font-bold text-[#C8A96A] shadow-sm transition-all"
+                  type="button"
+                  onClick={() => { setPaidBy('ENTITY_DIRECT'); setIsReimbursable(false); }}
+                  className={`min-h-[44px] p-2 rounded-lg font-bold text-center border transition-all ${
+                    paidBy === 'ENTITY_DIRECT'
+                      ? 'bg-[#1F3A2E] text-[#C8A96A] border-[#1F3A2E] shadow-sm'
+                      : 'bg-white border-[#DDE3DD] text-[#6B7269]'
+                  }`}
                 >
-                  Save Project Outlay
+                  Entity Direct Account
                 </button>
               </div>
-            </form>
+            </div>
+
+            {paidBy === 'MY_PERSONAL_FUNDS' && (
+              <div className="flex items-center justify-between pt-1 border-t border-[#C8A96A]/30">
+                <div>
+                  <div className="font-bold text-[#1F3A2E]">Should Entity Reimburse You?</div>
+                  <div className="text-[11px] text-[#6B7269]">Entity pays back Syed Akramul Hassan upon settlement</div>
+                </div>
+                <label className="relative inline-flex items-center cursor-pointer">
+                  <input
+                    type="checkbox"
+                    aria-label="Entity should reimburse this expense"
+                    checked={isReimbursable}
+                    onChange={(e) => setIsReimbursable(e.target.checked)}
+                    className="sr-only peer"
+                  />
+                  <div className="w-11 h-6 bg-gray-200 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#15803D]"></div>
+                </label>
+              </div>
+            )}
           </div>
-        </div>
-      )}
+
+          <div>
+            <label htmlFor="exp-category" className="text-[var(--main-text)] font-extrabold block mb-1">Expense Category</label>
+            <select
+              id="exp-category"
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              className="w-full min-h-[44px] rounded-lg border border-[#DDE3DD] bg-white p-2 text-[#1A1A1A]"
+            >
+              <option value="VENDOR_BOARD_RENTAL">Vendor Board Rental (DOOH Screen Slots)</option>
+              <option value="CLIENT_ENTERTAINMENT_DINNER">Client Entertainment &amp; Meeting Dinner</option>
+              <option value="TRAVEL_AND_CONVEYANCE">Conveyance, Fuel &amp; Field Travel</option>
+              <option value="PRINTING_AND_STATIC_FLEX">Printing, Mounting &amp; Fabrication</option>
+              <option value="PRODUCT_SAMPLE_DEV">Export Product Samples &amp; DHL Courier</option>
+              <option value="EXPORT_FREIGHT_LOGISTICS">Freight, Port Handling &amp; Forwarding</option>
+              <option value="OFFICE_AND_ADMIN">Project Office / Operational Overhead</option>
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="exp-desc" className="text-[var(--main-text)] font-extrabold block mb-1">Expense Description *</label>
+            <input
+              id="exp-desc"
+              type="text"
+              required
+              placeholder="e.g. Advance paid for client Ramadan dinner meeting at Westin"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              className="w-full min-h-[44px] rounded-lg border border-[#DDE3DD] bg-white p-2 text-[#1A1A1A]"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="exp-vendor" className="text-[var(--main-text)] font-extrabold block mb-1">Recipient / Vendor Name</label>
+            <input
+              id="exp-vendor"
+              type="text"
+              placeholder="e.g. Westin Dhaka / Chittagong Media Vision"
+              value={vendorRecipient}
+              onChange={(e) => setVendorRecipient(e.target.value)}
+              className="w-full min-h-[44px] rounded-lg border border-[#DDE3DD] bg-white p-2 text-[#1A1A1A]"
+            />
+          </div>
+
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#DDE3DD]">
+            <button
+              type="button"
+              onClick={() => setShowModal(false)}
+              className="min-h-[44px] rounded-lg border border-[#DDE3DD] px-4 py-2 text-[#6B7269] hover:bg-[#F4F6F4]"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="min-h-[44px] rounded-lg bg-[#1F3A2E] hover:bg-[#2C5240] px-4 py-2 font-bold text-[#C8A96A] shadow-sm transition-all"
+            >
+              Save Project Outlay
+            </button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }
