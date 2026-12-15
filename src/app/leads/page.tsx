@@ -2466,9 +2466,9 @@ export default function LeadsPage() {
                                 href={`tel:${cnt.phone}`}
                                 aria-label={`Call ${cnt.name}`}
                                 title="Direct Phone Call"
-                                className="min-h-[44px] min-w-[44px] lg:min-h-[30px] lg:min-w-[30px] rounded-md bg-[#E0F2FE] hover:bg-[#0284C7] text-[#0369A1] hover:text-white border border-[#BAE6FD] flex items-center justify-center transition-colors shadow-sm"
+                                className="min-h-[44px] min-w-[44px] lg:min-h-[30px] lg:min-w-[30px] rounded-md bg-[var(--main-card-sub)] hover:bg-[var(--main-brand-green)] text-[var(--main-brand-green)] hover:text-[var(--main-bg)] border border-[var(--main-border)] hover:border-[var(--main-brand-green)] flex items-center justify-center transition-colors shadow-sm"
                               >
-                                <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+                                <Phone className="h-3.5 w-3.5 text-current" aria-hidden="true" />
                               </a>
 
                               <a
@@ -2948,10 +2948,10 @@ export default function LeadsPage() {
                           href={`tel:${lead.phone}`}
                           onClick={(e) => e.stopPropagation()}
                           aria-label={`Call ${lead.contactPerson}`}
-                          className="min-w-[44px] min-h-[44px] lg:min-w-[28px] lg:min-h-[28px] inline-flex items-center justify-center p-1 rounded-md bg-[#E0F2FE] text-[#0369A1] hover:bg-[#0284C7] hover:text-white border border-[#BAE6FD] hover:border-[#0284C7] transition-all shadow-sm group"
+                          className="min-w-[44px] min-h-[44px] lg:min-w-[28px] lg:min-h-[28px] inline-flex items-center justify-center p-1 rounded-md bg-[var(--main-card-sub)] text-[var(--main-brand-green)] hover:bg-[var(--main-brand-green)] hover:text-[var(--main-bg)] border border-[var(--main-border)] hover:border-[var(--main-brand-green)] transition-all shadow-sm group"
                           title={`Call ${lead.contactPerson} (${lead.phone})`}
                         >
-                          <PhoneCall className="h-3 w-3 text-[#0369A1] group-hover:text-white transition-colors" aria-hidden="true" />
+                          <PhoneCall className="h-3 w-3 text-current transition-colors" aria-hidden="true" />
                         </a>
                         <span className="font-mono text-[#6B7269] text-xs font-semibold">
                           Close: {lead.expectedCloseDate}
@@ -2987,9 +2987,9 @@ export default function LeadsPage() {
                   <div className="flex items-center gap-2">
                     <a
                       href={`tel:${selectedLead.phone}`}
-                      className="flex items-center gap-1.5 rounded-lg bg-[#E0F2FE] hover:bg-[#0284C7] text-[#0369A1] hover:text-white border border-[#BAE6FD] hover:border-[#0284C7] px-3 py-1.5 text-xs font-bold transition-all shadow-sm group"
+                      className="min-h-[44px] lg:min-h-[34px] flex items-center gap-1.5 rounded-lg bg-[var(--main-card-sub)] hover:bg-[var(--main-brand-green)] text-[var(--main-brand-green)] hover:text-[var(--main-bg)] border border-[var(--main-border)] hover:border-[var(--main-brand-green)] px-3 py-1.5 text-xs font-bold transition-all shadow-sm group"
                     >
-                      <PhoneCall className="h-3.5 w-3.5 text-[#0369A1] group-hover:text-white transition-colors" />
+                      <PhoneCall className="h-3.5 w-3.5 text-current transition-colors" />
                       <span>Call ({selectedLead.phone})</span>
                     </a>
 
@@ -3463,9 +3463,9 @@ export default function LeadsPage() {
                         <a
                           href={`tel:${lead.phone}`}
                           aria-label={`Call ${lead.contactPerson}`}
-                          className="min-w-[44px] min-h-[44px] rounded-lg bg-[#E0F2FE] text-[#0369A1] border border-[#BAE6FD] inline-flex items-center justify-center"
+                          className="min-w-[44px] min-h-[44px] rounded-lg bg-[var(--main-card-sub)] text-[var(--main-brand-green)] hover:bg-[var(--main-brand-green)] hover:text-[var(--main-bg)] border border-[var(--main-border)] inline-flex items-center justify-center transition-colors"
                         >
-                          <PhoneCall className="h-4 w-4" />
+                          <PhoneCall className="h-4 w-4 text-current" />
                         </a>
                         <a
                           href={`https://wa.me/${lead.whatsapp}`}
@@ -3606,10 +3606,10 @@ export default function LeadsPage() {
                           {/* Call Button (Telephony Blue with Crisp White onMouseOver) */}
                           <a
                             href={`tel:${lead.phone}`}
-                            className="p-1.5 rounded-lg bg-[#E0F2FE] text-[#0369A1] hover:bg-[#0284C7] hover:text-white border border-[#BAE6FD] hover:border-[#0284C7] transition-all shadow-sm group"
+                            className="p-1.5 rounded-lg bg-[var(--main-card-sub)] text-[var(--main-brand-green)] hover:bg-[var(--main-brand-green)] hover:text-[var(--main-bg)] border border-[var(--main-border)] hover:border-[var(--main-brand-green)] transition-all shadow-sm group"
                             title={`Call ${lead.contactPerson} (${lead.phone})`}
                           >
-                            <PhoneCall className="h-3.5 w-3.5 text-[#0369A1] group-hover:text-white transition-colors" />
+                            <PhoneCall className="h-3.5 w-3.5 text-current transition-colors" />
                           </a>
 
                           {/* WhatsApp Chat Button */}
@@ -3738,10 +3738,10 @@ export default function LeadsPage() {
                                 <a
                                   href={`tel:${lead.phone}`}
                                   onClick={(e) => e.stopPropagation()}
-                                  className="min-w-[44px] min-h-[44px] lg:min-w-[28px] lg:min-h-[28px] flex items-center justify-center p-1 rounded bg-[#E0F2FE] text-[#0369A1] hover:bg-[#0284C7] hover:text-white border border-[#BAE6FD] hover:border-[#0284C7] transition-all shadow-sm group"
+                                  className="min-w-[44px] min-h-[44px] lg:min-w-[28px] lg:min-h-[28px] flex items-center justify-center p-1 rounded bg-[var(--main-card-sub)] text-[var(--main-brand-green)] hover:bg-[var(--main-brand-green)] hover:text-[var(--main-bg)] border border-[var(--main-border)] hover:border-[var(--main-brand-green)] transition-all shadow-sm group"
                                   title={`Call ${lead.contactPerson} (${lead.phone})`}
                                 >
-                                  <PhoneCall className="h-3 w-3 text-[#0369A1] group-hover:text-white transition-colors" />
+                                  <PhoneCall className="h-3 w-3 text-current transition-colors" />
                                 </a>
 
                                 {/* Advance Stage Shortcut */}

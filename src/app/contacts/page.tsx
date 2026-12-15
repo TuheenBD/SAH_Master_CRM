@@ -606,9 +606,9 @@ export default function ContactsPage() {
                       href={`tel:${contact.primaryPhone}`}
                       aria-label={`Call ${contact.fullName}`}
                       title={`Call ${contact.fullName}`}
-                      className="min-w-[44px] min-h-[44px] lg:min-w-[32px] lg:min-h-[32px] flex items-center justify-center rounded-lg p-1.5 bg-[#E0F2FE] text-[#0369A1] hover:bg-[#0284C7] hover:text-white border border-[#BAE6FD] hover:border-[#0284C7] transition-all shadow-sm group"
+                      className="min-w-[44px] min-h-[44px] lg:min-w-[32px] lg:min-h-[32px] flex items-center justify-center rounded-lg p-1.5 bg-[var(--main-card-sub)] text-[var(--main-brand-green)] hover:bg-[var(--main-brand-green)] hover:text-[var(--main-bg)] border border-[var(--main-border)] hover:border-[var(--main-brand-green)] transition-all shadow-sm group"
                     >
-                      <PhoneCall className="h-3.5 w-3.5 text-[#0369A1] group-hover:text-white transition-colors" aria-hidden="true" />
+                      <PhoneCall className="h-3.5 w-3.5 text-current transition-colors" aria-hidden="true" />
                     </a>
 
                     <a

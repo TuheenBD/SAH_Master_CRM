@@ -458,9 +458,9 @@ export default function MasterDashboard() {
                         <a
                           href={`tel:${lead.phone}`}
                           title={`Call ${lead.contactPerson}`}
-                          className="min-w-[44px] min-h-[44px] lg:min-w-0 lg:min-h-[30px] flex items-center justify-center lg:justify-start gap-1 rounded bg-[#E0F2FE] text-[#0369A1] hover:bg-[#0284C7] hover:text-white border border-[#BAE6FD] hover:border-[#0284C7] px-2.5 py-1 text-xs transition-all shadow-sm group"
+                          className="min-w-[44px] min-h-[44px] lg:min-w-0 lg:min-h-[30px] flex items-center justify-center lg:justify-start gap-1.5 rounded-lg bg-[var(--main-card-sub)] text-[var(--main-brand-green)] hover:bg-[var(--main-brand-green)] hover:text-[var(--main-bg)] border border-[var(--main-border)] hover:border-[var(--main-brand-green)] px-2.5 py-1 text-xs transition-all shadow-sm group"
                         >
-                          <PhoneCall className="h-3 w-3 text-[#0369A1] group-hover:text-white transition-colors" />
+                          <PhoneCall className="h-3 w-3 text-current transition-colors" />
                           <span className="font-mono text-[11px] font-semibold">{lead.phone}</span>
                         </a>
 

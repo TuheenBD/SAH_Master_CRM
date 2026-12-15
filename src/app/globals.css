@@ -929,17 +929,17 @@ main button[class*="bg-[#1F3A2E]"] {
   color: #FFFFFF !important;
 }
 
-/* Phone / Telephony Quick Action Buttons: Blue text on default (offMouse), White on hover (onMouseOver) */
+/* Phone / Telephony Quick Action Buttons: Theme-native Foreground on default, Inverted Canvas on hover */
 main a[href^="tel:"]:not(:hover),
 main a[href^="tel:"]:not(:hover) span,
 main a[href^="tel:"]:not(:hover) svg {
-  color: #0369A1 !important;
+  color: var(--main-brand-green) !important;
 }
 
 main a[href^="tel:"]:hover,
 main a[href^="tel:"]:hover span,
 main a[href^="tel:"]:hover svg {
-  color: #FFFFFF !important;
+  color: var(--main-bg) !important;
 }
 
 /* Kanban Advance Button: Green text on default (offMouse), White on hover (onMouseOver) */
