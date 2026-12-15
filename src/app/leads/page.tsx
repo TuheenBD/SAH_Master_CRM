@@ -7,7 +7,6 @@ import {
   PhoneCall, 
   MessageSquare, 
   FileEdit, 
-  Sparkles, 
   Plus, 
   Calendar, 
   DollarSign, 
@@ -1382,7 +1381,7 @@ export default function LeadsPage() {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="h-10 w-10 rounded-xl bg-[#1F3A2E] text-[#C8A96A] flex items-center justify-center font-black shadow-xs shrink-0">
-              <Sparkles className="h-5 w-5" />
+              <Briefcase className="h-5 w-5" />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
@@ -1813,7 +1812,7 @@ export default function LeadsPage() {
                               <span>Trade License</span>
                             </span>
                             {isDue ? (
-                              <span className="px-1.5 py-0.5 text-[9px] font-extrabold rounded bg-amber-200 text-amber-900 animate-pulse flex items-center gap-1">
+                              <span className="px-1.5 py-0.5 text-[9px] font-extrabold rounded bg-amber-200 text-amber-900 flex items-center gap-1">
                                 <Clock className="h-2.5 w-2.5" />
                                 {daysLeft !== null && daysLeft < 0 ? `Expired ${Math.abs(daysLeft)}d ago` : `Renewal: ${daysLeft}d left`}
                               </span>
@@ -2442,10 +2441,10 @@ export default function LeadsPage() {
                                     : 'bg-white hover:bg-[#F4F6F4] text-[#556055] border-[#DDE3DD]'
                               }`}
                             >
-                              <ShieldCheck className={`h-3 w-3 ${isPassportDue ? 'text-amber-700 animate-pulse' : 'text-[#7E22CE]'}`} />
+                              <ShieldCheck className={`h-3 w-3 ${isPassportDue ? 'text-amber-700' : 'text-[#7E22CE]'}`} />
                               <span>KYC Dossier</span>
                               {isPassportDue ? (
-                                <span className="text-[9px] bg-amber-200 text-amber-950 font-black px-1 rounded animate-pulse">
+                                <span className="text-[9px] bg-amber-200 text-amber-950 font-black px-1 rounded">
                                   Pass Renewal Due
                                 </span>
                               ) : hasKYC ? (
@@ -2840,7 +2839,7 @@ export default function LeadsPage() {
                           lead.entityPayoutStatus === 'SETTLED'
                             ? 'bg-[#DCFCE7] text-[#15803D] border-[#86EFAC]'
                             : lead.entityPayoutStatus === 'READY_FOR_SETTLEMENT'
-                            ? 'bg-[#F3E8FF] text-[#7E22CE] border-[#D8B4FE] animate-pulse'
+                            ? 'bg-[#F3E8FF] text-[#7E22CE] border-[#D8B4FE]'
                             : 'bg-[#F1F5F9] text-[#64748B] border-[#CBD5E1]'
                         }`}>
                           Entity: {lead.entityPayoutStatus === 'SETTLED' ? 'Settled' : lead.entityPayoutStatus === 'READY_FOR_SETTLEMENT' ? 'Due to Me' : 'Awaiting Cust'}
@@ -3311,7 +3310,98 @@ export default function LeadsPage() {
       {/* =================================================================== */}
       {viewMode === 'TABLE' && (
         <div className="rounded-xl border border-[#DDE3DD] bg-white shadow-sm overflow-hidden">
-          <div className="overflow-x-auto">
+          <div className="md:hidden divide-y divide-[#DDE3DD]">
+            {filteredLeads.length === 0 ? (
+              <div className="py-10 px-4 text-center text-xs text-[#6B7269]">
+                No project deals in pipeline yet. Click &quot;+ Create New Lead&quot; above to log your first contract.
+              </div>
+            ) : (
+              filteredLeads.map((lead) => {
+                const stageCfg = STAGE_CONFIG[lead.stage] || STAGE_CONFIG.NEW_INQUIRY;
+                const commRate = lead.commissionRate || 10;
+                const commAmount = lead.commissionAmount || Math.round(lead.estimatedValue * (commRate / 100));
+                return (
+                  <div key={lead.id} className="p-4 space-y-2.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="font-extrabold text-[#1F3A2E] text-sm">{lead.title}</div>
+                        <div className="text-xs text-[#556055] mt-0.5">
+                          {lead.customerName} &bull; {lead.contactPerson} ({lead.country})
+                        </div>
+                      </div>
+                      <span className={`shrink-0 px-2 py-0.5 text-[10px] font-bold rounded ${
+                        lead.companyCode === 'BIZMAN' ? 'bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0]' :
+                        lead.companyCode === 'LINDA' ? 'bg-black text-white px-1.5 py-0.5 text-[9px] font-extrabold tracking-wider' :
+                        'bg-[#F0FDF4] text-[#166534] border border-[#BBF7D0]'
+                      }`}>
+                        {lead.companyCode === 'ARIELMC' ? 'ArielMC' : lead.companyCode === 'LINDA' ? 'Linda Resort' : lead.companyCode}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2 rounded-lg bg-[#F4F6F4] border border-[#DDE3DD] p-2.5 font-mono text-xs">
+                      <div>
+                        <div className="text-[10px] text-[#6B7269] font-sans">Contract Value</div>
+                        <div className="font-black text-[#1E6B3A]">
+                          {lead.currency === 'USD' ? '$' : '৳'}{lead.estimatedValue.toLocaleString()}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] text-[#6B7269] font-sans">My Total Yield ({commRate}%)</div>
+                        <div className="font-black text-[#8C6D2D]">
+                          {lead.currency === 'USD' ? '$' : '৳'}{(commAmount + (lead.directCustomerFee || 0)).toLocaleString()}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className={`rounded px-2 py-0.5 text-[10px] inline-flex items-center gap-1 ${stageCfg.badge}`}>
+                        <span className={`h-1.5 w-1.5 rounded-full ${stageCfg.dotColor}`} />
+                        <span>{stageCfg.label}</span>
+                      </span>
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded border border-[#DDE3DD] bg-[#F8F9F8] text-[#1F3A2E]">
+                        {lead.customerPaymentStatus === 'RECEIVED' ? 'Cust: Paid' : lead.customerPaymentStatus === 'PARTIAL' ? 'Cust: Partial' : 'Cust: Pending'}
+                      </span>
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded border border-[#DDE3DD] bg-[#F8F9F8] text-[#1F3A2E]">
+                        {lead.entityPayoutStatus === 'SETTLED' ? 'Payout: Settled' : lead.entityPayoutStatus === 'READY_FOR_SETTLEMENT' ? 'Payout: Due' : 'Payout: Awaiting'}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 pt-1">
+                      <div className="flex items-center gap-2">
+                        <a
+                          href={`tel:${lead.phone}`}
+                          aria-label={`Call ${lead.contactPerson}`}
+                          className="min-w-[44px] min-h-[44px] rounded-lg bg-[#E0F2FE] text-[#0369A1] border border-[#BAE6FD] inline-flex items-center justify-center"
+                        >
+                          <PhoneCall className="h-4 w-4" />
+                        </a>
+                        <a
+                          href={`https://wa.me/${lead.whatsapp}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`WhatsApp ${lead.contactPerson}`}
+                          className="min-w-[44px] min-h-[44px] rounded-lg bg-[#25D366] text-white inline-flex items-center justify-center"
+                        >
+                          <MessageSquare className="h-4 w-4" />
+                        </a>
+                      </div>
+                      <button
+                        onClick={() => {
+                          setSelectedLead(lead);
+                          setViewMode('GRID');
+                        }}
+                        className="min-h-[44px] flex items-center gap-1.5 px-4 rounded-lg bg-[#1F3A2E] text-[#C8A96A] border border-[#1F3A2E] text-xs font-bold shadow-sm"
+                      >
+                        <FileEdit className="h-3.5 w-3.5" />
+                        <span>Settle Deal</span>
+                      </button>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="bg-[#F4F6F4] border-b border-[#DDE3DD] text-[#1F3A2E] font-extrabold uppercase tracking-wider text-[11px]">
                 <tr>
@@ -3619,7 +3709,7 @@ export default function LeadsPage() {
             <div className="flex items-center justify-between border-b border-[#DDE3DD] pb-3">
               <div className="flex items-center gap-2.5">
                 <div className="h-9 w-9 rounded-xl bg-[#1F3A2E] text-[#C8A96A] flex items-center justify-center font-bold shadow-xs">
-                  <Sparkles className="h-4.5 w-4.5" />
+                  <Briefcase className="h-4.5 w-4.5" />
                 </div>
                 <div>
                   <h3 className="text-base font-extrabold text-[#1F3A2E]">Create New Pipeline Lead</h3>
@@ -4633,7 +4723,7 @@ export default function LeadsPage() {
 
             {/* Zero-Pressure Clarification Banner */}
             <div className="rounded-xl bg-[#F0FDF4] border border-[#BBF7D0] p-3 text-xs text-[#166534] flex items-start gap-2.5">
-              <Sparkles className="h-4 w-4 text-[#166534] shrink-0 mt-0.5" />
+              <CheckCircle2 className="h-4 w-4 text-[#166534] shrink-0 mt-0.5" />
               <div>
                 <strong className="font-extrabold">Clean Listing (No Campaign or Contact Required Upfront)</strong>
                 <p className="text-[11px] text-[#166534]/90 mt-0.5">

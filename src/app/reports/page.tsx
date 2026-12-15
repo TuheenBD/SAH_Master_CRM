@@ -18,7 +18,6 @@ import {
   Eye, 
   Layers, 
   MessageSquare, 
-  Sparkles, 
   X,
   Calendar,
   CalendarDays,
@@ -760,8 +759,65 @@ ${specificContent}
               </div>
             </div>
 
-            {/* Executive KPI Matrix */}
-            <div className="overflow-x-auto">
+            {/* Executive KPI Matrix (Mobile Cards + Desktop Table) */}
+            <div className="md:hidden space-y-2.5">
+              {[
+                {
+                  label: 'Recognized Operating Revenue',
+                  tone: 'text-[#1E6B3A]',
+                  ariel: `$${plAriel.totalRevenue.toLocaleString()}`,
+                  bizman: `৳ ${plBizman.totalRevenue.toLocaleString()}`,
+                  linda: `৳ ${plLinda.totalRevenue.toLocaleString()}`,
+                  total: `$${plAriel.totalRevenue.toLocaleString()} + ৳ ${(plBizman.totalRevenue + plLinda.totalRevenue).toLocaleString()}`,
+                },
+                {
+                  label: 'Direct Cost of Sales (COGS)',
+                  tone: 'text-rose-600',
+                  ariel: `-$${plAriel.cogsTotal.toLocaleString()}`,
+                  bizman: `-৳ ${plBizman.cogsTotal.toLocaleString()}`,
+                  linda: `-৳ ${plLinda.cogsTotal.toLocaleString()}`,
+                  total: `-$${plAriel.cogsTotal.toLocaleString()} - ৳ ${(plBizman.cogsTotal + plLinda.cogsTotal).toLocaleString()}`,
+                },
+                {
+                  label: 'Gross Operating Profit',
+                  tone: 'text-[#1E6B3A]',
+                  ariel: `$${plAriel.grossProfit.toLocaleString()} (${plAriel.grossMarginPercent.toFixed(1)}%)`,
+                  bizman: `৳ ${plBizman.grossProfit.toLocaleString()} (${plBizman.grossMarginPercent.toFixed(1)}%)`,
+                  linda: `৳ ${plLinda.grossProfit.toLocaleString()} (${plLinda.grossMarginPercent.toFixed(1)}%)`,
+                  total: `+$${plAriel.grossProfit.toLocaleString()} + ৳ ${(plBizman.grossProfit + plLinda.grossProfit).toLocaleString()}`,
+                },
+                {
+                  label: 'Total Operating Expenses (SG&A)',
+                  tone: 'text-[#6B7269]',
+                  ariel: `-$${plAriel.operatingExpensesTotal.toLocaleString()}`,
+                  bizman: `-৳ ${plBizman.operatingExpensesTotal.toLocaleString()}`,
+                  linda: `-৳ ${plLinda.operatingExpensesTotal.toLocaleString()}`,
+                  total: `-$${plAriel.operatingExpensesTotal.toLocaleString()} - ৳ ${(plBizman.operatingExpensesTotal + plLinda.operatingExpensesTotal).toLocaleString()}`,
+                },
+                {
+                  label: 'Net Operating Profit (EBITDA)',
+                  tone: 'text-[#1E6B3A]',
+                  ariel: `$${plAriel.netProfit.toLocaleString()} (${plAriel.netMarginPercent.toFixed(1)}%)`,
+                  bizman: `৳ ${plBizman.netProfit.toLocaleString()} (${plBizman.netMarginPercent.toFixed(1)}%)`,
+                  linda: `৳ ${plLinda.netProfit.toLocaleString()} (${plLinda.netMarginPercent.toFixed(1)}%)`,
+                  total: `+$${plAriel.netProfit.toLocaleString()} + ৳ ${(plBizman.netProfit + plLinda.netProfit).toLocaleString()}`,
+                },
+              ].map((row) => (
+                <div key={row.label} className="rounded-lg border border-[#DDE3DD] bg-white p-3.5 space-y-2">
+                  <div className="font-bold text-xs text-[#1F3A2E]">{row.label}</div>
+                  <div className="grid grid-cols-3 gap-2 text-[11px] font-mono">
+                    <div><span className="block text-[10px] text-[#6B7269] font-sans">ArielMC</span><span className="font-bold">{row.ariel}</span></div>
+                    <div><span className="block text-[10px] text-[#6B7269] font-sans">Bizman</span><span className="font-bold">{row.bizman}</span></div>
+                    <div><span className="block text-[10px] text-[#6B7269] font-sans">Linda</span><span className="font-bold">{row.linda}</span></div>
+                  </div>
+                  <div className={`pt-1 border-t border-[#DDE3DD] text-xs font-mono font-extrabold ${row.tone}`}>
+                    Group: {row.total}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left text-xs border border-[#DDE3DD] rounded-lg overflow-hidden">
                 <thead className="bg-[#F4F6F4] border-b border-[#DDE3DD] text-[#1F3A2E] font-bold uppercase tracking-wider">
                   <tr>
@@ -1063,7 +1119,35 @@ ${specificContent}
               </div>
             </div>
 
-            <div className="overflow-x-auto">
+            <div className="md:hidden space-y-2.5">
+              {INITIAL_LEADS.map((lead) => {
+                const directCost = lead.currency === 'USD'
+                  ? lead.estimatedValue * 0.55
+                  : lead.estimatedValue * 0.62;
+                const netMargin = lead.estimatedValue - directCost;
+                const marginPct = (netMargin / lead.estimatedValue) * 100;
+                return (
+                  <div key={lead.id} className="rounded-lg border border-[#DDE3DD] bg-white p-3.5 space-y-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <div className="font-bold text-xs text-[#1F3A2E]">{lead.title}</div>
+                        <div className="text-[11px] text-[#6B7269]">{lead.customerName} &bull; {lead.country}</div>
+                      </div>
+                      <span className="shrink-0 px-2 py-0.5 text-[10px] font-bold rounded bg-[#F4F6F4] border border-[#DDE3DD] text-[#1F3A2E]">
+                        {lead.companyCode === 'ARIELMC' ? 'ArielMC' : lead.companyCode === 'LINDA' ? 'Linda Resort' : lead.companyCode}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-3 gap-2 text-[11px] font-mono">
+                      <div><span className="block text-[10px] text-[#6B7269] font-sans">Value</span><span className="font-bold">{lead.currency === 'USD' ? '$' : '৳'}{lead.estimatedValue.toLocaleString()}</span></div>
+                      <div><span className="block text-[10px] text-[#6B7269] font-sans">Cost</span><span className="text-rose-600 font-bold">-{lead.currency === 'USD' ? '$' : '৳'}{Math.round(directCost).toLocaleString()}</span></div>
+                      <div><span className="block text-[10px] text-[#6B7269] font-sans">Net ({marginPct.toFixed(1)}%)</span><span className="text-[#1E6B3A] font-bold">+{lead.currency === 'USD' ? '$' : '৳'}{Math.round(netMargin).toLocaleString()}</span></div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left text-xs border border-[#DDE3DD] rounded-lg overflow-hidden">
                 <thead className="bg-[#F4F6F4] border-b border-[#DDE3DD] text-[#1F3A2E] font-bold uppercase tracking-wider">
                   <tr>
@@ -1177,7 +1261,43 @@ ${specificContent}
               </div>
             </div>
 
-            <div className="overflow-x-auto">
+            <div className="md:hidden space-y-2.5">
+              {[
+                {
+                  ref: 'EXP-AMC-2026-004',
+                  buyer: 'EcoLiving UK Ltd',
+                  dest: 'Felixstowe Port, United Kingdom',
+                  item: '25,000 Pcs Jute Shopping Totes',
+                  terms: 'FOB Chittagong • 30% Adv / 70% BL',
+                  value: '$78,000 USD',
+                  status: 'Samples Approved / In Prod',
+                },
+                {
+                  ref: 'EXP-AMC-2026-005',
+                  buyer: 'Munich Living GmbH',
+                  dest: 'Hamburg Port, Germany',
+                  item: 'Glazed Terracotta Dinnerware & Pottery',
+                  terms: 'CIF Hamburg • 100% Irrevocable LC',
+                  value: '$46,500 USD',
+                  status: 'LC Draft Review',
+                },
+              ].map((s) => (
+                <div key={s.ref} className="rounded-lg border border-[#DDE3DD] bg-white p-3.5 space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono font-bold text-xs text-[#1F5FA8]">{s.ref}</span>
+                    <span className="font-mono font-bold text-xs text-[#1E6B3A]">{s.value}</span>
+                  </div>
+                  <div className="font-semibold text-xs text-[#1F3A2E]">{s.buyer} &bull; {s.dest}</div>
+                  <div className="text-xs text-[#1A1A1A]">{s.item}</div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px]">
+                    <span className="text-[#556055]">{s.terms}</span>
+                    <span className="rounded bg-[#FFF3D6] border border-[#FBE0A8] text-[#8A5A00] px-2 py-0.5 text-[10px] font-bold">{s.status}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left text-xs border border-[#DDE3DD] rounded-lg overflow-hidden">
                 <thead className="bg-[#F4F6F4] border-b border-[#DDE3DD] text-[#1F3A2E] font-bold uppercase tracking-wider">
                   <tr>

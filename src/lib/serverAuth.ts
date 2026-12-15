@@ -1,4 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
+import {
+  MASTER_SESSION_COOKIE,
+  SESSION_TTL_SECONDS,
+  clearMasterSessionCookie,
+  setMasterSessionCookie,
+  signMasterSessionToken,
+  verifyMasterSessionToken,
+} from '@/lib/edgeSession';
 
 export type AppId = 'erp' | 'crm' | 'portal' | 'saas';
 
@@ -35,6 +43,7 @@ export interface EnterpriseUser {
 export const ACCESS_COOKIE = 'arielmc_access_token';
 export const REFRESH_COOKIE = 'arielmc_refresh_token';
 export const MFA_PENDING_COOKIE = 'arielmc_mfa_pending';
+export const IDLE_GUARD_COOKIE = 'arielmc_mcrm_active';
 
 const NON_ADMIN_ROLES: EnterpriseRole[] = [
   'DIRECTOR',
@@ -104,12 +113,17 @@ function cookieOptions(maxAgeSeconds: number) {
   };
 }
 
+export function touchIdleGuardCookie(response: NextResponse) {
+  response.cookies.set(IDLE_GUARD_COOKIE, '1', cookieOptions(SESSION_TTL_SECONDS));
+}
+
 export function setAuthCookies(
   response: NextResponse,
   tokens: { access_token: string; refresh_token: string }
 ) {
-  response.cookies.set(ACCESS_COOKIE, tokens.access_token, cookieOptions(60 * 60));
+  response.cookies.set(ACCESS_COOKIE, tokens.access_token, cookieOptions(SESSION_TTL_SECONDS));
   response.cookies.set(REFRESH_COOKIE, tokens.refresh_token, cookieOptions(60 * 60 * 24 * 7));
+  touchIdleGuardCookie(response);
   response.cookies.delete(MFA_PENDING_COOKIE);
 }
 
@@ -121,6 +135,8 @@ export function clearAuthCookies(response: NextResponse) {
   response.cookies.delete(ACCESS_COOKIE);
   response.cookies.delete(REFRESH_COOKIE);
   response.cookies.delete(MFA_PENDING_COOKIE);
+  response.cookies.delete(IDLE_GUARD_COOKIE);
+  clearMasterSessionCookie(response);
 }
 
 function mapProfile(row: any, mfaEnabled: boolean): EnterpriseUser {
@@ -251,7 +267,9 @@ export type SessionCheckResult =
       authenticated: true;
       status: 'APPROVED';
       user: EnterpriseUser;
+      sessionSource?: 'supabase' | 'passkey';
       refreshedTokens?: { access_token: string; refresh_token: string };
+      refreshedMasterToken?: string;
     }
   | {
       authenticated: false;
@@ -271,6 +289,31 @@ export async function verifySessionFromRequest(
   request: NextRequest,
   appId: AppId
 ): Promise<SessionCheckResult> {
+  const masterToken = request.cookies.get(MASTER_SESSION_COOKIE)?.value || '';
+  if (masterToken) {
+    const claims = await verifyMasterSessionToken(masterToken);
+    if (claims && isMasterCrmOwnerEmail(claims.email)) {
+      return {
+        authenticated: true,
+        status: 'APPROVED',
+        sessionSource: 'passkey',
+        user: {
+          id: claims.sub,
+          email: claims.email,
+          fullName: claims.fullName,
+          phone: '',
+          designation: 'Managing Director & Founder',
+          department: 'EXECUTIVE',
+          role: 'SUPER_ADMIN',
+          approvalStatus: 'APPROVED',
+          allowedApps: ['erp', 'crm', 'portal', 'saas'],
+          entityAccess: ['ARIEL_BD', 'ARIEL_UK', 'ARIEL_US', 'ARIEL_EU', 'ARIEL_AU'],
+          mfaEnabled: true,
+        },
+      };
+    }
+  }
+
   const cfg = getSupabaseAuthConfig();
   if (!cfg.configured) {
     return {
@@ -283,7 +326,17 @@ export async function verifySessionFromRequest(
 
   let accessToken = request.cookies.get(ACCESS_COOKIE)?.value || '';
   const refreshToken = request.cookies.get(REFRESH_COOKIE)?.value || '';
+  const idleGuard = request.cookies.get(IDLE_GUARD_COOKIE)?.value || '';
   let refreshedTokens: { access_token: string; refresh_token: string } | undefined;
+
+  if (!accessToken && !idleGuard && refreshToken) {
+    return {
+      authenticated: false,
+      status: 'UNAUTHENTICATED',
+      user: null,
+      message: 'Signed out after 15 minutes of inactivity. Please sign in again.',
+    };
+  }
 
   if (!accessToken && !refreshToken) {
     return {

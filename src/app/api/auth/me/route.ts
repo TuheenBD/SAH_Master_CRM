@@ -1,5 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { verifySessionFromRequest, setAuthCookies, clearAuthCookies } from '@/lib/serverAuth';
+import {
+  clearAuthCookies,
+  setAuthCookies,
+  touchIdleGuardCookie,
+  verifySessionFromRequest,
+} from '@/lib/serverAuth';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,7 +18,16 @@ export async function GET(request: NextRequest) {
     if (check.status === 'UNAUTHENTICATED') clearAuthCookies(res);
     return res;
   }
-  const res = NextResponse.json({ ok: true, authenticated: true, status: check.status, user: check.user });
-  if (check.refreshedTokens) setAuthCookies(res, check.refreshedTokens);
+  const res = NextResponse.json({
+    ok: true,
+    authenticated: true,
+    status: check.status,
+    user: check.user,
+  });
+  if (check.refreshedTokens) {
+    setAuthCookies(res, check.refreshedTokens);
+  } else {
+    touchIdleGuardCookie(res);
+  }
   return res;
 }

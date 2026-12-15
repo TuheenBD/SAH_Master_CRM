@@ -8,7 +8,6 @@ import {
   CheckCircle2, 
   Copy, 
   Download, 
-  Sparkles,
   Layers,
   BookOpen
 } from 'lucide-react';

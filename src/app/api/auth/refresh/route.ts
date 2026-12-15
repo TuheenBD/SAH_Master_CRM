@@ -1,5 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { verifySessionFromRequest, setAuthCookies, clearAuthCookies } from '@/lib/serverAuth';
+import { setMasterSessionCookie, signMasterSessionToken } from '@/lib/edgeSession';
+import {
+  clearAuthCookies,
+  setAuthCookies,
+  touchIdleGuardCookie,
+  verifySessionFromRequest,
+} from '@/lib/serverAuth';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,6 +26,16 @@ export async function POST(request: NextRequest) {
   );
   if (check.refreshedTokens) {
     setAuthCookies(res, check.refreshedTokens);
+  } else {
+    touchIdleGuardCookie(res);
+  }
+  if (check.sessionSource === 'passkey') {
+    const renewed = await signMasterSessionToken({
+      sub: check.user.id,
+      email: check.user.email,
+      fullName: check.user.fullName,
+    });
+    if (renewed) setMasterSessionCookie(res, renewed);
   }
   return res;
 }

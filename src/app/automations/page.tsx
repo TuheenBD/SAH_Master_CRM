@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { 
   Send, 
-  Sparkles, 
   Play, 
   Pause, 
   Clock, 

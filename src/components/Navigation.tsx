@@ -58,7 +58,7 @@ export default function Navigation() {
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-2 text-xs border-b border-slate-800/60">
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-1.5 font-bold tracking-wider text-slate-200">
-            <span className="inline-block h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="inline-block h-2.5 w-2.5 rounded-full bg-emerald-500" />
             <span>MASTER_CRM OS</span>
             <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-400 font-mono">v2.4 PERSONAL</span>
           </div>

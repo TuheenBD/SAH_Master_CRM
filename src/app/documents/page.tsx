@@ -33,7 +33,6 @@ import {
   Calendar, 
   ShieldAlert, 
   Lock, 
-  Sparkles, 
   Building2, 
   Tv2, 
   Globe2, 
@@ -989,7 +988,7 @@ Attested: Syed Akramul Hassan`;
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div className="flex items-start gap-3">
               <div className="h-10 w-10 rounded-xl bg-amber-100 text-amber-900 border border-amber-300 flex items-center justify-center shrink-0">
-                <AlertTriangle className="h-5 w-5 text-amber-700 animate-pulse" />
+                <AlertTriangle className="h-5 w-5 text-amber-700" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
@@ -1281,7 +1280,7 @@ Attested: Syed Akramul Hassan`;
       {selectedIds.length > 0 && (
         <div className="sticky top-20 z-30 rounded-xl bg-[#1F3A2E] text-white px-4 py-3 shadow-lg flex flex-wrap items-center justify-between gap-3 animate-in fade-in slide-in-from-top-2">
           <div className="flex items-center gap-3">
-            <span className="h-2 w-2 rounded-full bg-[#C8A96A] animate-pulse" />
+            <span className="h-2 w-2 rounded-full bg-[#C8A96A]" />
             <span className="font-extrabold text-xs">
               {selectedIds.length} {selectedIds.length === 1 ? 'Document' : 'Documents'} Selected
             </span>
@@ -1394,7 +1393,7 @@ Attested: Syed Akramul Hassan`;
                     </span>
 
                     {newlySavedId === doc.id && (
-                      <span className="inline-flex items-center gap-1 rounded bg-emerald-100 text-emerald-800 border border-emerald-300 px-2 py-0.5 text-[9px] font-extrabold animate-pulse">
+                      <span className="inline-flex items-center gap-1 rounded bg-emerald-100 text-emerald-800 border border-emerald-300 px-2 py-0.5 text-[9px] font-extrabold">
                         <Check className="h-3 w-3" /> Just Saved
                       </span>
                     )}
@@ -1446,7 +1445,7 @@ Attested: Syed Akramul Hassan`;
                 {doc.expiryDate && isRenewalDue(doc.expiryDate) && (
                   <div className="flex items-center justify-between p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-xs shadow-2xs">
                     <div className="flex items-center gap-1.5 min-w-0">
-                      <Clock className="h-4 w-4 text-amber-700 animate-pulse shrink-0" />
+                      <Clock className="h-4 w-4 text-amber-700 shrink-0" />
                       <span className="font-bold truncate">
                         {(() => {
                           const d = getDaysUntilExpiration(doc.expiryDate);
@@ -1534,7 +1533,99 @@ Attested: Syed Akramul Hassan`;
       {/* =================================================================== */}
       {filteredDocuments.length > 0 && viewMode === 'TABLE' && (
         <div className="rounded-xl border border-[#DDE3DD] bg-white overflow-hidden shadow-xs">
-          <div className="overflow-x-auto">
+          <div className="md:hidden divide-y divide-[#DDE3DD]">
+            {filteredDocuments.map((doc) => {
+              const isSelected = selectedIds.includes(doc.id);
+              return (
+                <div key={doc.id} className={`p-4 space-y-2.5 ${isSelected ? 'bg-[#F4F6F4]/50' : ''}`}>
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-start gap-2 min-w-0">
+                      <button
+                        onClick={() => handleToggleSelect(doc.id)}
+                        aria-label={`Select ${doc.title}`}
+                        className="min-w-[44px] min-h-[44px] flex items-center justify-center -ml-2 -mt-2 shrink-0"
+                      >
+                        {isSelected ? (
+                          <CheckSquare className="h-4 w-4 text-[#1F3A2E]" />
+                        ) : (
+                          <Square className="h-4 w-4 text-[#8FA899]" />
+                        )}
+                      </button>
+                      <div className="min-w-0">
+                        <button
+                          type="button"
+                          onClick={() => setPreviewDoc(doc)}
+                          className="text-left font-bold text-sm text-[#1F3A2E] flex items-center gap-1.5"
+                        >
+                          <span className="shrink-0">{getFileIcon(doc.fileType)}</span>
+                          <span className="break-words">{doc.title}</span>
+                        </button>
+                        <div className="text-[11px] font-mono text-[#6B7269] truncate">{doc.fileName}</div>
+                      </div>
+                    </div>
+                    <span className="shrink-0 px-2 py-0.5 text-[10px] font-bold rounded bg-[#F4F6F4] border border-[#DDE3DD] text-[#1F3A2E]">
+                      {doc.companyCode === 'ARIELMC' ? 'ArielMC' : doc.companyCode === 'LINDA' ? 'Linda Resort' : doc.companyCode}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#556055]">
+                    <span>{doc.category.replace(/_/g, ' ')}</span>
+                    <span>&bull;</span>
+                    <span className="font-mono font-bold text-[#1F3A2E]">{doc.fileType} ({doc.fileSize})</span>
+                    <span>&bull;</span>
+                    <span className="font-mono">{doc.uploadDate}</span>
+                    {doc.expiryDate && (
+                      <span className="font-mono text-[#8A5A00]">Exp: {doc.expiryDate}</span>
+                    )}
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 pt-1">
+                    <span className="px-2 py-0.5 text-[10px] font-extrabold uppercase rounded font-mono bg-[#F4F6F4] border border-[#DDE3DD] text-[#1F3A2E]">
+                      {doc.securityLevel}
+                    </span>
+                    <div className="flex items-center gap-1">
+                      <button
+                        onClick={() => setPreviewDoc(doc)}
+                        aria-label={`Preview ${doc.title}`}
+                        className="min-w-[44px] min-h-[44px] rounded-lg border border-[#DDE3DD] inline-flex items-center justify-center text-[#556055]"
+                      >
+                        <Eye className="h-4 w-4" />
+                      </button>
+                      <button
+                        onClick={() => handleDownload(doc)}
+                        aria-label={`Download ${doc.title}`}
+                        className="min-w-[44px] min-h-[44px] rounded-lg border border-[#DDE3DD] inline-flex items-center justify-center text-[#556055]"
+                      >
+                        <Download className="h-4 w-4" />
+                      </button>
+                      <button
+                        onClick={() => setSharingDoc(doc)}
+                        aria-label={`Share ${doc.title}`}
+                        className="min-w-[44px] min-h-[44px] rounded-lg border border-[#DDE3DD] inline-flex items-center justify-center text-[#556055]"
+                      >
+                        <Share2 className="h-4 w-4" />
+                      </button>
+                      <button
+                        onClick={() => handleOpenEdit(doc)}
+                        aria-label={`Edit ${doc.title}`}
+                        className="min-w-[44px] min-h-[44px] rounded-lg border border-[#DDE3DD] inline-flex items-center justify-center text-[#556055]"
+                      >
+                        <Edit2 className="h-4 w-4" />
+                      </button>
+                      <button
+                        onClick={() => setDeleteConfirmDoc(doc)}
+                        aria-label={`Delete ${doc.title}`}
+                        className="min-w-[44px] min-h-[44px] rounded-lg border border-[#DDE3DD] inline-flex items-center justify-center text-rose-600"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="bg-[#F4F6F4] border-b border-[#DDE3DD] text-[#1F3A2E] font-bold uppercase tracking-wider">
                 <tr>
@@ -1582,7 +1673,7 @@ Attested: Syed Akramul Hassan`;
                           <div className="shrink-0">{getFileIcon(doc.fileType)}</div>
                           <span>{doc.title}</span>
                           {newlySavedId === doc.id && (
-                            <span className="inline-flex items-center gap-1 rounded bg-emerald-100 text-emerald-800 border border-emerald-300 px-1.5 py-0.5 text-[9px] font-extrabold animate-pulse">
+                            <span className="inline-flex items-center gap-1 rounded bg-emerald-100 text-emerald-800 border border-emerald-300 px-1.5 py-0.5 text-[9px] font-extrabold">
                               <Check className="h-2.5 w-2.5" /> Just Saved
                             </span>
                           )}
@@ -1628,7 +1719,7 @@ Attested: Syed Akramul Hassan`;
                             <div className="text-[10px] text-[#8A5A00] font-semibold">Exp: {doc.expiryDate}</div>
                             {isRenewalDue(doc.expiryDate) && (
                               <div className="mt-0.5 flex items-center gap-1">
-                                <span className="inline-flex items-center gap-1 text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-amber-100 text-amber-900 border border-amber-300 animate-pulse font-mono">
+                                <span className="inline-flex items-center gap-1 text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-amber-100 text-amber-900 border border-amber-300 font-mono">
                                   <Clock className="h-2.5 w-2.5" />
                                   {(() => {
                                     const d = getDaysUntilExpiration(doc.expiryDate);

@@ -181,7 +181,7 @@ export default function ExpensesPage() {
             <span className="text-xs font-black text-[#7E22CE] uppercase tracking-wider">
               Reimbursable Owed to Me
             </span>
-            <span className="px-1.5 py-0.5 rounded bg-[#7E22CE] text-white text-[9.5px] font-extrabold animate-pulse">
+            <span className="px-1.5 py-0.5 rounded bg-[#7E22CE] text-white text-[9.5px] font-extrabold">
               Entity Due
             </span>
           </div>
@@ -261,9 +261,74 @@ export default function ExpensesPage() {
         </button>
       </div>
 
-      {/* Expense Records Table */}
+      {/* Expense Records Table / Mobile Cards */}
       <div className="rounded-xl border border-[#DDE3DD] bg-white overflow-hidden shadow-sm">
-        <div className="overflow-x-auto">
+        <div className="md:hidden divide-y divide-[#DDE3DD]">
+          {filteredExpenses.length === 0 ? (
+            <div className="py-10 px-4 text-center text-xs text-[#6B7269]">
+              No deal expenses logged yet. Click &quot;+ Record Deal Expense&quot; above to log your first expenditure.
+            </div>
+          ) : (
+            filteredExpenses.map((exp) => (
+              <div key={exp.id} className="p-4 space-y-2.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <div className="font-mono font-bold text-[#1F3A2E] text-xs">{exp.expenseNumber}</div>
+                    <div className="text-[11px] text-[#6B7269] font-mono">{exp.date}</div>
+                  </div>
+                  <div className="text-right">
+                    <div className="font-mono font-black text-rose-700 text-sm">
+                      -{exp.currency === 'USD' ? '$' : '৳'}{exp.amount.toLocaleString()}
+                    </div>
+                    <span className={`inline-block mt-1 px-2 py-0.5 text-[10px] font-bold rounded ${
+                      exp.companyCode === 'BIZMAN' ? 'bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0]' :
+                      exp.companyCode === 'LINDA' ? 'bg-black text-white px-1.5 py-0.5 text-[9px] font-extrabold tracking-wider' :
+                      'bg-[#F0FDF4] text-[#166534] border border-[#BBF7D0]'
+                    }`}>
+                      {exp.companyCode === 'ARIELMC' ? 'ArielMC' : exp.companyCode === 'LINDA' ? 'Linda Resort' : exp.companyCode}
+                    </span>
+                  </div>
+                </div>
+                <div>
+                  <div className="font-bold text-sm text-[#1F3A2E]">{exp.description}</div>
+                  <div className="text-xs text-[#6B7269]">
+                    Vendor: <strong className="text-[#1A1A1A]">{exp.vendorRecipient}</strong>
+                  </div>
+                  {exp.leadTitle && (
+                    <div className="mt-1 inline-block rounded-md bg-[#EEF2FF] border border-[#C7D2FE] px-2 py-0.5 text-[11px] font-bold text-[#4338CA]">
+                      {exp.leadTitle}
+                    </div>
+                  )}
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded border inline-flex items-center gap-1 ${
+                    exp.paidBy === 'MY_PERSONAL_FUNDS'
+                      ? 'bg-[#FBF9F4] text-[#8C6D2D] border-[#C8A96A]/50'
+                      : 'bg-[#F1F5F9] text-[#475569] border-[#CBD5E1]'
+                  }`}>
+                    <Wallet className="h-3 w-3" />
+                    <span>{exp.paidBy === 'MY_PERSONAL_FUNDS' ? 'Personal Pocket' : 'Entity Account'}</span>
+                  </span>
+                  {exp.isReimbursable && exp.reimbursementStatus === 'PENDING_REIMBURSEMENT' ? (
+                    <button
+                      onClick={() => handleMarkReimbursed(exp.id)}
+                      className="min-h-[44px] rounded-lg bg-[#DCFCE7] hover:bg-[#15803D] text-[#15803D] hover:text-white px-3 text-xs font-bold border border-[#86EFAC] transition-all shadow-xs"
+                    >
+                      Mark Reimbursed
+                    </button>
+                  ) : exp.isReimbursable ? (
+                    <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-[#DCFCE7] text-[#15803D] border border-[#86EFAC] inline-flex items-center gap-1">
+                      <Check className="h-3 w-3" /> Reimbursed
+                    </span>
+                  ) : (
+                    <span className="text-[11px] text-[#6B7269]">Non-Reimbursable</span>
+                  )}
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-[#F8F9F8] border-b border-[#DDE3DD] text-[#1F3A2E] font-extrabold uppercase tracking-wider text-[11px]">
               <tr>

@@ -30,6 +30,50 @@ html[data-mode="dark"] {
   --main-muted: #B6C9BE !important;
 }
 
+@media screen {
+  html[data-mode="dark"] body {
+    background-color: var(--main-bg);
+    color: var(--main-text);
+  }
+
+  html[data-mode="dark"] main .bg-white,
+  html[data-mode="dark"] main .bg-\[\#FFFFFF\] {
+    background-color: var(--main-card) !important;
+  }
+
+  html[data-mode="dark"] main .bg-\[\#F4F6F4\],
+  html[data-mode="dark"] main .bg-\[\#F8F9F8\],
+  html[data-mode="dark"] main .bg-\[\#F9FAF9\],
+  html[data-mode="dark"] main .bg-\[\#F5F7F5\] {
+    background-color: var(--main-card-sub) !important;
+  }
+
+  html[data-mode="dark"] main .border-\[\#DDE3DD\],
+  html[data-mode="dark"] main .border-\[\#E5EAE5\] {
+    border-color: var(--main-border) !important;
+  }
+
+  html[data-mode="dark"] main .text-\[\#1A1A1A\],
+  html[data-mode="dark"] main .text-\[\#1F3A2E\],
+  html[data-mode="dark"] main .text-\[\#222B24\] {
+    color: var(--main-text) !important;
+  }
+
+  html[data-mode="dark"] main .text-\[\#556055\],
+  html[data-mode="dark"] main .text-\[\#6B7269\],
+  html[data-mode="dark"] main .text-\[\#7A857C\] {
+    color: var(--main-muted) !important;
+  }
+
+  html[data-mode="dark"] main input:not([type="checkbox"]):not([type="radio"]),
+  html[data-mode="dark"] main select,
+  html[data-mode="dark"] main textarea {
+    background-color: #0F1E16 !important;
+    border-color: var(--main-border) !important;
+    color: var(--main-text) !important;
+  }
+}
+
 /* ==============================================================================
    MASTER CRM MULTI-THEME ENGINE
    Rule: Side Panel & Header DARK | Main Window LIGHT

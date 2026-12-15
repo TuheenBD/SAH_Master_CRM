@@ -11,7 +11,6 @@ import {
   CheckCircle2, 
   AlertCircle, 
   Layers,
-  Sparkles,
   PhoneCall,
   Edit2,
   Trash2,
@@ -379,7 +378,7 @@ export default function CalendarPage() {
       {selectedIds.length > 0 && (
         <div className="rounded-xl bg-[#1F3A2E] text-white px-4 py-3 shadow-md flex flex-wrap items-center justify-between gap-3 animate-in fade-in slide-in-from-top-2">
           <div className="flex items-center gap-3">
-            <span className="h-2 w-2 rounded-full bg-[#C8A96A] animate-pulse" />
+            <span className="h-2 w-2 rounded-full bg-[#C8A96A]" />
             <span className="font-extrabold text-xs">
               {selectedIds.length} {selectedIds.length === 1 ? 'Action Item' : 'Action Items'} Selected
             </span>

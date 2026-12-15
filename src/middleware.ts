@@ -8,6 +8,8 @@ const PUBLIC_API_PREFIXES = [
   '/api/auth/me',
   '/api/auth/refresh',
   '/api/auth/mfa/verify',
+  '/api/auth/passkey/status',
+  '/api/auth/passkey/login',
 ];
 
 const SYNC_OR_WEBHOOK_PREFIXES = ['/api/sync/arielmc', '/api/webhooks/energy-lead'];

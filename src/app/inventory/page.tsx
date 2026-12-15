@@ -13,7 +13,6 @@ import {
   Plus,
   Radio,
   Clock,
-  Sparkles,
   Palmtree,
   Hotel,
   Users

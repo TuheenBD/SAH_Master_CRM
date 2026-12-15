@@ -19,9 +19,8 @@ import {
   Wallet, 
   FileSpreadsheet, 
   FolderKanban, 
-  Menu, 
-  X, 
-  Sparkles,
+  Menu,
+  X,
   Lock,
   LogOut,
   Sun,
@@ -222,7 +221,7 @@ export default function Sidebar() {
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={() => setMobileOpen(false)}
-                            className="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-semibold text-emerald-400 hover:bg-emerald-950/40 hover:text-emerald-300 transition-all border border-emerald-500/20"
+                            className="flex items-center justify-between rounded-lg px-2.5 min-h-[44px] lg:min-h-0 lg:py-1.5 text-xs font-semibold text-emerald-400 hover:bg-emerald-950/40 hover:text-emerald-300 transition-all border border-emerald-500/20"
                           >
                             <div className="flex items-center gap-2.5 min-w-0">
                               <item.icon className="h-3.5 w-3.5 shrink-0 text-amber-400" />
@@ -240,7 +239,7 @@ export default function Sidebar() {
                           key={item.href}
                           href={fullHref}
                           onClick={() => setMobileOpen(false)}
-                          className={`flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all ${
+                          className={`flex items-center gap-2.5 rounded-lg px-2.5 min-h-[44px] lg:min-h-0 lg:py-1.5 text-xs font-semibold transition-all ${
                             isActive
                               ? 'bg-[var(--sidebar-hover)] text-[var(--sidebar-active-text)] border-l-4 border-l-[var(--sidebar-active-text)] shadow-inner'
                               : 'text-[var(--sidebar-muted)] hover:bg-[var(--sidebar-hover)] hover:text-white'
@@ -271,7 +270,7 @@ export default function Sidebar() {
               className="w-full min-h-[44px] px-2.5 py-1.5 rounded-lg border border-[#C8A96A]/45 bg-[#C8A96A]/15 hover:bg-[#C8A96A]/25 text-[#F2DCAB] flex items-center justify-center gap-2 text-xs font-bold transition-colors cursor-pointer"
             >
               <BellRing className="h-4 w-4 text-[#C8A96A]" />
-              <span>Push Notifications</span>
+              <span>Security &amp; Push Alerts</span>
             </button>
             <div className="flex items-center gap-2 rounded-lg p-1.5 bg-[var(--sidebar-bg)] border border-[var(--sidebar-border)]">
               <div className="h-8 w-8 rounded-full overflow-hidden border border-[#C8A96A]/80 bg-[#0A1628] shadow-sm flex items-center justify-center shrink-0">

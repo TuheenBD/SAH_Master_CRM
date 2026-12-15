@@ -14,8 +14,19 @@ import {
   ArrowLeft,
   Mail,
   LogOut,
+  Sun,
+  Moon,
+  Fingerprint,
 } from 'lucide-react';
 import { playClickSound } from '@/lib/sound';
+import { useTheme } from '@/lib/theme';
+import {
+  authenticateWithPasskey,
+  fromBase64Url,
+  isConditionalMediationAvailable,
+  isPlatformAuthenticatorAvailable,
+  verifyAssertionResponse,
+} from '@/lib/webauthn-client';
 
 interface AuthContextType {
   isAuthenticated: boolean;
@@ -54,7 +65,13 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
   const [pwaLocked, setPwaLocked] = useState<boolean>(false);
   const [unlockPw, setUnlockPw] = useState<string>('');
   const [unlockErr, setUnlockErr] = useState<string>('');
+  const [passkeySupported, setPasskeySupported] = useState<boolean>(false);
+  const [passkeysEnrolled, setPasskeysEnrolled] = useState<boolean>(false);
+  const [passkeyBusy, setPasskeyBusy] = useState<boolean>(false);
   const staySignedInRef = React.useRef<() => void>(() => {});
+  const conditionalAbortRef = React.useRef<AbortController | null>(null);
+  const { appearanceMode, setAppearanceMode } = useTheme();
+  const isLightMode = appearanceMode === 'light';
 
   const lockVault = async (isTimeout = false) => {
     try {
@@ -74,6 +91,17 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
     setErrorMessage('');
     if (isTimeout) {
       setTimeoutNotice(true);
+      try {
+        if (typeof window !== 'undefined') {
+          window.history.replaceState(null, '', '/?reason=timeout');
+        }
+      } catch {}
+    } else {
+      try {
+        if (typeof window !== 'undefined' && window.location.search.includes('reason=timeout')) {
+          window.history.replaceState(null, '', '/');
+        }
+      } catch {}
     }
     playClickSound();
   };
@@ -212,6 +240,12 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
       localStorage.removeItem('sah_failed_attempts');
       localStorage.removeItem('sah_lockout_until');
       sessionStorage.removeItem('sah_master_crm_tab_session');
+      if (typeof window !== 'undefined') {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('reason') === 'timeout') {
+          setTimeoutNotice(true);
+        }
+      }
     } catch {}
 
     let cancelled = false;
@@ -280,6 +314,12 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
 
       if (data.user) {
         setPasswordInput('');
+        setTimeoutNotice(false);
+        try {
+          if (typeof window !== 'undefined' && window.location.search.includes('reason=timeout')) {
+            window.history.replaceState(null, '', window.location.pathname || '/');
+          }
+        } catch {}
         setCurrentUser(data.user);
         setIsAuthenticated(true);
       }
@@ -287,6 +327,101 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
       setErrorMessage('Authentication service unreachable.');
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  // Discover enrolled Founder passkeys & enable Safari Conditional Passkey Autofill
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      const plat = await isPlatformAuthenticatorAvailable();
+      if (!active) return;
+      setPasskeySupported(plat);
+      try {
+        const res = await fetch('/api/auth/passkey/status', { cache: 'no-store' });
+        const data = (await res.json().catch(() => null)) as { enrolled?: boolean } | null;
+        if (active && data?.enrolled) {
+          setPasskeysEnrolled(true);
+        }
+      } catch {}
+
+      if (isAuthenticated || isLoading || mode !== 'LOGIN') return;
+      const cond = await isConditionalMediationAvailable();
+      if (!active || !cond) return;
+      try {
+        const optRes = await fetch('/api/auth/passkey/login/options', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({}),
+          cache: 'no-store',
+        });
+        const optJson = (await optRes.json().catch(() => null)) as {
+          ok?: boolean;
+          options?: { challenge: string; rpId: string; timeout?: number; userVerification?: UserVerificationRequirement };
+        } | null;
+        if (!active || !optRes.ok || !optJson?.options) return;
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        conditionalAbortRef.current = controller;
+        const cred = (await navigator.credentials.get({
+          mediation: 'conditional',
+          ...(controller ? { signal: controller.signal } : {}),
+          publicKey: {
+            challenge: fromBase64Url(optJson.options.challenge),
+            rpId: optJson.options.rpId,
+            timeout: optJson.options.timeout ?? 60_000,
+            userVerification: optJson.options.userVerification ?? 'required',
+          },
+        })) as PublicKeyCredential | null;
+        if (!active || !cred) return;
+        const verified = await verifyAssertionResponse(cred);
+        if (verified.ok && verified.user) {
+          setTimeoutNotice(false);
+          setCurrentUser(verified.user as { email: string; fullName: string; role: string });
+          setIsAuthenticated(true);
+        }
+      } catch (err) {
+        if (err instanceof DOMException && err.name === 'AbortError') return;
+      }
+    })();
+
+    return () => {
+      active = false;
+      conditionalAbortRef.current?.abort();
+      conditionalAbortRef.current = null;
+    };
+  }, [isAuthenticated, isLoading, mode]);
+
+  const handlePasskeySignIn = async (isLockGate = false) => {
+    playClickSound();
+    conditionalAbortRef.current?.abort();
+    conditionalAbortRef.current = null;
+    if (isLockGate) setUnlockErr('');
+    else setErrorMessage('');
+    setPasskeyBusy(true);
+    try {
+      const targetEmail = isLockGate
+        ? currentUser?.email || 'tuheen@arielmc.com'
+        : emailInput.trim() || 'tuheen@arielmc.com';
+      const result = await authenticateWithPasskey(targetEmail);
+      if (!result.ok) {
+        if (isLockGate) setUnlockErr(result.error);
+        else setErrorMessage(result.error);
+        return;
+      }
+      if (isLockGate) {
+        setUnlockPw('');
+        setPwaLocked(false);
+        delete document.documentElement.dataset.pwaLocked;
+        sessionStorage.removeItem('arielmc_mcrm_locked_v1');
+        sessionStorage.removeItem('arielmc_mcrm_lock_at_v1');
+        staySignedInRef.current();
+      } else if (result.user) {
+        setTimeoutNotice(false);
+        setCurrentUser(result.user as { email: string; fullName: string; role: string });
+        setIsAuthenticated(true);
+      }
+    } finally {
+      setPasskeyBusy(false);
     }
   };
 
@@ -342,9 +477,20 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
           >
             <div className="w-full max-w-sm rounded-2xl border border-[#2C5240] bg-[#12231B] p-6 space-y-4 text-center">
               <Lock className="w-8 h-8 text-[#C8A96A] mx-auto" />
-              <h2 className="text-lg font-bold">Unlock ArielMC™ CRM</h2>
+              <h2 className="text-lg font-bold">Unlock Master CRM</h2>
               <p className="text-xs text-[#CFE0D5]">{currentUser?.email}</p>
               {unlockErr && <div className="p-2 rounded-lg bg-rose-950/60 text-rose-200 text-xs">{unlockErr}</div>}
+              {passkeySupported && passkeysEnrolled && (
+                <button
+                  type="button"
+                  disabled={passkeyBusy}
+                  onClick={() => void handlePasskeySignIn(true)}
+                  className="w-full min-h-[46px] rounded-xl border border-[#C8A96A] bg-[#0F1E16] hover:bg-[#1E3B2E] text-white font-bold text-xs flex items-center justify-center gap-2 disabled:opacity-50"
+                >
+                  <Fingerprint className="w-4 h-4 text-[#C8A96A]" />
+                  <span>{passkeyBusy ? 'Verifying Biometrics...' : 'Unlock with Face ID / Touch ID'}</span>
+                </button>
+              )}
               <form
                 onSubmit={async (e) => {
                   e.preventDefault();
@@ -426,22 +572,56 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
 
   return (
     <AuthContext.Provider value={{ isAuthenticated, lockVault, unlockVault, currentUser }}>
-      <div className="min-h-screen w-full bg-[#091510] bg-radial from-[#122B20] via-[#0D1F17] to-[#070F0C] text-white flex flex-col justify-between p-4 sm:p-6 md:p-8 relative overflow-x-hidden selection:bg-[#C8A96A] selection:text-[#0D1F17]">
-        <div className="relative z-10 flex items-center justify-between border-b border-[#2C5240]/60 pb-3 max-w-4xl mx-auto w-full text-xs">
+      <div
+        className={`min-h-screen w-full flex flex-col justify-between p-4 sm:p-6 md:p-8 relative overflow-x-hidden selection:bg-[#C8A96A] selection:text-[#0D1F17] ${
+          isLightMode ? 'bg-[#F4F6F4] text-[#1A1A1A]' : 'bg-[#091510] text-white'
+        }`}
+        style={{ paddingTop: 'max(1rem, env(safe-area-inset-top))', paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}
+      >
+        <div
+          className={`relative z-10 flex items-center justify-between border-b pb-3 max-w-4xl mx-auto w-full text-xs ${
+            isLightMode ? 'border-[#DDE3DD]' : 'border-[#2C5240]/60'
+          }`}
+        >
           <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-[#86EFAC]" />
-            <span className="font-mono text-[10px] tracking-widest text-[#86EFAC] font-bold uppercase">
+            <span className="h-2 w-2 rounded-full bg-emerald-500" />
+            <span
+              className={`font-mono text-[10px] tracking-widest font-bold uppercase ${
+                isLightMode ? 'text-[#1F3A2E]' : 'text-[#86EFAC]'
+              }`}
+            >
               SERVER-VERIFIED ENCLAVE &bull; ZERO-TRUST SESSION
             </span>
           </div>
-          <div className="flex items-center gap-2 text-[10px] font-mono text-[#C8A96A]/80">
-            <Shield className="h-3.5 w-3.5 text-[#C8A96A]" />
-            <span className="hidden sm:inline">FOUNDER ONLY · TUHEEN@ARIELMC.COM</span>
+          <div className="flex items-center gap-2 text-[10px] font-mono">
+            <span className={`hidden sm:inline-flex items-center gap-1.5 ${isLightMode ? 'text-[#8A6D3B]' : 'text-[#C8A96A]/80'}`}>
+              <Shield className="h-3.5 w-3.5 text-[#C8A96A]" />
+              <span>FOUNDER ONLY &middot; TUHEEN@ARIELMC.COM</span>
+            </span>
+            <button
+              type="button"
+              onClick={() => setAppearanceMode(isLightMode ? 'dark' : 'light')}
+              aria-label={isLightMode ? 'Switch to Dark mode' : 'Switch to Light mode'}
+              title={isLightMode ? 'Dark Mode' : 'Light Mode'}
+              className={`min-w-[44px] min-h-[44px] rounded-xl border flex items-center justify-center transition-colors ${
+                isLightMode
+                  ? 'border-[#DDE3DD] bg-white text-[#1F3A2E] hover:bg-[#F9FAF9]'
+                  : 'border-[#2C5240] bg-[#0F241B] text-[#C8A96A] hover:bg-[#162B22]'
+              }`}
+            >
+              {isLightMode ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+            </button>
           </div>
         </div>
 
         <div className="relative z-10 max-w-md mx-auto w-full my-auto py-4">
-          <div className="rounded-3xl border-2 border-[#C8A96A]/60 bg-[#0F241B]/95 backdrop-blur-xl p-6 sm:p-8 shadow-[0_0_50px_rgba(200,169,106,0.15)] space-y-5 text-center">
+          <div
+            className={`rounded-3xl border-2 p-6 sm:p-8 space-y-5 text-center ${
+              isLightMode
+                ? 'border-[#C8A96A]/70 bg-white shadow-xl text-[#1A1A1A]'
+                : 'border-[#C8A96A]/60 bg-[#0F241B] shadow-2xl text-white'
+            }`}
+          >
             <div className="relative mx-auto w-20 h-20">
               <div className="relative h-full w-full rounded-2xl border-2 border-[#C8A96A] bg-[#0A1628] p-1.5 shadow-2xl flex items-center justify-center overflow-hidden">
                 <img src="/logos/master-crm-icon.png" alt="Master CRM Seal" className="h-full w-full object-contain" />
@@ -449,27 +629,45 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
             </div>
 
             <div>
-              <div className="text-[10px] font-serif uppercase tracking-widest text-[#C8A96A] font-bold">
+              <div className={`text-[10px] font-serif uppercase tracking-widest font-bold ${isLightMode ? 'text-[#8A6D3B]' : 'text-[#C8A96A]'}`}>
                 SYED AKRAMUL HASSAN &bull; PRIVATE EXECUTIVE VAULT
               </div>
-              <h1 className="text-2xl font-black tracking-tight text-white mt-1">
+              <h1 className={`text-2xl font-black tracking-tight mt-1 ${isLightMode ? 'text-[#1F3A2E]' : 'text-white'}`}>
                 Master <span className="text-[#C8A96A]">CRM</span>
               </h1>
-              <p className="text-[11px] text-[#9BB1A6] mt-1">
-                Strictly restricted to <span className="text-[#C8A96A] font-semibold">tuheen@arielmc.com</span>. Staff must use{' '}
-                <a href="https://crm.arielmc.com" className="underline text-[#C8A96A]">ArielMC™ CRM</a> via Staff Portal.
+              <p className={`text-xs mt-1 ${isLightMode ? 'text-[#556055]' : 'text-[#9BB1A6]'}`}>
+                Strictly restricted to <span className={`font-semibold ${isLightMode ? 'text-[#8A6D3B]' : 'text-[#C8A96A]'}`}>tuheen@arielmc.com</span>. Staff must use{' '}
+                <a
+                  href="https://crm.arielmc.com"
+                  className={`inline-flex items-center min-h-[44px] px-1 underline font-semibold ${isLightMode ? 'text-[#1F3A2E]' : 'text-[#C8A96A]'}`}
+                >
+                  ArielMC™ CRM
+                </a>{' '}
+                via Staff Portal.
               </p>
             </div>
 
             {timeoutNotice && (
-              <div className="flex items-start gap-2 text-left text-xs text-amber-200 bg-amber-950/60 border border-amber-700/60 p-3 rounded-xl">
-                <Clock className="h-4 w-4 shrink-0 text-amber-400 mt-0.5" />
+              <div
+                className={`flex items-start gap-2 text-left text-xs border p-3 rounded-xl ${
+                  isLightMode
+                    ? 'text-amber-900 bg-amber-50 border-amber-300'
+                    : 'text-amber-200 bg-amber-950/60 border-amber-700/60'
+                }`}
+              >
+                <Clock className={`h-4 w-4 shrink-0 mt-0.5 ${isLightMode ? 'text-amber-700' : 'text-amber-400'}`} />
                 <span>Signed out after 15 minutes of inactivity. Sign in again to continue.</span>
               </div>
             )}
 
             {errorMessage && (
-              <div className="flex items-center justify-center gap-1.5 text-xs text-rose-400 bg-rose-950/40 border border-rose-800/60 p-2.5 rounded-xl">
+              <div
+                className={`flex items-center justify-center gap-1.5 text-xs border p-2.5 rounded-xl ${
+                  isLightMode
+                    ? 'text-rose-800 bg-rose-50 border-rose-200'
+                    : 'text-rose-400 bg-rose-950/40 border-rose-800/60'
+                }`}
+              >
                 <AlertCircle className="h-4 w-4 shrink-0" />
                 <span>{errorMessage}</span>
               </div>
@@ -478,23 +676,31 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
             {mode === 'LOGIN' && (
               <form onSubmit={handleLoginSubmit} className="space-y-4 text-left">
                 <div>
-                  <label className="block text-[11px] font-bold text-[#9BB1A6] mb-1">Founder Email</label>
+                  <label className={`block text-[11px] font-bold mb-1 ${isLightMode ? 'text-[#556055]' : 'text-[#9BB1A6]'}`}>
+                    Founder Email
+                  </label>
                   <div className="relative">
                     <Mail className="h-4 w-4 text-[#6B7269] absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       type="email"
                       required
-                      autoComplete="username"
+                      autoComplete="username webauthn"
                       value={emailInput}
                       onChange={(e) => setEmailInput(e.target.value)}
                       placeholder="tuheen@arielmc.com"
-                      className="w-full min-h-[46px] rounded-xl border border-[#2C5240] bg-[#091510] p-3 pl-9 text-base md:text-sm text-white focus:border-[#C8A96A] focus:outline-none"
+                      className={`w-full min-h-[46px] rounded-xl border p-3 pl-9 text-base md:text-sm focus:border-[#C8A96A] focus:outline-none ${
+                        isLightMode
+                          ? 'border-[#DDE3DD] bg-[#F9FAF9] text-[#1A1A1A]'
+                          : 'border-[#2C5240] bg-[#091510] text-white'
+                      }`}
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-[#9BB1A6] mb-1">Password</label>
+                  <label className={`block text-[11px] font-bold mb-1 ${isLightMode ? 'text-[#556055]' : 'text-[#9BB1A6]'}`}>
+                    Password
+                  </label>
                   <div className="relative">
                     <Lock className="h-4 w-4 text-[#6B7269] absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
@@ -504,13 +710,19 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
                       value={passwordInput}
                       onChange={(e) => setPasswordInput(e.target.value)}
                       placeholder="Enter your password"
-                      className="w-full min-h-[46px] rounded-xl border border-[#2C5240] bg-[#091510] p-3 pl-9 pr-12 text-base md:text-sm text-white focus:border-[#C8A96A] focus:outline-none"
+                      className={`w-full min-h-[46px] rounded-xl border p-3 pl-9 pr-12 text-base md:text-sm focus:border-[#C8A96A] focus:outline-none ${
+                        isLightMode
+                          ? 'border-[#DDE3DD] bg-[#F9FAF9] text-[#1A1A1A]'
+                          : 'border-[#2C5240] bg-[#091510] text-white'
+                      }`}
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
-                      className="min-w-[44px] min-h-[44px] flex items-center justify-center absolute right-0.5 top-1/2 -translate-y-1/2 text-[#6B7269] hover:text-white"
+                      className={`min-w-[44px] min-h-[44px] flex items-center justify-center absolute right-0.5 top-1/2 -translate-y-1/2 ${
+                        isLightMode ? 'text-[#6B7269] hover:text-[#1F3A2E]' : 'text-[#6B7269] hover:text-white'
+                      }`}
                     >
                       {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
@@ -525,12 +737,28 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
                   <span>{submitting ? 'Verifying...' : 'Sign In'}</span>
                   <ArrowRight className="h-4 w-4" />
                 </button>
+
+                {passkeySupported && passkeysEnrolled && (
+                  <button
+                    type="button"
+                    disabled={passkeyBusy}
+                    onClick={() => void handlePasskeySignIn(false)}
+                    className={`w-full min-h-[48px] py-3 rounded-xl border font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 disabled:opacity-50 ${
+                      isLightMode
+                        ? 'border-[#1F3A2E]/40 bg-[#F9FAF9] hover:bg-[#F4F6F4] text-[#1F3A2E]'
+                        : 'border-[#C8A96A]/70 bg-[#091510] hover:bg-[#162B22] text-white'
+                    }`}
+                  >
+                    <Fingerprint className="h-4 w-4 text-[#C8A96A]" />
+                    <span>{passkeyBusy ? 'Verifying Biometrics...' : 'Sign In with Face ID / Touch ID'}</span>
+                  </button>
+                )}
               </form>
             )}
 
             {mode === '2FA' && (
               <form onSubmit={handle2FASubmit} className="space-y-4">
-                <div className="rounded-xl border border-[#2C5240] bg-[#091510] p-3 text-left space-y-1">
+                <div className="rounded-xl border border-[#2C5240] bg-[#091510] p-3 text-left space-y-1 text-white">
                   <div className="text-xs font-bold text-[#C8A96A] flex items-center gap-1.5">
                     <Smartphone className="h-4 w-4" />
                     <span>Two-Factor Authentication (2FA)</span>
@@ -548,13 +776,13 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
                   autoFocus
                   value={totpCode}
                   onChange={(e) => setTotpCode(e.target.value.replace(/[^0-9]/g, '').slice(0, 6))}
-                  className="w-full text-center tracking-[0.5em] text-2xl font-mono font-black py-3 rounded-xl border border-[#C8A96A] bg-[#091510] text-[#C8A96A] focus:outline-none"
+                  className="w-full min-h-[52px] text-center tracking-[0.5em] text-2xl font-mono font-black py-3 rounded-xl border border-[#C8A96A] bg-[#091510] text-[#C8A96A] focus:outline-none"
                 />
 
                 <button
                   type="submit"
                   disabled={submitting || totpCode.length < 6}
-                  className="w-full py-3 rounded-xl bg-[#C8A96A] hover:bg-[#DBBA7A] disabled:opacity-50 text-[#0D1F17] font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2"
+                  className="w-full min-h-[48px] py-3 rounded-xl bg-[#C8A96A] hover:bg-[#DBBA7A] disabled:opacity-50 text-[#0D1F17] font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2"
                 >
                   <ShieldCheck className="h-4 w-4" />
                   <span>{submitting ? 'Verifying...' : 'Verify Code & Unlock'}</span>
@@ -566,9 +794,9 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
                     setMode('LOGIN');
                     setErrorMessage('');
                   }}
-                  className="text-[11px] text-[#9BB1A6] hover:text-[#C8A96A] flex items-center justify-center gap-1 mx-auto"
+                  className="min-h-[44px] px-4 text-xs text-[#9BB1A6] hover:text-[#C8A96A] flex items-center justify-center gap-1 mx-auto"
                 >
-                  <ArrowLeft className="h-3 w-3" />
+                  <ArrowLeft className="h-3.5 w-3.5" />
                   <span>Back to Sign In</span>
                 </button>
               </form>
@@ -579,7 +807,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
                 <div className="w-12 h-12 mx-auto rounded-full bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400">
                   <Clock className="h-6 w-6" />
                 </div>
-                <h2 className="text-base font-bold text-white">Waiting for Super Admin Approval</h2>
+                <h2 className="text-base font-bold">Waiting for Super Admin Approval</h2>
                 <p className="text-xs text-[#9BB1A6] leading-relaxed">
                   {statusMessage ||
                     'Your access request is pending approval by Syed Akramul Hassan (Super Admin).'}
@@ -590,7 +818,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
                     setMode('LOGIN');
                     setErrorMessage('');
                   }}
-                  className="w-full py-2.5 rounded-xl bg-[#C8A96A] text-[#0D1F17] font-bold text-xs"
+                  className="w-full min-h-[44px] py-2.5 rounded-xl bg-[#C8A96A] text-[#0D1F17] font-bold text-xs"
                 >
                   Back to Sign In
                 </button>
@@ -599,7 +827,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
           </div>
         </div>
 
-        <div className="relative z-10 text-center text-[10px] text-[#C8A96A] font-serif tracking-widest uppercase font-semibold pt-4">
+        <div className={`relative z-10 text-center text-[10px] font-serif tracking-widest uppercase font-semibold pt-4 ${isLightMode ? 'text-[#8A6D3B]' : 'text-[#C8A96A]'}`}>
           SYED AKRAMUL HASSAN &bull; MASTER CRM
         </div>
       </div>

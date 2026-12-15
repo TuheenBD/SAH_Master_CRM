@@ -51,7 +51,7 @@ function detectPlatform(appLabel: string): {
 }
 
 export function PushNotificationManager({
-  appName = 'ArielMC™ CRM',
+  appName = 'Master CRM',
   description = 'Instant lock-screen alerts on iPhone and Android for B2B leads, solar feasibility handoffs, and document renewals.',
 }: {
   appName?: string;

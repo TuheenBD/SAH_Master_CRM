@@ -580,7 +580,20 @@ export default function FinancePage() {
                       {entry.description}
                     </div>
 
-                    <table className="w-full text-left text-xs bg-white rounded-lg border border-[#DDE3DD] overflow-hidden">
+                    <div className="md:hidden space-y-2">
+                      {entry.lines.map((line) => (
+                        <div key={line.id} className="rounded-lg border border-[#DDE3DD] bg-white p-3 space-y-1">
+                          <div className="font-mono text-xs font-bold text-[#1F3A2E]">{line.accountCode} - {line.accountName}</div>
+                          <div className="text-xs text-[#556055]">{line.description}</div>
+                          <div className="flex items-center justify-between pt-1 font-mono text-xs">
+                            <span className="text-[#1E6B3A] font-black">Dr: {line.debit > 0 ? line.debit.toLocaleString() : '-'}</span>
+                            <span className="text-rose-600 font-black">Cr: {line.credit > 0 ? line.credit.toLocaleString() : '-'}</span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <table className="hidden md:table w-full text-left text-xs bg-white rounded-lg border border-[#DDE3DD] overflow-hidden">
                       <thead className="bg-[#F4F6F4] text-[#556055] font-bold text-[11px] border-b border-[#DDE3DD]">
                         <tr>
                           <th className="p-2.5">Account</th>
@@ -622,7 +635,33 @@ export default function FinancePage() {
             </div>
           </div>
 
-          <div className="overflow-x-auto">
+          <div className="md:hidden space-y-2.5">
+            {currentAccounts.map((acc) => (
+              <div key={acc.code} className="rounded-lg border border-[#DDE3DD] bg-[#F8F9F8] p-3.5 space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono font-extrabold text-[#1F3A2E] text-xs">{acc.code}</span>
+                  <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                    acc.type === 'ASSET' ? 'bg-[#E8F0FA] text-[#1F5FA8] border border-[#BBD5F2]' :
+                    acc.type === 'LIABILITY' ? 'bg-[#FEE8E8] text-[#C5221F] border border-[#F8B4B4]' :
+                    acc.type === 'EQUITY' ? 'bg-[#F3E8FF] text-[#6B21A8] border border-[#E9D5FF]' :
+                    acc.type === 'REVENUE' ? 'bg-[#E4F3E9] text-[#1E6B3A] border border-[#B6E2C5]' :
+                    'bg-[#FFF3D6] text-[#8A5A00] border border-[#FBE0A8]'
+                  }`}>
+                    {acc.type}
+                  </span>
+                </div>
+                <div className="font-extrabold text-sm text-[#1A1A1A]">{acc.name}</div>
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-[#556055] font-mono">{acc.classification}</span>
+                  <span className="font-mono font-black text-[#1F3A2E]">
+                    {acc.currency === 'USD' ? '$' : '৳'}{acc.balance.toLocaleString()}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="bg-[#F8F9F8] border-b border-[#DDE3DD] text-[#556055] font-black uppercase text-[11px]">
                 <tr>

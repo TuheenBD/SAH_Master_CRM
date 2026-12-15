@@ -15,8 +15,7 @@ import {
   DollarSign,
   Calendar,
   Lock,
-  Layers,
-  Sparkles
+  Layers
 } from 'lucide-react';
 import { PersonalAccount, PersonalTransaction } from '@/lib/types';
 import { INITIAL_PERSONAL_ACCOUNTS, INITIAL_PERSONAL_TRANSACTIONS } from '@/lib/mock-data';

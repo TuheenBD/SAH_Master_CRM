@@ -17,7 +17,6 @@ import {
   UserPlus,
   Wallet,
   ChevronDown,
-  Sparkles,
   Palette,
   Check,
   Palmtree,
@@ -32,13 +31,16 @@ import {
   Calendar,
   ExternalLink,
   BellRing,
-  X
+  X,
+  Sun,
+  Moon
 } from 'lucide-react';
 import { CompanyCode, COMPANIES, isRenewalDue, getDaysUntilExpiration, DocumentRecord } from '@/lib/types';
 import { INITIAL_DOCUMENTS } from '@/lib/mock-data';
 import { useTheme, THEMES } from '@/lib/theme';
 import { isAudioEnabled, toggleAudioEnabled } from '@/lib/sound';
 import { PushNotificationManager } from '@/components/PushNotificationManager';
+import { PasskeyManager } from '@/components/PasskeyManager';
 
 export default function Header() {
   const pathname = usePathname();
@@ -47,7 +49,8 @@ export default function Header() {
   const activeCompany = (searchParams.get('company') as CompanyCode) || 'CONSOLIDATED';
   const meta = COMPANIES[activeCompany] || COMPANIES.CONSOLIDATED;
 
-  const { currentTheme, setTheme } = useTheme();
+  const { currentTheme, setTheme, appearanceMode, setAppearanceMode } = useTheme();
+  const isDarkMode = appearanceMode === 'dark';
 
   const [quickActionOpen, setQuickActionOpen] = useState(false);
   const [themeDropdownOpen, setThemeDropdownOpen] = useState(false);
@@ -178,10 +181,11 @@ export default function Header() {
             <button
               type="button"
               onClick={() => window.dispatchEvent(new CustomEvent('toggle-mobile-sidebar'))}
-              className="lg:hidden p-2 rounded-lg border border-[var(--header-border)] bg-[var(--sidebar-box-bg)] hover:bg-[var(--sidebar-hover)] text-white shadow-xs shrink-0"
+              className="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg border border-[var(--header-border)] bg-[var(--sidebar-box-bg)] hover:bg-[var(--sidebar-hover)] text-white shadow-xs shrink-0"
               title="Open Navigation Menu"
+              aria-label="Open Navigation Menu"
             >
-              <Menu className="h-4 w-4 text-[var(--header-accent)]" />
+              <Menu className="h-5 w-5 text-[var(--header-accent)]" />
             </button>
 
             {/* Active Entity Logo */}
@@ -231,28 +235,38 @@ export default function Header() {
             </div>
           </div>
 
-          {/* Mobile Right Actions: Quick Action + Sound (Hidden on Desktop) */}
+          {/* Mobile Right Actions: Quick Action + Mode + Sound (Hidden on Desktop) */}
           <div className="flex md:hidden items-center gap-1.5 shrink-0">
-            {/* Quick Action Button for Mobile */}
             <Link
               href={`/leads?company=${activeCompany}&action=new`}
-              className="flex items-center gap-1 rounded-lg bg-[var(--header-accent)] text-[var(--header-bg)] px-2.5 py-1.5 text-[11px] font-black shadow-sm"
+              className="min-h-[44px] flex items-center gap-1 rounded-lg bg-[var(--header-accent)] text-[var(--header-bg)] px-3 py-1.5 text-xs font-black shadow-sm"
               title="New Lead / Deal"
             >
-              <Plus className="h-3.5 w-3.5" />
+              <Plus className="h-4 w-4" />
               <span>Lead</span>
             </Link>
 
-            {/* Audio Toggle for Mobile */}
             <button
+              type="button"
+              onClick={() => setAppearanceMode(isDarkMode ? 'light' : 'dark')}
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg border border-[var(--header-border)] bg-[var(--sidebar-box-bg)] text-[#C8A96A]"
+              aria-label={isDarkMode ? 'Switch to Light mode' : 'Switch to Dark mode'}
+              title={isDarkMode ? 'Light Mode' : 'Dark Mode'}
+            >
+              {isDarkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
+
+            <button
+              type="button"
               onClick={() => {
                 const next = toggleAudioEnabled();
                 setSoundEnabled(next);
               }}
-              className="p-1.5 rounded-lg border border-[var(--header-border)] bg-[var(--sidebar-box-bg)] text-[var(--header-sub)]"
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg border border-[var(--header-border)] bg-[var(--sidebar-box-bg)] text-[var(--header-sub)]"
+              aria-label="Toggle Audio"
               title="Toggle Audio"
             >
-              {soundEnabled ? <Volume2 className="h-3.5 w-3.5 text-[#C8A96A]" /> : <VolumeX className="h-3.5 w-3.5 opacity-60" />}
+              {soundEnabled ? <Volume2 className="h-4 w-4 text-[#C8A96A]" /> : <VolumeX className="h-4 w-4 opacity-60" />}
             </button>
           </div>
         </div>
@@ -283,8 +297,9 @@ export default function Header() {
               return (
                 <button
                   key={code}
+                  type="button"
                   onClick={() => switchCompany(code)}
-                  className={`rounded-lg px-2 py-1 text-[11px] font-semibold transition-all whitespace-nowrap flex items-center gap-1 shrink-0 ${activeStyle}`}
+                  className={`min-h-[44px] md:min-h-[30px] rounded-lg px-2.5 md:px-2 py-1 text-[11px] font-semibold transition-all whitespace-nowrap flex items-center gap-1 shrink-0 ${activeStyle}`}
                 >
                   {code === 'CONSOLIDATED' && (
                     <img src="/logos/master-crm-icon.png" alt="Master CRM" className="h-3.5 w-3.5 rounded-full object-contain shrink-0 border border-[#C8A96A]/40" />
@@ -318,14 +333,25 @@ export default function Header() {
           </div>
         </div>
 
-        {/* Right on Desktop: Theme Switcher, Quick Action & Notifications */}
+        {/* Right on Desktop: Appearance Mode, Theme Switcher, Quick Action & Notifications */}
         <div className="hidden md:flex items-center gap-2 shrink-0 self-end md:self-auto">
+          <button
+            type="button"
+            onClick={() => setAppearanceMode(isDarkMode ? 'light' : 'dark')}
+            aria-label={isDarkMode ? 'Switch to Light mode' : 'Switch to Dark mode'}
+            title={isDarkMode ? 'Light Mode' : 'Dark Mode'}
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg border border-[var(--header-border)] bg-[var(--sidebar-box-bg)] hover:bg-[var(--sidebar-hover)] text-[#C8A96A] transition-all shadow-sm cursor-pointer"
+          >
+            {isDarkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          </button>
+
           {/* Theme Dropdown */}
           <div className="relative">
             <button
+              type="button"
               onClick={() => setThemeDropdownOpen(!themeDropdownOpen)}
               title="Change Color Theme"
-              className="flex items-center gap-1.5 rounded-lg border border-[var(--header-border)] bg-[var(--sidebar-box-bg)] hover:bg-[var(--sidebar-hover)] text-[var(--header-sub)] hover:text-white px-2.5 py-1.5 text-xs font-semibold transition-all shadow-sm"
+              className="min-h-[44px] flex items-center gap-1.5 rounded-lg border border-[var(--header-border)] bg-[var(--sidebar-box-bg)] hover:bg-[var(--sidebar-hover)] text-[var(--header-sub)] hover:text-white px-2.5 py-1.5 text-xs font-semibold transition-all shadow-sm"
             >
               <Palette className="h-3.5 w-3.5 text-[var(--header-accent)]" />
               <div className="flex items-center gap-1">
@@ -403,8 +429,9 @@ export default function Header() {
           {/* Quick Action Button: Imperial Gold Accent */}
           <div className="relative">
             <button
+              type="button"
               onClick={() => setQuickActionOpen(!quickActionOpen)}
-              className="flex items-center gap-1.5 rounded-lg bg-[var(--header-accent)] hover:opacity-90 text-[var(--header-bg)] px-3.5 py-1.5 text-xs font-extrabold shadow-md transition-all"
+              className="min-h-[44px] flex items-center gap-1.5 rounded-lg bg-[var(--header-accent)] hover:opacity-90 text-[var(--header-bg)] px-3.5 py-1.5 text-xs font-extrabold shadow-md transition-all"
             >
               <Plus className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Quick Action</span>
@@ -492,12 +519,13 @@ export default function Header() {
 
           {/* Executive Audio Feedback Toggle */}
           <button
+            type="button"
             onClick={() => {
               const next = toggleAudioEnabled();
               setSoundEnabled(next);
             }}
             title={soundEnabled ? 'Glass Sound Effects: Enabled (Click to Mute)' : 'Glass Sound Effects: Muted (Click to Enable)'}
-            className={`relative rounded-lg border p-2 transition-all ${
+            className={`min-w-[44px] min-h-[44px] flex items-center justify-center relative rounded-lg border p-2 transition-all ${
               soundEnabled
                 ? 'border-[#2C5240] bg-[#162B22] text-[#C8A96A] hover:text-white hover:bg-[#2C5240]'
                 : 'border-[var(--header-border)] bg-black/20 text-[var(--header-sub)] hover:text-white'
@@ -513,9 +541,10 @@ export default function Header() {
           {/* Executive Notification Center (Bell with Dynamic 30-Day Renewal & Task Alerts) */}
           <div className="relative">
             <button
+              type="button"
               onClick={() => setNotificationOpen(!notificationOpen)}
               title={totalAlertsCount > 0 ? `${totalAlertsCount} Active Alert(s) - Click to review` : "Notification Center: All Clear (0 Alerts)"}
-              className={`relative rounded-lg border p-2 transition-all ${
+              className={`min-w-[44px] min-h-[44px] flex items-center justify-center relative rounded-lg border p-2 transition-all ${
                 notificationOpen 
                   ? 'border-[#C8A96A] bg-[#2C5240] text-white' 
                   : 'border-[#2C5240] bg-[#162B22] text-[#CFE0D5] hover:text-white hover:bg-[#2C5240]'
@@ -523,7 +552,7 @@ export default function Header() {
             >
               <Bell className="h-4 w-4" />
               {totalAlertsCount > 0 && (
-                <span className="absolute top-1 right-1 h-2 w-2 rounded-full bg-rose-500 animate-pulse" />
+                <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-rose-500" />
               )}
             </button>
 
@@ -675,7 +704,7 @@ export default function Header() {
             type="button"
             onClick={() => window.dispatchEvent(new CustomEvent('lock-crm-vault'))}
             title="Lock Executive Vault (Requires Passcode / Biometric to return)"
-            className="flex items-center gap-1.5 rounded-lg border border-[#C8A96A]/60 bg-[#162B22] hover:bg-rose-950/70 p-2 text-[#C8A96A] hover:text-rose-300 transition-all shadow-xs shrink-0"
+            className="min-h-[44px] flex items-center gap-1.5 rounded-lg border border-[#C8A96A]/60 bg-[#162B22] hover:bg-rose-950/70 px-3 py-2 text-[#C8A96A] hover:text-rose-300 transition-all shadow-xs shrink-0"
           >
             <Lock className="h-4 w-4" />
             <span className="hidden xl:inline text-xs font-bold">Lock Vault</span>
@@ -685,27 +714,28 @@ export default function Header() {
 
       {pushModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm overflow-y-auto"
           onClick={() => setPushModalOpen(false)}
         >
           <div
-            className="w-full max-w-lg rounded-2xl border border-[#2C5240] bg-[#0E1F18] p-4 shadow-2xl space-y-3"
+            className="w-full max-w-lg rounded-2xl border border-[#2C5240] bg-[#0E1F18] p-4 shadow-2xl space-y-3 my-auto max-h-[90dvh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-[#C8A96A]">
-                ArielMC™ CRM Notification Settings
+                Master CRM Security &amp; Push Alerts
               </span>
               <button
                 type="button"
                 onClick={() => setPushModalOpen(false)}
                 className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-[#CFE0D5] hover:text-white hover:bg-white/10 cursor-pointer"
-                aria-label="Close push settings"
+                aria-label="Close security and push settings"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <PushNotificationManager />
+            <PasskeyManager />
+            <PushNotificationManager appName="Master CRM" />
           </div>
         </div>
       )}

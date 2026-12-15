@@ -18,7 +18,7 @@ import {
   FilePlus, 
   Receipt, 
   Calendar, 
-  Sparkles, 
+  Briefcase,
   CheckCircle2, 
   AlertTriangle,
   BarChart3
@@ -156,7 +156,7 @@ export default function MasterDashboard() {
 
             <div>
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#C8A96A]">
-                <Sparkles className="h-4 w-4 text-[#C8A96A]" />
+                <Briefcase className="h-4 w-4 text-[#C8A96A]" />
                 <span>Personal Executive Operating System</span>
               </div>
               <h1 className="mt-1 text-2xl md:text-3xl font-extrabold text-[#1F3A2E] tracking-tight">
@@ -343,7 +343,7 @@ export default function MasterDashboard() {
               <span className="text-[10.5px] font-bold text-[#6B21A8] uppercase tracking-wider">
                 Ready for Entity Payout to Me
               </span>
-              <span className="px-1.5 py-0.5 rounded bg-[#7E22CE] text-white text-[9px] font-black animate-pulse">
+              <span className="px-1.5 py-0.5 rounded bg-[#7E22CE] text-white text-[9px] font-black">
                 Customer Paid
               </span>
             </div>
@@ -406,7 +406,7 @@ export default function MasterDashboard() {
             {filteredLeads.length === 0 ? (
               <div className="rounded-xl border border-dashed border-[#DDE3DD] bg-white p-8 text-center space-y-3">
                 <div className="mx-auto w-12 h-12 rounded-full bg-[#F4F6F4] flex items-center justify-center text-[#1F3A2E]">
-                  <Sparkles className="h-6 w-6 text-[#C8A96A]" />
+                  <Briefcase className="h-6 w-6 text-[#C8A96A]" />
                 </div>
                 <div className="space-y-1">
                   <h3 className="text-sm font-bold text-[#1F3A2E]">Clean Slate Ready</h3>

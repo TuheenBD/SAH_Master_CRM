@@ -12,7 +12,6 @@ import {
   MapPin, 
   Tag, 
   Layers, 
-  Sparkles, 
   UserCheck, 
   ArrowRight,
   Filter,
@@ -534,7 +533,7 @@ export default function ContactsPage() {
                       onClick={() => handleOpenConvert(contact)}
                       className="flex items-center gap-1 rounded-lg bg-[#1F3A2E] hover:bg-[#2C5240] text-[#C8A96A] px-2.5 py-1 text-[11px] font-bold transition-colors shadow-xs border border-[#1F3A2E]"
                     >
-                      <Sparkles className="h-3 w-3 text-[#C8A96A]" />
+                      <ArrowRight className="h-3 w-3 text-[#C8A96A]" />
                       <span>Turn to Lead</span>
                     </button>
                   )}
@@ -550,7 +549,104 @@ export default function ContactsPage() {
       {/* =================================================================== */}
       {viewMode === 'TABLE' && (
         <div className="rounded-xl border border-[#DDE3DD] bg-white overflow-hidden shadow-sm">
-          <div className="overflow-x-auto">
+          <div className="md:hidden divide-y divide-[#DDE3DD]">
+            {filteredContacts.length === 0 ? (
+              <div className="py-10 px-4 text-center text-xs text-[#6B7269]">
+                No contacts found. Click &quot;Add Contact&quot; above to add your first contact.
+              </div>
+            ) : (
+              filteredContacts.map((contact) => {
+                const isChecked = selectedIds.includes(contact.id);
+                return (
+                  <div
+                    key={contact.id}
+                    className={`p-4 space-y-2.5 ${isChecked ? 'bg-[#E4F3E9]/30' : ''}`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-start gap-2.5 min-w-0">
+                        <button
+                          onClick={() => handleToggleSelect(contact.id)}
+                          aria-label={`Select ${contact.fullName}`}
+                          className="min-w-[44px] min-h-[44px] flex items-center justify-center -ml-2 -mt-2 shrink-0"
+                        >
+                          {isChecked ? (
+                            <CheckSquare className="h-4 w-4 text-[#1F3A2E]" />
+                          ) : (
+                            <Square className="h-4 w-4 text-[#6B7269]" />
+                          )}
+                        </button>
+                        <div className="min-w-0">
+                          <div className="font-extrabold text-[#1F3A2E] text-sm truncate">{contact.fullName}</div>
+                          <div className="text-xs text-[#556055] truncate">
+                            {contact.designation} &bull; <strong className="text-[#1F3A2E]">{contact.organization}</strong>
+                          </div>
+                        </div>
+                      </div>
+                      <span className="shrink-0 rounded-md bg-[#F0FDF4] border border-[#BBF7D0] text-[#166534] px-2 py-0.5 text-[10px] font-bold">
+                        {contact.companyAffiliation === 'ARIELMC' ? 'ArielMC' : contact.companyAffiliation === 'LINDA' ? 'Linda Resort' : contact.companyAffiliation}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-[#556055]">
+                      <span className="px-2 py-0.5 text-[10px] font-bold rounded-md bg-[#F4F6F4] border border-[#DDE3DD]">
+                        {contact.category.replace(/_/g, ' ')}
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        <MapPin className="h-3.5 w-3.5 text-[#C8A96A]" />
+                        {contact.city}, {contact.country}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                      <div className="flex items-center gap-2">
+                        <a
+                          href={`tel:${contact.primaryPhone}`}
+                          className="min-h-[44px] px-3 rounded-lg bg-[#F4F6F4] border border-[#DDE3DD] inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-[#1F3A2E]"
+                        >
+                          <PhoneCall className="h-3.5 w-3.5 text-[#1E6B3A]" />
+                          <span>Call</span>
+                        </a>
+                        <a
+                          href={`https://wa.me/${contact.whatsappNumber}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`WhatsApp ${contact.fullName}`}
+                          className="min-w-[44px] min-h-[44px] rounded-lg bg-[#25D366] text-white inline-flex items-center justify-center"
+                        >
+                          <MessageSquare className="h-4 w-4" />
+                        </a>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        {contact.isConvertibleToLead && !contact.convertedLeadId && (
+                          <button
+                            onClick={() => handleOpenConvert(contact)}
+                            className="min-h-[44px] rounded-lg bg-[#1F3A2E] text-[#C8A96A] px-3 text-xs font-bold"
+                          >
+                            + Lead
+                          </button>
+                        )}
+                        <button
+                          onClick={() => handleOpenEdit(contact)}
+                          aria-label={`Edit ${contact.fullName}`}
+                          className="min-w-[44px] min-h-[44px] rounded-lg border border-[#DDE3DD] inline-flex items-center justify-center text-[#556055]"
+                        >
+                          <Edit2 className="h-4 w-4" />
+                        </button>
+                        <button
+                          onClick={() => handleDeleteSingle(contact.id, contact.fullName)}
+                          aria-label={`Delete ${contact.fullName}`}
+                          className="min-w-[44px] min-h-[44px] rounded-lg border border-[#DDE3DD] inline-flex items-center justify-center text-rose-600"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="bg-[#F8F9F8] border-b border-[#DDE3DD] text-[#556055] font-extrabold uppercase tracking-wider text-[11px]">
                 <tr>
@@ -929,7 +1025,7 @@ export default function ContactsPage() {
           <div className="w-full max-w-md rounded-2xl border border-[#DDE3DD] bg-white p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-[#DDE3DD] pb-3">
               <div className="flex items-center gap-2">
-                <Sparkles className="h-5 w-5 text-[#C8A96A]" />
+                <UserCheck className="h-5 w-5 text-[#C8A96A]" />
                 <h2 className="text-base font-extrabold text-[#1F3A2E]">Convert Contact Into Active Lead</h2>
               </div>
               <button
