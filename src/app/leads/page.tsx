@@ -170,6 +170,8 @@ export default function LeadsPage() {
   useEffect(() => {
     if (typeof window !== 'undefined') {
       try {
+        const bizmanSyncKey = 'sah_master_crm_bizman_sync_v64';
+        const hasSyncedBizmanV64 = localStorage.getItem(bizmanSyncKey) === '1';
         const stored = localStorage.getItem('sah_master_crm_company_leads');
         if (stored) {
           const parsed = JSON.parse(stored);
@@ -177,8 +179,9 @@ export default function LeadsPage() {
             const seedById = new Map(INITIAL_COMPANY_LEADS.map(c => [c.id, c]));
             const mergedMap = new Map<string, CompanyLead>();
 
-            // Preserve existing user state while merging any new contacts/projects added in code
+            // Preserve existing user state while purging stale pre-v6.4 mock BIZMAN records
             for (const item of parsed as CompanyLead[]) {
+              if (!hasSyncedBizmanV64 && item.companyCode === 'BIZMAN') continue;
               const seed = seedById.get(item.id);
               if (seed) {
                 const existingContactIds = new Set((item.contacts || []).map(c => c.id));
@@ -206,7 +209,10 @@ export default function LeadsPage() {
             setCompanyLeads(merged);
             setSelectedCompany(merged[0]);
             localStorage.setItem('sah_master_crm_company_leads', JSON.stringify(merged));
+            localStorage.setItem(bizmanSyncKey, '1');
           }
+        } else {
+          localStorage.setItem(bizmanSyncKey, '1');
         }
       } catch (e) {
         console.error('Failed to load/merge company leads from localStorage', e);

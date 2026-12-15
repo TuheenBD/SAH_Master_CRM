@@ -26,8 +26,8 @@ export const COMPANIES: Record<CompanyCode, CompanyMeta> = {
     paletteDescription: 'Royal Green, Bottle Green, Imperial Gold & Ivory White',
     logoUrl: '/logos/master-crm-icon.png',
     stats: [
-      { label: 'Operating Entities', value: '3 Companies' },
-      { label: 'Active Pipeline Leads', value: '284 Leads' },
+      { label: 'Operating Entities', value: '4 Companies' },
+      { label: 'Active Pipeline Deals', value: '259 Deals · 1,446 BIZMAN Leads' },
       { label: 'Consolidated YTD Revenue', value: '৳ 0 / $0' },
     ],
   },
@@ -71,9 +71,9 @@ export const COMPANIES: Record<CompanyCode, CompanyMeta> = {
     paletteDescription: 'Bottle Green (#1F3A2E), Imperial Gold (#C8A96A) & Ivory White',
     logoUrl: '/logos/bizman-logo.jpg',
     stats: [
-      { label: 'Own Fixed LED Fleet', value: '18 Panels (17 Active)' },
-      { label: 'Partner & Mobile Fleet', value: '38 Partner + 5 Vans' },
-      { label: 'Total Display Units', value: '61 Reconciled Units' },
+      { label: 'CRM Lead Bank', value: '1,446 Leads (565 Companies)' },
+      { label: 'Active Deals / Mock Data', value: '0 Deals (Mock Cleared)' },
+      { label: 'Sync Baseline', value: 'Bizman CRM v6.4 (Lead-Only)' },
     ],
   },
   LINDA: {
