@@ -58,7 +58,7 @@ export default function RootLayout({
           <ServiceWorkerRegistrar />
           <SoundAndGlassProvider />
           <AuthGuard>
-            <div className="min-h-screen w-full flex flex-col lg:flex-row max-w-[100vw] overflow-x-hidden">
+            <div data-crm-shell="1" className="min-h-screen w-full flex flex-col lg:flex-row max-w-[100vw] overflow-x-hidden">
               {/* Left Side Panel (Dark Theme Tone) - Hidden in Print */}
               <div className="print:hidden">
                 <Suspense fallback={<div className="w-64 border-r border-[#2C5240] bg-[#1F3A2E]" />}>

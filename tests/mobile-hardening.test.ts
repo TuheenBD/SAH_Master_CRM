@@ -23,6 +23,11 @@ describe('Master CRM mobile security & branding parity', () => {
     expect(src).toContain('Unlock Master CRM');
     expect(src).toContain('Unlock with Face ID / Touch ID');
     expect(src).toContain('Sign In with Face ID / Touch ID');
+    expect(src).toContain('delete document.documentElement.dataset.pwaLocked');
+
+    const css = fs.readFileSync(path.join(process.cwd(), 'src/app/globals.css'), 'utf8');
+    expect(css).toContain('html[data-pwa-locked="1"] [data-crm-shell="1"]');
+    expect(css).not.toContain('html[data-pwa-locked="1"] body > *');
   });
 
   it('has zero AI-slop markers (Sparkles or animate-pulse) across src/', () => {

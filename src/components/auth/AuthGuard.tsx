@@ -189,9 +189,18 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
     };
   }, [isAuthenticated]);
 
+  const markPwaSessionUnlocked = () => {
+    try {
+      sessionStorage.setItem('arielmc_mcrm_locked_v1', '0');
+      sessionStorage.removeItem('arielmc_mcrm_lock_at_v1');
+      delete document.documentElement.dataset.pwaLocked;
+    } catch {}
+    setPwaLocked(false);
+  };
+
   // Cold PWA launch & 30s background resume lock
   useEffect(() => {
-    if (!isAuthenticated) return;
+    if (isLoading) return;
     const isStandalone = () => {
       try {
         return (
@@ -202,7 +211,23 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
         return false;
       }
     };
-    if (document.documentElement.dataset.pwaLocked === '1') {
+    if (!isAuthenticated || !isStandalone()) {
+      setPwaLocked(false);
+      try {
+        delete document.documentElement.dataset.pwaLocked;
+      } catch {}
+      return;
+    }
+
+    let explicitlyUnlocked = false;
+    try {
+      explicitlyUnlocked = sessionStorage.getItem('arielmc_mcrm_locked_v1') === '0';
+    } catch {}
+    if (document.documentElement.dataset.pwaLocked === '1' || !explicitlyUnlocked) {
+      document.documentElement.dataset.pwaLocked = '1';
+      try {
+        sessionStorage.setItem('arielmc_mcrm_locked_v1', '1');
+      } catch {}
       setPwaLocked(true);
     }
     let timer: ReturnType<typeof setTimeout> | null = null;
@@ -222,6 +247,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
         try { dl = Number(sessionStorage.getItem('arielmc_mcrm_lock_at_v1') || '0'); } catch {}
         if (document.documentElement.dataset.pwaLocked === '1' || (dl > 0 && Date.now() >= dl)) {
           document.documentElement.dataset.pwaLocked = '1';
+          try { sessionStorage.setItem('arielmc_mcrm_locked_v1', '1'); } catch {}
           setPwaLocked(true);
         }
       }
@@ -231,7 +257,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
       if (timer) clearTimeout(timer);
       document.removeEventListener('visibilitychange', onVis);
     };
-  }, [isAuthenticated]);
+  }, [isAuthenticated, isLoading]);
 
   // Purge legacy client-side auth tokens and verify server session on mount
   useEffect(() => {
@@ -315,6 +341,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
       if (data.user) {
         setPasswordInput('');
         setTimeoutNotice(false);
+        markPwaSessionUnlocked();
         try {
           if (typeof window !== 'undefined' && window.location.search.includes('reason=timeout')) {
             window.history.replaceState(null, '', window.location.pathname || '/');
@@ -376,6 +403,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
         const verified = await verifyAssertionResponse(cred);
         if (verified.ok && verified.user) {
           setTimeoutNotice(false);
+          markPwaSessionUnlocked();
           setCurrentUser(verified.user as { email: string; fullName: string; role: string });
           setIsAuthenticated(true);
         }
@@ -410,13 +438,11 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
       }
       if (isLockGate) {
         setUnlockPw('');
-        setPwaLocked(false);
-        delete document.documentElement.dataset.pwaLocked;
-        sessionStorage.removeItem('arielmc_mcrm_locked_v1');
-        sessionStorage.removeItem('arielmc_mcrm_lock_at_v1');
+        markPwaSessionUnlocked();
         staySignedInRef.current();
       } else if (result.user) {
         setTimeoutNotice(false);
+        markPwaSessionUnlocked();
         setCurrentUser(result.user as { email: string; fullName: string; role: string });
         setIsAuthenticated(true);
       }
@@ -444,6 +470,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
       }
       setPasswordInput('');
       setTotpCode('');
+      markPwaSessionUnlocked();
       setCurrentUser(data.user);
       setIsAuthenticated(true);
     } catch {
@@ -504,10 +531,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
                     const d = await res.json();
                     if (!res.ok || !d.ok) throw new Error(d.error || 'Invalid password.');
                     setUnlockPw('');
-                    setPwaLocked(false);
-                    delete document.documentElement.dataset.pwaLocked;
-                    sessionStorage.removeItem('arielmc_mcrm_locked_v1');
-                    sessionStorage.removeItem('arielmc_mcrm_lock_at_v1');
+                    markPwaSessionUnlocked();
                     staySignedInRef.current();
                   } catch (err) {
                     setUnlockErr(err instanceof Error ? err.message : 'Unlock failed');
