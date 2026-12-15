@@ -58,7 +58,7 @@ export default function RootLayout({
           <ServiceWorkerRegistrar />
           <SoundAndGlassProvider />
           <AuthGuard>
-            <div data-crm-shell="1" className="min-h-screen w-full flex flex-col lg:flex-row max-w-[100vw] overflow-x-hidden">
+            <div data-crm-shell="1" className="min-h-screen w-full flex flex-col lg:flex-row max-w-[100vw] overflow-x-clip">
               {/* Left Side Panel (Dark Theme Tone) - Hidden in Print */}
               <div className="print:hidden">
                 <Suspense fallback={<div className="w-64 border-r border-[#2C5240] bg-[#1F3A2E]" />}>
@@ -67,7 +67,7 @@ export default function RootLayout({
               </div>
 
               {/* Main Content Area (Offset by sidebar width on desktop) */}
-              <div className="flex-1 w-full min-w-0 flex flex-col lg:pl-64 print:pl-0 print:m-0 bg-[var(--main-bg)] print:bg-white overflow-x-hidden">
+              <div className="flex-1 w-full min-w-0 flex flex-col lg:pl-64 print:pl-0 print:m-0 bg-[var(--main-bg)] print:bg-white overflow-x-clip">
                 {/* Sticky Top Header Panel (Dark Theme Tone) - Hidden in Print */}
                 <div className="print:hidden w-full">
                   <Suspense fallback={<div className="h-16 border-b border-[#2C5240] bg-[#1F3A2E]" />}>

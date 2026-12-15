@@ -114,9 +114,9 @@ export default function MasterDashboard() {
   return (
     <div className="space-y-6">
       {/* Executive Welcome Card */}
-      <div className="rounded-xl border border-[#DDE3DD] bg-white p-6 shadow-sm relative overflow-hidden">
+      <div className="rounded-xl border border-[#DDE3DD] bg-white p-4 sm:p-6 shadow-sm relative overflow-hidden">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-start gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-start gap-4 min-w-0">
             {activeCompany === 'BIZMAN' && (
               <div className="h-14 w-14 rounded-xl overflow-hidden border border-[#DDE3DD] bg-[#0D3B29] p-1 shadow-sm flex items-center justify-center shrink-0">
                 <img src="/logos/bizman-logo.jpg" alt="Bizman Media" className="h-full w-full object-contain" />
@@ -154,12 +154,12 @@ export default function MasterDashboard() {
               </div>
             )}
 
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#C8A96A]">
-                <Briefcase className="h-4 w-4 text-[#C8A96A]" />
+                <Briefcase className="h-4 w-4 text-[#C8A96A] shrink-0" />
                 <span>Personal Executive Operating System</span>
               </div>
-              <h1 className="mt-1 text-2xl md:text-3xl font-extrabold text-[#1F3A2E] tracking-tight">
+              <h1 className="mt-1 text-2xl md:text-3xl font-extrabold text-[#1F3A2E] tracking-tight break-words">
                 {meta.name}
               </h1>
               <p className="mt-1 text-xs text-[#6B7269]">
@@ -171,21 +171,21 @@ export default function MasterDashboard() {
           <div className="flex flex-wrap items-center gap-2">
             <Link
               href={`/leads?company=${activeCompany}&action=new`}
-              className="flex items-center gap-1.5 rounded-lg bg-[#1F3A2E] hover:bg-[#2C5240] px-3.5 py-2 text-xs font-semibold text-white shadow transition-colors"
+              className="min-h-[44px] sm:min-h-0 flex items-center gap-1.5 rounded-lg bg-[#1F3A2E] hover:bg-[#2C5240] px-3.5 py-2 text-xs font-semibold text-white shadow transition-colors"
             >
               <FilePlus className="h-4 w-4" />
               <span>New Lead</span>
             </Link>
             <Link
               href={`/expenses?company=${activeCompany}&action=new`}
-              className="flex items-center gap-1.5 rounded-lg bg-white border border-[#DDE3DD] px-3.5 py-2 text-xs font-semibold text-[#1F3A2E] hover:bg-[#F4F6F4] transition-colors"
+              className="min-h-[44px] sm:min-h-0 flex items-center gap-1.5 rounded-lg bg-white border border-[#DDE3DD] px-3.5 py-2 text-xs font-semibold text-[#1F3A2E] hover:bg-[#F4F6F4] transition-colors"
             >
               <Receipt className="h-4 w-4 text-[#C8A96A]" />
               <span>Log Expense</span>
             </Link>
             <Link
               href={`/finance?company=${activeCompany}`}
-              className="flex items-center gap-1.5 rounded-lg bg-white border border-[#DDE3DD] px-3.5 py-2 text-xs font-semibold text-[#1F3A2E] hover:bg-[#F4F6F4] transition-colors"
+              className="min-h-[44px] sm:min-h-0 flex items-center gap-1.5 rounded-lg bg-white border border-[#DDE3DD] px-3.5 py-2 text-xs font-semibold text-[#1F3A2E] hover:bg-[#F4F6F4] transition-colors"
             >
               <TrendingUp className="h-4 w-4 text-[#1E6B3A]" />
               <span>P&L / Balance Sheet</span>

@@ -28,6 +28,12 @@ describe('Master CRM mobile security & branding parity', () => {
     const css = fs.readFileSync(path.join(process.cwd(), 'src/app/globals.css'), 'utf8');
     expect(css).toContain('html[data-pwa-locked="1"] [data-crm-shell="1"]');
     expect(css).not.toContain('html[data-pwa-locked="1"] body > *');
+
+    const header = fs.readFileSync(path.join(process.cwd(), 'src/components/Header.tsx'), 'utf8');
+    expect(header).toContain('env(safe-area-inset-top');
+
+    const page = fs.readFileSync(path.join(process.cwd(), 'src/app/page.tsx'), 'utf8');
+    expect(page).toContain('flex-col sm:flex-row sm:items-start');
   });
 
   it('has zero AI-slop markers (Sparkles or animate-pulse) across src/', () => {
