@@ -23,7 +23,7 @@ import {
   AlertTriangle,
   BarChart3
 } from 'lucide-react';
-import { CompanyCode, COMPANIES } from '@/lib/types';
+import { CompanyCode, COMPANIES, formatEntityLabel } from '@/lib/types';
 import { INITIAL_LEADS, INITIAL_EXPENSES } from '@/lib/mock-data';
 import { generatePLStatement } from '@/lib/accounting-engine';
 
@@ -128,7 +128,7 @@ export default function MasterDashboard() {
               </div>
             )}
             {activeCompany === 'ARIELMC' && (
-              <div className="h-16 w-24 rounded-xl overflow-hidden border border-[#DDE3DD] bg-white p-1.5 shadow-sm flex items-center justify-center shrink-0">
+              <div data-brand-badge="white" className="h-16 w-24 rounded-xl overflow-hidden border border-[#DDE3DD] bg-white p-1.5 shadow-sm flex items-center justify-center shrink-0">
                 <img src="/logos/arielmc-logo.png" alt="ArielMC" className="h-full w-auto object-contain" />
               </div>
             )}
@@ -139,7 +139,7 @@ export default function MasterDashboard() {
                 </div>
                 <div className="flex items-center -space-x-2 shrink-0">
                   {/* ArielMC — Elevated to Front Layer */}
-                  <div className="relative z-30 h-12 px-3 rounded-xl overflow-hidden border-2 border-white bg-white p-1 shadow-md flex items-center justify-center">
+                  <div data-brand-badge="white" className="relative z-30 h-12 px-3 rounded-xl overflow-hidden border-2 border-white bg-white p-1 shadow-md flex items-center justify-center">
                     <img src="/logos/arielmc-logo.png" alt="ArielMC" className="max-h-10 w-auto object-contain" />
                   </div>
                   {/* Bizman Media — Middle Layer */}
@@ -200,7 +200,7 @@ export default function MasterDashboard() {
               {activeCompany === 'CONSOLIDATED' ? 'Operating Entities' : 'Active Entity'}
             </div>
             <div className="text-sm md:text-base font-extrabold text-[#1F3A2E] mt-0.5">
-              {activeCompany === 'CONSOLIDATED' ? '3 Companies' : activeCompany}
+              {activeCompany === 'CONSOLIDATED' ? '3 Companies' : formatEntityLabel(activeCompany)}
             </div>
           </div>
           <div className="rounded-lg bg-[#F4F6F4] p-3 border border-[#DDE3DD]">

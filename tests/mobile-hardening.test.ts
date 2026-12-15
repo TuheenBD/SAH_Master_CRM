@@ -3,6 +3,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { SESSION_TTL_SECONDS, MASTER_SESSION_COOKIE } from '@/lib/edgeSession';
 import { MASTER_CRM_OWNER_EMAIL, isMasterCrmOwnerEmail } from '@/lib/serverAuth';
+import { formatEntityLabel } from '@/lib/types';
 
 describe('Master CRM mobile security & branding parity', () => {
   it('enforces 900s (15 min) sliding idle TTL and strict owner-only identity', () => {
@@ -34,6 +35,12 @@ describe('Master CRM mobile security & branding parity', () => {
 
     const page = fs.readFileSync(path.join(process.cwd(), 'src/app/page.tsx'), 'utf8');
     expect(page).toContain('flex-col sm:flex-row sm:items-start');
+    expect(page).toContain('data-brand-badge="white"');
+
+    expect(css).toContain('html[data-mode="dark"] [data-brand-badge="white"]');
+    expect(formatEntityLabel('ARIELMC')).toBe('ArielMC');
+    expect(formatEntityLabel('ARIEL_ENERGY')).toBe('Ariel Energy');
+    expect(formatEntityLabel('LINDA')).toBe('Linda Resort');
   });
 
   it('has zero AI-slop markers (Sparkles or animate-pulse) across src/', () => {

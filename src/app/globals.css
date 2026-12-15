@@ -37,9 +37,13 @@ html[data-mode="dark"] {
     color: var(--main-text);
   }
 
-  html[data-mode="dark"] main .bg-white,
-  html[data-mode="dark"] main .bg-\[\#FFFFFF\] {
+  html[data-mode="dark"] main .bg-white:not([data-brand-badge="white"]),
+  html[data-mode="dark"] main .bg-\[\#FFFFFF\]:not([data-brand-badge="white"]) {
     background-color: var(--main-card) !important;
+  }
+
+  html[data-mode="dark"] [data-brand-badge="white"] {
+    background-color: #FFFFFF !important;
   }
 
   html[data-mode="dark"] main .bg-\[\#F4F6F4\],

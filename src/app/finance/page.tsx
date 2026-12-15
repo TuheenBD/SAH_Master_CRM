@@ -21,7 +21,7 @@ import {
   ExternalLink,
   Printer
 } from 'lucide-react';
-import { CompanyCode, JournalEntryItem } from '@/lib/types';
+import { CompanyCode, JournalEntryItem, formatEntityLabel } from '@/lib/types';
 import { FINANCIAL_BALANCES, INITIAL_JOURNAL_ENTRIES } from '@/lib/mock-data';
 import { generatePLStatement, generateBalanceSheet, validateJournalEntry, PLStatement } from '@/lib/accounting-engine';
 
@@ -382,7 +382,7 @@ export default function FinancePage() {
           {/* Detailed P&L Breakdown Table */}
           <div className="rounded-xl border border-[#DDE3DD] bg-white p-6 space-y-4 shadow-sm">
             <h2 className="text-base font-extrabold text-[#1F3A2E] flex flex-col sm:flex-row sm:items-center justify-between border-b border-[#DDE3DD] pb-3 gap-2">
-              <span>Income Statement ({activeCompany === 'CONSOLIDATED' ? 'Bizman Media Baseline' : activeCompany})</span>
+              <span>Income Statement ({activeCompany === 'CONSOLIDATED' ? 'Bizman Media Baseline' : formatEntityLabel(activeCompany)})</span>
               <span className="text-xs font-mono font-bold text-[#1E6B3A] bg-[#E4F3E9] px-2.5 py-1 rounded border border-[#B6E2C5]">
                 Period: {periodLabel} ({daysCount} Days)
               </span>
@@ -631,7 +631,7 @@ export default function FinancePage() {
           <div className="flex items-center justify-between border-b border-[#DDE3DD] pb-3">
             <div>
               <h2 className="text-base font-extrabold text-[#1F3A2E]">Standard Chart of Accounts (CoA)</h2>
-              <div className="text-xs text-[#556055] font-medium">Categorized chart mapped to {currentEntity}</div>
+              <div className="text-xs text-[#556055] font-medium">Categorized chart mapped to {formatEntityLabel(currentEntity)}</div>
             </div>
           </div>
 

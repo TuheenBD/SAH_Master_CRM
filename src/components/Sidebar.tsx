@@ -148,7 +148,7 @@ export default function Sidebar() {
                 {/* Line 1: Brand Logos Row (Centered with No Overlap) */}
                 <div className="flex items-center justify-center pt-0.5 min-h-[32px]">
                   {activeCompany === 'ARIELMC' && (
-                    <div className="h-8 w-16 rounded-lg overflow-hidden border border-[var(--sidebar-border)] bg-white p-0.5 flex items-center justify-center shadow">
+                    <div data-brand-badge="white" className="h-8 w-16 rounded-lg overflow-hidden border border-[var(--sidebar-border)] bg-white p-0.5 flex items-center justify-center shadow">
                       <img src="/logos/arielmc-logo.png" alt="ArielMC" className="max-h-7 w-auto object-contain" />
                     </div>
                   )}
@@ -173,7 +173,7 @@ export default function Sidebar() {
 
                   {activeCompany === 'CONSOLIDATED' && (
                     <div className="flex items-center gap-1.5">
-                      <div className="h-7 w-9 rounded-md overflow-hidden border border-[var(--sidebar-border)] bg-white p-0.5 shadow flex items-center justify-center">
+                      <div data-brand-badge="white" className="h-7 w-9 rounded-md overflow-hidden border border-[var(--sidebar-border)] bg-white p-0.5 shadow flex items-center justify-center">
                         <img src="/logos/arielmc-logo.png" alt="ArielMC" className="max-h-5 w-auto object-contain" />
                       </div>
                       <div className="h-7 w-7 rounded-md overflow-hidden border border-[var(--sidebar-border)] bg-white p-0.5 shadow flex items-center justify-center" title="Ariel Renewable Energy">

@@ -626,7 +626,7 @@ ${specificContent}
               {/* Official Brand Logos in Exact Serial Order: ArielMC -> Bizman -> Linda Resort */}
               <div className="flex items-center gap-3 shrink-0">
                 {/* 1. ArielMC */}
-                <div className="h-10 w-14 rounded overflow-hidden border border-[#DDE3DD] bg-white p-1 flex items-center justify-center shadow-xs" title="ArielMC">
+                <div data-brand-badge="white" className="h-10 w-14 rounded overflow-hidden border border-[#DDE3DD] bg-white p-1 flex items-center justify-center shadow-xs" title="ArielMC">
                   <img src="/logos/arielmc-logo.png" alt="ArielMC" className="max-h-8 w-auto object-contain" />
                 </div>
                 {/* 2. Bizman Media */}

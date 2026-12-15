@@ -1,5 +1,27 @@
 export type CompanyCode = 'CONSOLIDATED' | 'ARIELMC' | 'ARIEL_ENERGY' | 'BIZMAN' | 'LINDA';
 
+/** Always renders canonical brand casing (e.g. ArielMC, never ARIELMC). */
+export function formatEntityLabel(code: string | undefined | null): string {
+  switch (String(code || '').trim().toUpperCase()) {
+    case 'ARIELMC':
+      return 'ArielMC';
+    case 'ARIEL_ENERGY':
+      return 'Ariel Energy';
+    case 'BIZMAN':
+      return 'Bizman';
+    case 'LINDA':
+      return 'Linda Resort';
+    case 'CONSOLIDATED':
+      return 'All Entities';
+    case 'PERSONAL':
+      return 'Personal';
+    case 'GROUP':
+      return 'Group';
+    default:
+      return String(code || '');
+  }
+}
+
 export interface CompanyMeta {
   code: CompanyCode;
   name: string;

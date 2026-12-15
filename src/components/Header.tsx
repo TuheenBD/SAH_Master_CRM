@@ -35,7 +35,7 @@ import {
   Sun,
   Moon
 } from 'lucide-react';
-import { CompanyCode, COMPANIES, isRenewalDue, getDaysUntilExpiration, DocumentRecord } from '@/lib/types';
+import { CompanyCode, COMPANIES, formatEntityLabel, isRenewalDue, getDaysUntilExpiration, DocumentRecord } from '@/lib/types';
 import { INITIAL_DOCUMENTS } from '@/lib/mock-data';
 import { useTheme, THEMES } from '@/lib/theme';
 import { isAudioEnabled, toggleAudioEnabled } from '@/lib/sound';
@@ -193,7 +193,7 @@ export default function Header() {
 
             {/* Active Entity Logo */}
             {activeCompany === 'ARIELMC' && (
-              <div className="h-8 w-11 rounded-lg overflow-hidden border border-[var(--header-border)] bg-white p-0.5 shadow flex items-center justify-center shrink-0">
+              <div data-brand-badge="white" className="h-8 w-11 rounded-lg overflow-hidden border border-[var(--header-border)] bg-white p-0.5 shadow flex items-center justify-center shrink-0">
                 <img src="/logos/arielmc-logo.png" alt="ArielMC" className="max-h-7 w-auto object-contain" />
               </div>
             )}
@@ -219,18 +219,12 @@ export default function Header() {
             )}
 
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5 text-[10px] text-[var(--header-sub)] font-mono uppercase tracking-wider truncate">
-                <span>
-                  {meta.code === 'CONSOLIDATED'
-                    ? 'GROUP'
-                    : meta.code === 'ARIELMC'
-                    ? 'ArielMC'
-                    : meta.code === 'ARIEL_ENERGY'
-                    ? 'Ariel Energy'
-                    : meta.code}
+              <div className="flex items-center gap-1.5 text-[10px] text-[var(--header-sub)] font-mono tracking-wider truncate">
+                <span className="normal-case font-bold">
+                  {meta.code === 'CONSOLIDATED' ? 'Group' : formatEntityLabel(meta.code)}
                 </span>
                 <span>/</span>
-                <span className="text-[var(--header-accent)] font-bold">{getPageTitle()}</span>
+                <span className="text-[var(--header-accent)] font-bold uppercase">{getPageTitle()}</span>
               </div>
               <h1 className="text-xs sm:text-base font-extrabold text-white tracking-tight leading-tight truncate">
                 {getPageTitle()}
