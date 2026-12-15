@@ -320,7 +320,7 @@ export default function MasterDashboard() {
           <div className="flex flex-wrap items-center gap-2">
             <Link
               href={`/leads?company=${activeCompany}`}
-              className="min-h-[44px] lg:min-h-[32px] inline-flex items-center rounded-lg bg-[#1F3A2E] text-[#C8A96A] hover:bg-[#2C5240] px-3 py-1.5 text-xs font-bold transition-all shadow-sm"
+              className="min-h-[44px] lg:min-h-[32px] inline-flex items-center rounded-lg bg-[#1F3A2E] text-[#F5DFAA] hover:text-white hover:bg-[#2C5240] px-3 py-1.5 text-xs font-bold transition-all shadow-sm"
             >
               Manage Commissions
             </Link>
@@ -336,53 +336,53 @@ export default function MasterDashboard() {
         {/* 3 Core Numbers for Syed Akramul Hassan */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {/* Total Commission Pipeline */}
-          <div className="bg-white p-3.5 rounded-xl border border-[#DDE3DD] shadow-sm">
-            <div className="text-[10.5px] font-bold text-[#6B7269] uppercase tracking-wider">
+          <div className="bg-[var(--main-card)] p-3.5 rounded-xl border border-[var(--main-border)] shadow-sm">
+            <div className="text-[10.5px] font-bold text-[var(--main-muted)] uppercase tracking-wider">
               Total Sourced Commission Pipeline
             </div>
-            <div className="text-lg font-black font-mono text-[#8C6D2D] mt-1">
+            <div className="text-lg font-black font-mono text-[var(--main-brand-gold-ink)] mt-1">
               ৳ {myTotalCommissionBDT.toLocaleString()}
               {myTotalCommissionUSD > 0 && ` + $${myTotalCommissionUSD.toLocaleString()}`}
             </div>
-            <div className="text-[11px] text-[#6B7269] mt-0.5">
+            <div className="text-[11px] text-[var(--main-muted)] mt-0.5">
               Across personal project agreements (8% – 20%)
             </div>
           </div>
 
           {/* Customer Paid & Ready for Entity Payout to Me */}
-          <div className="bg-[#FAF5FF] p-3.5 rounded-xl border border-[#D8B4FE] shadow-sm">
-            <div className="flex items-center justify-between">
-              <span className="text-[10.5px] font-bold text-[#6B21A8] uppercase tracking-wider">
+          <div className="bg-[var(--main-card)] p-3.5 rounded-xl border border-[var(--main-border)] shadow-sm">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10.5px] font-bold text-[var(--main-muted)] uppercase tracking-wider">
                 Ready for Entity Payout to Me
               </span>
-              <span className="px-1.5 py-0.5 rounded bg-[#7E22CE] text-white text-[9px] font-black">
+              <span className="px-2 py-0.5 rounded bg-[#E4F3E9] text-[#1E6B3A] border border-[#B6E2C5] text-[10px] font-extrabold shrink-0">
                 Customer Paid
               </span>
             </div>
-            <div className="text-lg font-black font-mono text-[#7E22CE] mt-1">
+            <div className="text-lg font-black font-mono text-[#1E6B3A] mt-1">
               ৳ {myReadyPayoutBDT.toLocaleString()}
               {myReadyPayoutUSD > 0 && ` + $${myReadyPayoutUSD.toLocaleString()}`}
             </div>
-            <div className="text-[11px] text-[#7E22CE] mt-0.5 font-medium">
+            <div className="text-[11px] text-[var(--main-muted)] mt-0.5">
               Client received by entity &bull; Payout ready for disbursement
             </div>
           </div>
 
           {/* Reimbursable Project Outlays Owed by Entities */}
-          <div className="bg-[#FFFBEB] p-3.5 rounded-xl border border-[#FDE68A] shadow-sm">
-            <div className="flex items-center justify-between">
-              <span className="text-[10.5px] font-bold text-[#92400E] uppercase tracking-wider">
+          <div className="bg-[var(--main-card)] p-3.5 rounded-xl border border-[var(--main-border)] shadow-sm">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10.5px] font-bold text-[var(--main-muted)] uppercase tracking-wider">
                 Project Expenses Owed by Entities
               </span>
-              <span className="px-1.5 py-0.5 rounded bg-[#D97706] text-white text-[9px] font-black">
+              <span className="px-2 py-0.5 rounded bg-[var(--main-card-sub)] text-[var(--main-brand-gold-ink)] border border-[var(--main-brand-gold)] text-[10px] font-extrabold shrink-0">
                 Reimbursable
               </span>
             </div>
-            <div className="text-lg font-black font-mono text-[#B45309] mt-1">
+            <div className="text-lg font-black font-mono text-[var(--main-brand-gold-ink)] mt-1">
               ৳ {reimbursablesDueBDT.toLocaleString()}
               {reimbursablesDueUSD > 0 && ` + $${reimbursablesDueUSD.toLocaleString()}`}
             </div>
-            <div className="text-[11px] text-[#92400E] mt-0.5 font-medium">
+            <div className="text-[11px] text-[var(--main-muted)] mt-0.5">
               Out-of-pocket project costs advanced from personal funds
             </div>
           </div>

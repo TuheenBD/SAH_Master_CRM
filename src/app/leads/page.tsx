@@ -1534,44 +1534,44 @@ export default function LeadsPage() {
           </div>
 
           {/* My Total Personal Earnings Pipeline */}
-          <div className="rounded-xl border border-[#C8A96A]/50 bg-[#FBF9F4] p-3 shadow-sm">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-[#8C6D2D]">
+          <div className="rounded-xl border border-[var(--main-border)] bg-[var(--main-card)] p-3 shadow-sm">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--main-muted)]">
               My Total Expected Yield
             </div>
-            <div className="text-sm font-black font-mono text-[#8C6D2D] mt-1">
+            <div className="text-sm font-black font-mono text-[var(--main-brand-gold-ink)] mt-1">
               ৳ {filteredLeads.filter(l => l.currency === 'BDT').reduce((s, l) => s + (l.commissionAmount || Math.round(l.estimatedValue * ((l.commissionRate || 10) / 100))) + (l.directCustomerFee || 0), 0).toLocaleString()}
-              <span className="text-xs text-[#8C6D2D]/70 font-normal"> + </span>
+              <span className="text-xs text-[var(--main-muted)] font-normal"> + </span>
               ${filteredLeads.filter(l => l.currency === 'USD').reduce((s, l) => s + (l.commissionAmount || Math.round(l.estimatedValue * ((l.commissionRate || 10) / 100))) + (l.directCustomerFee || 0), 0).toLocaleString()}
             </div>
-            <div className="text-[10px] text-[#8C6D2D] mt-0.5 font-semibold">
+            <div className="text-[10px] text-[var(--main-muted)] mt-0.5 font-semibold">
               Entity Comm % + Direct Cust Fees
             </div>
           </div>
 
           {/* Ready for Entity Payout to Me */}
-          <div className="rounded-xl border border-[#D8B4FE] bg-[#FAF5FF] p-3 shadow-sm">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-[#6B21A8]">
+          <div className="rounded-xl border border-[var(--main-border)] bg-[var(--main-card)] p-3 shadow-sm">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--main-muted)]">
               Ready for Entity Payout to Me
             </div>
-            <div className="text-sm font-black font-mono text-[#7E22CE] mt-1">
+            <div className="text-sm font-black font-mono text-[#1E6B3A] mt-1">
               ৳ {filteredLeads.filter(l => l.currency === 'BDT' && l.entityPayoutStatus === 'READY_FOR_SETTLEMENT').reduce((s, l) => s + (l.commissionAmount || Math.round(l.estimatedValue * ((l.commissionRate || 10) / 100))), 0).toLocaleString()}
-              <span className="text-xs text-[#6B21A8]/70 font-normal"> + </span>
+              <span className="text-xs text-[var(--main-muted)] font-normal"> + </span>
               ${filteredLeads.filter(l => l.currency === 'USD' && l.entityPayoutStatus === 'READY_FOR_SETTLEMENT').reduce((s, l) => s + (l.commissionAmount || Math.round(l.estimatedValue * ((l.commissionRate || 10) / 100))), 0).toLocaleString()}
             </div>
-            <div className="text-[10px] text-[#6B21A8] mt-0.5 font-medium">Customer Paid &bull; Entity Settlement Due</div>
+            <div className="text-[10px] text-[var(--main-muted)] mt-0.5 font-medium">Customer Paid &bull; Entity Settlement Due</div>
           </div>
 
           {/* Realized / Settled to My Account */}
-          <div className="rounded-xl border border-[#A7F3D0] bg-[#F0FDF4] p-3 shadow-sm">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-[#166534]">
-              Realized & Settled to Me
+          <div className="rounded-xl border border-[var(--main-border)] bg-[var(--main-card)] p-3 shadow-sm">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--main-muted)]">
+              Realized &amp; Settled to Me
             </div>
-            <div className="text-sm font-black font-mono text-[#15803D] mt-1">
+            <div className="text-sm font-black font-mono text-[#1E6B3A] mt-1">
               ৳ {filteredLeads.filter(l => l.currency === 'BDT' && l.entityPayoutStatus === 'SETTLED').reduce((s, l) => s + (l.payoutAmountReceived || l.commissionAmount || Math.round(l.estimatedValue * ((l.commissionRate || 10) / 100))), 0).toLocaleString()}
-              <span className="text-xs text-[#166534]/70 font-normal"> + </span>
+              <span className="text-xs text-[var(--main-muted)] font-normal"> + </span>
               ${filteredLeads.filter(l => l.currency === 'USD' && l.entityPayoutStatus === 'SETTLED').reduce((s, l) => s + (l.payoutAmountReceived || l.commissionAmount || Math.round(l.estimatedValue * ((l.commissionRate || 10) / 100))), 0).toLocaleString()}
             </div>
-            <div className="text-[10px] text-[#15803D] mt-0.5 font-bold">100% Disbursed to My Personal Funds</div>
+            <div className="text-[10px] text-[var(--main-muted)] mt-0.5 font-bold">100% Disbursed to My Personal Funds</div>
           </div>
         </div>
 
