@@ -37,6 +37,16 @@ html[data-mode="dark"] {
     color: var(--main-text);
   }
 
+  /* Kill hardcoded pastel linear-gradients inside Dark Mode workspace */
+  html[data-mode="dark"] main .bg-gradient-to-r,
+  html[data-mode="dark"] main .bg-gradient-to-br,
+  html[data-mode="dark"] main .bg-gradient-to-l,
+  html[data-mode="dark"] main .bg-gradient-to-b {
+    background-image: none !important;
+    background-color: var(--main-card) !important;
+  }
+
+  /* Primary white surfaces -> Dark Card (#12231B), except explicit white brand badges */
   html[data-mode="dark"] main .bg-white:not([data-brand-badge="white"]),
   html[data-mode="dark"] main .bg-\[\#FFFFFF\]:not([data-brand-badge="white"]) {
     background-color: var(--main-card) !important;
@@ -46,28 +56,214 @@ html[data-mode="dark"] {
     background-color: #FFFFFF !important;
   }
 
+  /* Subtle Ivory / Slate Surfaces -> Elevated Dark Card Sub (#162B22) */
   html[data-mode="dark"] main .bg-\[\#F4F6F4\],
+  html[data-mode="dark"] main .bg-\[\#F4F6F4\]\/50,
   html[data-mode="dark"] main .bg-\[\#F8F9F8\],
+  html[data-mode="dark"] main .bg-\[\#F8FAF8\],
   html[data-mode="dark"] main .bg-\[\#F9FAF9\],
-  html[data-mode="dark"] main .bg-\[\#F5F7F5\] {
+  html[data-mode="dark"] main .bg-\[\#F9FCFA\],
+  html[data-mode="dark"] main .bg-\[\#F5F7F5\],
+  html[data-mode="dark"] main .bg-\[\#EDF1ED\],
+  html[data-mode="dark"] main .bg-\[\#FAFAF8\],
+  html[data-mode="dark"] main .bg-\[\#FAFCFA\],
+  html[data-mode="dark"] main .bg-\[\#E8EFE8\],
+  html[data-mode="dark"] main .bg-\[\#DDE3DD\],
+  html[data-mode="dark"] main .bg-\[\#F1F5F9\],
+  html[data-mode="dark"] main .bg-gray-100,
+  html[data-mode="dark"] main .bg-gray-200,
+  html[data-mode="dark"] main .bg-slate-100 {
     background-color: var(--main-card-sub) !important;
   }
 
+  /* Amber / Gold Pastel Surfaces -> Deep Warm Bronze Surface */
+  html[data-mode="dark"] main .bg-\[\#FBF9F4\],
+  html[data-mode="dark"] main .bg-\[\#FFFBEB\],
+  html[data-mode="dark"] main .bg-\[\#FEF3C7\],
+  html[data-mode="dark"] main .bg-\[\#FFF3D6\],
+  html[data-mode="dark"] main .bg-amber-50,
+  html[data-mode="dark"] main .bg-amber-100,
+  html[data-mode="dark"] main .bg-amber-200 {
+    background-color: #241D0F !important;
+  }
+
+  /* Purple / Amethyst Pastel Surfaces -> Deep Amethyst Surface */
+  html[data-mode="dark"] main .bg-\[\#FAF5FF\],
+  html[data-mode="dark"] main .bg-\[\#F3E8FF\],
+  html[data-mode="dark"] main .bg-\[\#E9D5FF\],
+  html[data-mode="dark"] main .bg-purple-100 {
+    background-color: #231535 !important;
+  }
+
+  /* Emerald / Mint Pastel Surfaces -> Deep Forest Surface */
+  html[data-mode="dark"] main .bg-\[\#F0FDF4\],
+  html[data-mode="dark"] main .bg-\[\#ECFDF5\],
+  html[data-mode="dark"] main .bg-\[\#E4F3E9\],
+  html[data-mode="dark"] main .bg-\[\#E4F3E9\]\/30,
+  html[data-mode="dark"] main .bg-\[\#DCFCE7\],
+  html[data-mode="dark"] main .bg-\[\#E8F5E9\],
+  html[data-mode="dark"] main .bg-emerald-50,
+  html[data-mode="dark"] main .bg-emerald-100 {
+    background-color: #10291D !important;
+  }
+
+  /* Blue / Indigo Pastel Surfaces -> Deep Sapphire Surface */
+  html[data-mode="dark"] main .bg-\[\#EEF2FF\],
+  html[data-mode="dark"] main .bg-\[\#E8F0FA\],
+  html[data-mode="dark"] main .bg-\[\#E0F2FE\],
+  html[data-mode="dark"] main .bg-blue-50 {
+    background-color: #112238 !important;
+  }
+
+  /* Rose / Crimson Pastel Surfaces -> Deep Crimson Surface */
+  html[data-mode="dark"] main .bg-\[\#FEE2E2\],
+  html[data-mode="dark"] main .bg-\[\#FEE8E8\],
+  html[data-mode="dark"] main .bg-\[\#FDF2F8\],
+  html[data-mode="dark"] main .bg-rose-50,
+  html[data-mode="dark"] main .bg-rose-100 {
+    background-color: #2A1219 !important;
+  }
+
+  /* Harmonized Dark Borders */
   html[data-mode="dark"] main .border-\[\#DDE3DD\],
-  html[data-mode="dark"] main .border-\[\#E5EAE5\] {
+  html[data-mode="dark"] main .border-\[\#E5EAE5\],
+  html[data-mode="dark"] main .border-\[\#E2E8E2\],
+  html[data-mode="dark"] main .border-\[\#E5E9E5\],
+  html[data-mode="dark"] main .border-\[\#EBEBEB\],
+  html[data-mode="dark"] main .border-\[\#F0F2F0\],
+  html[data-mode="dark"] main .border-\[\#CBD5E1\],
+  html[data-mode="dark"] main .border-slate-200,
+  html[data-mode="dark"] main .border-slate-300 {
     border-color: var(--main-border) !important;
   }
 
+  html[data-mode="dark"] main .border-\[\#D8B4FE\],
+  html[data-mode="dark"] main .border-\[\#E9D5FF\],
+  html[data-mode="dark"] main .border-purple-300,
+  html[data-mode="dark"] main .border-purple-400 {
+    border-color: rgba(192, 132, 252, 0.38) !important;
+  }
+
+  html[data-mode="dark"] main .border-\[\#FDE68A\],
+  html[data-mode="dark"] main .border-\[\#FBE0A8\],
+  html[data-mode="dark"] main .border-amber-200,
+  html[data-mode="dark"] main .border-amber-300,
+  html[data-mode="dark"] main .border-amber-400 {
+    border-color: rgba(251, 191, 36, 0.35) !important;
+  }
+
+  html[data-mode="dark"] main .border-\[\#BBF7D0\],
+  html[data-mode="dark"] main .border-\[\#A7F3D0\],
+  html[data-mode="dark"] main .border-\[\#B6E2C5\],
+  html[data-mode="dark"] main .border-\[\#86EFAC\],
+  html[data-mode="dark"] main .border-emerald-200,
+  html[data-mode="dark"] main .border-emerald-300 {
+    border-color: rgba(52, 211, 153, 0.35) !important;
+  }
+
+  html[data-mode="dark"] main .border-\[\#C7D2FE\],
+  html[data-mode="dark"] main .border-\[\#BBD5F2\],
+  html[data-mode="dark"] main .border-\[\#BAE6FD\],
+  html[data-mode="dark"] main .border-blue-200 {
+    border-color: rgba(96, 165, 250, 0.35) !important;
+  }
+
+  html[data-mode="dark"] main .border-\[\#FCA5A5\],
+  html[data-mode="dark"] main .border-\[\#F8B4B4\],
+  html[data-mode="dark"] main .border-\[\#FBCFE8\],
+  html[data-mode="dark"] main .border-rose-200 {
+    border-color: rgba(251, 113, 133, 0.38) !important;
+  }
+
+  /* High-Contrast Typography (>= 4.5:1 WCAG AA on #12231B & Tinted Dark Surfaces) */
   html[data-mode="dark"] main .text-\[\#1A1A1A\],
   html[data-mode="dark"] main .text-\[\#1F3A2E\],
-  html[data-mode="dark"] main .text-\[\#222B24\] {
+  html[data-mode="dark"] main .text-\[\#222B24\],
+  html[data-mode="dark"] main .text-\[\#2C4A3B\],
+  html[data-mode="dark"] main .text-\[\#2C5240\],
+  html[data-mode="dark"] main .text-\[\#333\],
+  html[data-mode="dark"] main .text-\[\#444\],
+  html[data-mode="dark"] main .text-\[\#445044\],
+  html[data-mode="dark"] main .text-slate-700,
+  html[data-mode="dark"] main .text-slate-800 {
     color: var(--main-text) !important;
   }
 
+  html[data-mode="dark"] main .text-\[\#475569\],
   html[data-mode="dark"] main .text-\[\#556055\],
+  html[data-mode="dark"] main .text-\[\#64748B\],
+  html[data-mode="dark"] main .text-\[\#666\],
   html[data-mode="dark"] main .text-\[\#6B7269\],
-  html[data-mode="dark"] main .text-\[\#7A857C\] {
+  html[data-mode="dark"] main .text-\[\#7A857C\],
+  html[data-mode="dark"] main .text-\[\#888\],
+  html[data-mode="dark"] main .text-slate-500,
+  html[data-mode="dark"] main .text-slate-600,
+  html[data-mode="dark"] main .text-gray-600 {
     color: var(--main-muted) !important;
+  }
+
+  html[data-mode="dark"] main .text-\[\#065F46\],
+  html[data-mode="dark"] main .text-\[\#15803D\],
+  html[data-mode="dark"] main .text-\[\#166534\],
+  html[data-mode="dark"] main .text-\[\#1E6B3A\],
+  html[data-mode="dark"] main .text-emerald-600,
+  html[data-mode="dark"] main .text-emerald-700,
+  html[data-mode="dark"] main .text-emerald-800,
+  html[data-mode="dark"] main .text-emerald-900 {
+    color: #6EE7B7 !important;
+  }
+
+  html[data-mode="dark"] main .text-\[\#0369A1\],
+  html[data-mode="dark"] main .text-\[\#1F5FA8\],
+  html[data-mode="dark"] main .text-\[\#4338CA\],
+  html[data-mode="dark"] main .text-blue-600,
+  html[data-mode="dark"] main .text-blue-700 {
+    color: #A5B4FC !important;
+  }
+
+  html[data-mode="dark"] main .text-\[\#6B21A8\],
+  html[data-mode="dark"] main .text-\[\#7E22CE\],
+  html[data-mode="dark"] main .text-\[\#9D174D\],
+  html[data-mode="dark"] main .text-\[\#BE185D\],
+  html[data-mode="dark"] main .text-purple-600,
+  html[data-mode="dark"] main .text-purple-700,
+  html[data-mode="dark"] main .text-purple-800 {
+    color: #D8B4FE !important;
+  }
+
+  html[data-mode="dark"] main .text-\[\#8A5A00\],
+  html[data-mode="dark"] main .text-\[\#8C6D2D\],
+  html[data-mode="dark"] main .text-\[\#92400E\],
+  html[data-mode="dark"] main .text-\[\#B45309\],
+  html[data-mode="dark"] main .text-amber-600,
+  html[data-mode="dark"] main .text-amber-700,
+  html[data-mode="dark"] main .text-amber-800,
+  html[data-mode="dark"] main .text-amber-900 {
+    color: #FCD34D !important;
+  }
+
+  html[data-mode="dark"] main .text-\[\#B3261E\],
+  html[data-mode="dark"] main .text-\[\#B91C1C\],
+  html[data-mode="dark"] main .text-\[\#C5221F\],
+  html[data-mode="dark"] main .text-rose-600,
+  html[data-mode="dark"] main .text-rose-700 {
+    color: #FDA4AF !important;
+  }
+
+  /* Keep dark ink inside bright Imperial Gold CTAs and pure white inside solid action pills */
+  html[data-mode="dark"] main .bg-\[\#C8A96A\],
+  html[data-mode="dark"] main .bg-\[\#C8A96A\] * {
+    color: #0D1F17 !important;
+  }
+
+  html[data-mode="dark"] main .bg-\[\#1F3A2E\],
+  html[data-mode="dark"] main .bg-\[\#1E6B3A\],
+  html[data-mode="dark"] main .bg-\[\#15803D\],
+  html[data-mode="dark"] main .bg-\[\#4338CA\],
+  html[data-mode="dark"] main .bg-\[\#7E22CE\],
+  html[data-mode="dark"] main .bg-\[\#D97706\],
+  html[data-mode="dark"] main .bg-rose-600 {
+    color: #FFFFFF !important;
   }
 
   html[data-mode="dark"] main input:not([type="checkbox"]):not([type="radio"]),
@@ -812,6 +1008,17 @@ main .shadow-sm.rounded-xl:hover:not(button):not(a),
     0 4px 12px 0 rgba(0, 0, 0, 0.04),
     0 0 0 1px rgba(255, 255, 255, 0.9) inset,
     0 0 16px 0 rgba(200, 169, 106, 0.15) !important;
+}
+
+html[data-mode="dark"] main div.bg-white.rounded-xl:hover:not(button):not(a),
+html[data-mode="dark"] main div[class*="bg-white"][class*="rounded-xl"]:hover:not(button):not(a),
+html[data-mode="dark"] main div[class*="bg-white"][class*="rounded-2xl"]:hover:not(button):not(a),
+html[data-mode="dark"] main .border-\[\#DDE3DD\].rounded-xl:hover:not(button):not(a),
+html[data-mode="dark"] main .shadow-sm.rounded-xl:hover:not(button):not(a),
+html[data-mode="dark"] .glass-card:hover {
+  box-shadow:
+    0 16px 32px -8px rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(200, 169, 106, 0.25) inset !important;
 }
 
 /* Dark Green & Royal Executive Cards Glass onMouseOver */

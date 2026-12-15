@@ -38,6 +38,10 @@ describe('Master CRM mobile security & branding parity', () => {
     expect(page).toContain('data-brand-badge="white"');
 
     expect(css).toContain('html[data-mode="dark"] [data-brand-badge="white"]');
+    expect(css).toContain('html[data-mode="dark"] main .bg-gradient-to-r');
+    expect(css).toContain('html[data-mode="dark"] main .bg-\\[\\#FAF5FF\\]');
+    expect(css).toContain('html[data-mode="dark"] main .bg-\\[\\#FBF9F4\\]');
+    expect(css).toContain('html[data-mode="dark"] main .text-\\[\\#4338CA\\]');
     expect(formatEntityLabel('ARIELMC')).toBe('ArielMC');
     expect(formatEntityLabel('ARIEL_ENERGY')).toBe('Ariel Energy');
     expect(formatEntityLabel('LINDA')).toBe('Linda Resort');
