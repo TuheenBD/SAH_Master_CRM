@@ -23,6 +23,10 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith('/icons') ||
     pathname.startsWith('/images') ||
     pathname === '/favicon.ico' ||
+    pathname === '/favicon.png' ||
+    pathname === '/icon.png' ||
+    pathname === '/apple-touch-icon.png' ||
+    pathname === '/apple-touch-icon-precomposed.png' ||
     pathname === '/robots.txt' ||
     pathname === '/manifest.json' ||
     pathname === '/sw.js'
