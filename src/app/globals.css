@@ -31,6 +31,78 @@ html[data-mode="dark"] {
   --main-muted: #B6C9BE !important;
 }
 
+html[data-mode="dark"][data-theme="royal-blue"] {
+  --main-bg: #070D19 !important;
+  --main-card: #0B1424 !important;
+  --main-card-sub: #0F1A2E !important;
+  --main-border: #253B61 !important;
+  --main-text: #F3F4F6 !important;
+  --main-muted: #BAC8DF !important;
+}
+
+html[data-mode="dark"][data-theme="hydrangea"] {
+  --main-bg: #110516 !important;
+  --main-card: #16071D !important;
+  --main-card-sub: #1D0A25 !important;
+  --main-border: #421E52 !important;
+  --main-text: #F3F4F6 !important;
+  --main-muted: #D5C1DF !important;
+}
+
+html[data-mode="dark"][data-theme="california-beaches"] {
+  --main-bg: #071318 !important;
+  --main-card: #0A181F !important;
+  --main-card-sub: #0E1F27 !important;
+  --main-border: #214554 !important;
+  --main-text: #F3F4F6 !important;
+  --main-muted: #B6CDD6 !important;
+}
+
+html[data-mode="dark"][data-theme="stormy-morning"] {
+  --main-bg: #0B1117 !important;
+  --main-card: #131C24 !important;
+  --main-card-sub: #1A2631 !important;
+  --main-border: #3A4A59 !important;
+  --main-text: #F3F4F6 !important;
+  --main-muted: #BDDDFC !important;
+}
+
+html[data-mode="dark"][data-theme="ink-wash"] {
+  --main-bg: #111213 !important;
+  --main-card: #1B1D1F !important;
+  --main-card-sub: #24272A !important;
+  --main-border: #444949 !important;
+  --main-text: #F3F4F6 !important;
+  --main-muted: #CBCBCB !important;
+}
+
+html[data-mode="dark"][data-theme="fresh-peach"] {
+  --main-bg: #160C0A !important;
+  --main-card: #221310 !important;
+  --main-card-sub: #2D1915 !important;
+  --main-border: #4E271F !important;
+  --main-text: #FFF5F0 !important;
+  --main-muted: #FFD3AC !important;
+}
+
+html[data-mode="dark"][data-theme="mossy-hollow"] {
+  --main-bg: #11130A !important;
+  --main-card: #1A1D10 !important;
+  --main-card-sub: #232717 !important;
+  --main-border: #3C4125 !important;
+  --main-text: #F4F6EC !important;
+  --main-muted: #BAC095 !important;
+}
+
+html[data-mode="dark"][data-theme="executive-dark"] {
+  --main-bg: #090E1A !important;
+  --main-card: #0F172A !important;
+  --main-card-sub: #172036 !important;
+  --main-border: #334155 !important;
+  --main-text: #F8FAFC !important;
+  --main-muted: #94A3B8 !important;
+}
+
 @media screen {
   html[data-mode="dark"] body {
     background-color: var(--main-bg);
@@ -269,7 +341,7 @@ html[data-mode="dark"] {
   html[data-mode="dark"] main input:not([type="checkbox"]):not([type="radio"]),
   html[data-mode="dark"] main select,
   html[data-mode="dark"] main textarea {
-    background-color: #0F1E16 !important;
+    background-color: var(--main-bg) !important;
     border-color: var(--main-border) !important;
     color: var(--main-text) !important;
   }

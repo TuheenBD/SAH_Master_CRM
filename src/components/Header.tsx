@@ -176,9 +176,9 @@ export default function Header() {
       className="sticky top-0 z-40 border-b border-[var(--header-border)] bg-[var(--header-bg)] text-[var(--header-text)] shadow-md w-full"
       style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
     >
-      <div className="flex flex-col md:flex-row md:min-h-16 md:items-center justify-between px-3 sm:px-6 lg:px-8 py-2 gap-2.5 w-full max-w-full">
+      <div className="flex flex-wrap 2xl:flex-nowrap md:min-h-16 items-center justify-between px-3 sm:px-6 lg:px-8 py-2 gap-2.5 w-full max-w-full">
         {/* Row 1 on Mobile / Left on Desktop: Hamburger + Breadcrumb / Page Title */}
-        <div className="flex items-center justify-between md:justify-start gap-2.5 w-full md:w-auto shrink-0">
+        <div className="order-1 flex items-center justify-between md:justify-start gap-2.5 w-full md:w-auto shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
             {/* Mobile Hamburger Toggle Button */}
             <button
@@ -269,9 +269,9 @@ export default function Header() {
         </div>
 
         {/* Center: ACTIVE ENTITY VIEW with Brand Logos & Centered Designation */}
-        <div className="flex flex-col items-center justify-center gap-1 bg-[var(--sidebar-box-bg)] px-2 py-1.5 rounded-xl border border-[var(--header-border)] shadow-sm w-full md:w-auto md:mx-auto max-w-full overflow-hidden">
+        <div className="order-3 2xl:order-2 flex flex-col items-center justify-center gap-1 bg-[var(--sidebar-box-bg)] px-2.5 py-1.5 rounded-xl border border-[var(--header-border)] shadow-sm w-full 2xl:w-auto 2xl:mx-auto max-w-full">
           {/* Top Row: Entity Switcher Pills */}
-          <div className="flex items-center gap-1 flex-wrap sm:flex-nowrap justify-center w-full py-0.5">
+          <div className="flex items-center gap-1 flex-wrap 2xl:flex-nowrap justify-center w-full py-0.5">
             {(Object.keys(COMPANIES) as CompanyCode[]).map((code) => {
               const isSelected = activeCompany === code;
               let activeStyle = "text-[var(--header-sub)] hover:text-white hover:bg-[var(--sidebar-hover)]";
@@ -331,7 +331,7 @@ export default function Header() {
         </div>
 
         {/* Right on Desktop: Appearance Mode, Theme Switcher, Quick Action & Notifications */}
-        <div className="hidden md:flex items-center gap-2 shrink-0 self-end md:self-auto">
+        <div className="order-2 2xl:order-3 hidden md:flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => setAppearanceMode(isDarkMode ? 'light' : 'dark')}

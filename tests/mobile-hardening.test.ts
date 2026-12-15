@@ -38,6 +38,7 @@ describe('Master CRM mobile security & branding parity', () => {
     expect(page).toContain('data-brand-badge="white"');
 
     expect(css).toContain('html[data-mode="dark"] [data-brand-badge="white"]');
+    expect(css).toContain('html[data-mode="dark"][data-theme="royal-blue"]');
     expect(css).toContain('html[data-mode="dark"] main .bg-gradient-to-r');
     expect(css).toContain('html[data-mode="dark"] main .bg-\\[\\#FAF5FF\\]');
     expect(css).toContain('html[data-mode="dark"] main .bg-\\[\\#FBF9F4\\]');
