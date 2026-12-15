@@ -14,7 +14,7 @@ export const viewport: Viewport = {
   viewportFit: 'cover',
   themeColor: [
     { media: '(prefers-color-scheme: light)', color: '#1F3A2E' },
-    { media: '(prefers-color-scheme: dark)', color: '#091510' },
+    { media: '(prefers-color-scheme: dark)', color: '#08130E' },
   ],
 };
 
@@ -40,7 +40,7 @@ export const metadata: Metadata = {
   },
 };
 
-const MODE_AND_PWA_INIT = `(function(){try{var d=document.documentElement;var cm=(document.cookie.match(/(?:^|; )arielmc_shared_mode=([^;]+)/)||[])[1];var sm=localStorage.getItem('arielmc_crm_mode');var mode=(cm&&decodeURIComponent(cm))||sm||'system';var eff=(mode==='dark'||mode==='light')?mode:(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');d.setAttribute('data-mode',eff);d.classList.toggle('dark',eff==='dark');d.style.colorScheme=eff;var st=Boolean(window.navigator&&window.navigator.standalone)||(window.matchMedia&&(window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: fullscreen)').matches));if(st){var lk=sessionStorage.getItem('arielmc_mcrm_locked_v1');if(!lk||lk==='1'){d.dataset.pwaLocked='1';sessionStorage.setItem('arielmc_mcrm_locked_v1','1');}}}catch(e){}})();`;
+const MODE_AND_PWA_INIT = `(function(){try{var d=document.documentElement;var ct=(document.cookie.match(/(?:^|; )arielmc_shared_theme=([^;]+)/)||[])[1];var stheme=ct?decodeURIComponent(ct):localStorage.getItem('master_crm_theme');if(stheme==='crm-green'||stheme==='executive-dark'||!stheme){stheme='arielmc-erp';}d.setAttribute('data-theme',stheme);var cm=(document.cookie.match(/(?:^|; )arielmc_shared_mode=([^;]+)/)||[])[1];var sm=localStorage.getItem('arielmc_crm_mode');var mode=(cm&&decodeURIComponent(cm))||sm||'system';var eff=(mode==='dark'||mode==='light')?mode:(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');d.setAttribute('data-mode',eff);d.classList.toggle('dark',eff==='dark');d.style.colorScheme=eff;var st=Boolean(window.navigator&&window.navigator.standalone)||(window.matchMedia&&(window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: fullscreen)').matches));if(st){var lk=sessionStorage.getItem('arielmc_mcrm_locked_v1');if(!lk||lk==='1'){d.dataset.pwaLocked='1';sessionStorage.setItem('arielmc_mcrm_locked_v1','1');}}}catch(e){}})();`;
 
 export default function RootLayout({
   children,

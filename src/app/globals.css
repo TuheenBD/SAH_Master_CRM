@@ -22,112 +22,114 @@ html[data-pwa-locked="1"] [data-crm-shell="1"] {
   }
 }
 
+/* ==============================================================================
+   ARIELMC™ STAFF PORTAL 8-PALETTE ENTERPRISE COLOR SYSTEM (DARK MODE TOKENS)
+   Mirrors Staff Portal exact tokens across all 8 schemes so Light, Dark &
+   System stay anchored identically to the user's selected color scheme.
+   ============================================================================== */
+
+/* 1. HERITAGE LEATHER & SAND (Canonical ArielMC Default) — Dark Mode */
 html[data-mode="dark"] {
-  --main-bg: #091510 !important;
-  --main-card: #12231B !important;
-  --main-card-sub: #162B22 !important;
-  --main-border: #2C5240 !important;
+  --main-bg: #08130E !important;
+  --main-card: #11221A !important;
+  --main-card-sub: #183226 !important;
+  --main-border: #284B3A !important;
   --main-text: #F3F4F6 !important;
-  --main-muted: #B6C9BE !important;
+  --main-muted: #B9CBBF !important;
   --main-brand-green: #E8F3EC !important;
-  --main-brand-gold: #D4B77C !important;
-  --main-brand-gold-ink: #E6CB8F !important;
+  --main-brand-gold: #C8A96A !important;
+  --main-brand-gold-ink: #C8A96A !important;
 }
 
+/* 2. ROYAL BLUE — Dark Mode */
 html[data-mode="dark"][data-theme="royal-blue"] {
   --main-bg: #070D19 !important;
-  --main-card: #0B1424 !important;
-  --main-card-sub: #0F1A2E !important;
+  --main-card: #0F1A2E !important;
+  --main-card-sub: #172744 !important;
   --main-border: #253B61 !important;
   --main-text: #F3F4F6 !important;
   --main-muted: #BAC8DF !important;
   --main-brand-green: #E2EDFF !important;
-  --main-brand-gold: #60C5FA !important;
-  --main-brand-gold-ink: #7DD3FC !important;
+  --main-brand-gold: #4169E1 !important;
+  --main-brand-gold-ink: #60A5FA !important;
 }
 
+/* 3. HYDRANGEA — Dark Mode */
 html[data-mode="dark"][data-theme="hydrangea"] {
   --main-bg: #110516 !important;
-  --main-card: #16071D !important;
-  --main-card-sub: #1D0A25 !important;
+  --main-card: #1D0A25 !important;
+  --main-card-sub: #2A1035 !important;
   --main-border: #421E52 !important;
   --main-text: #F3F4F6 !important;
   --main-muted: #D5C1DF !important;
   --main-brand-green: #F3E8FF !important;
-  --main-brand-gold: #D8B4FE !important;
-  --main-brand-gold-ink: #E9D5FF !important;
+  --main-brand-gold: #9D42B5 !important;
+  --main-brand-gold-ink: #FF9CE9 !important;
 }
 
+/* 4. CALIFORNIA BEACHES — Dark Mode */
 html[data-mode="dark"][data-theme="california-beaches"] {
   --main-bg: #071318 !important;
-  --main-card: #0A181F !important;
-  --main-card-sub: #0E1F27 !important;
+  --main-card: #0E1F27 !important;
+  --main-card-sub: #152D38 !important;
   --main-border: #214554 !important;
   --main-text: #F3F4F6 !important;
   --main-muted: #B6CDD6 !important;
   --main-brand-green: #E6F6FC !important;
-  --main-brand-gold: #FFC778 !important;
-  --main-brand-gold-ink: #FFD599 !important;
+  --main-brand-gold: #66C4FF !important;
+  --main-brand-gold-ink: #FFC067 !important;
 }
 
-html[data-mode="dark"][data-theme="stormy-morning"] {
-  --main-bg: #0B1117 !important;
-  --main-card: #131C24 !important;
-  --main-card-sub: #1A2631 !important;
-  --main-border: #3A4A59 !important;
-  --main-text: #F3F4F6 !important;
-  --main-muted: #BDDDFC !important;
-  --main-brand-green: #E8F2FC !important;
-  --main-brand-gold: #93C5FD !important;
-  --main-brand-gold-ink: #BFDBFE !important;
-}
-
-html[data-mode="dark"][data-theme="ink-wash"] {
-  --main-bg: #111213 !important;
-  --main-card: #1B1D1F !important;
-  --main-card-sub: #24272A !important;
-  --main-border: #444949 !important;
-  --main-text: #F3F4F6 !important;
-  --main-muted: #CBCBCB !important;
-  --main-brand-green: #F5F5ED !important;
-  --main-brand-gold: #D4DCE4 !important;
-  --main-brand-gold-ink: #E5EBF0 !important;
-}
-
-html[data-mode="dark"][data-theme="fresh-peach"] {
-  --main-bg: #160C0A !important;
-  --main-card: #221310 !important;
-  --main-card-sub: #2D1915 !important;
-  --main-border: #4E271F !important;
-  --main-text: #FFF5F0 !important;
-  --main-muted: #FFD3AC !important;
-  --main-brand-green: #FFE9DC !important;
-  --main-brand-gold: #E6BE7C !important;
-  --main-brand-gold-ink: #F2D399 !important;
-}
-
+/* 5. MOSSY HOLLOW — Dark Mode */
 html[data-mode="dark"][data-theme="mossy-hollow"] {
-  --main-bg: #11130A !important;
-  --main-card: #1A1D10 !important;
-  --main-card-sub: #232717 !important;
-  --main-border: #3C4125 !important;
-  --main-text: #F4F6EC !important;
-  --main-muted: #BAC095 !important;
+  --main-bg: #0E1109 !important;
+  --main-card: #181C0F !important;
+  --main-card-sub: #232817 !important;
+  --main-border: #383F22 !important;
+  --main-text: #F3F4F6 !important;
+  --main-muted: #C6CCB3 !important;
   --main-brand-green: #EEF2DE !important;
   --main-brand-gold: #D4DE95 !important;
-  --main-brand-gold-ink: #E4ECB3 !important;
+  --main-brand-gold-ink: #D4DE95 !important;
 }
 
-html[data-mode="dark"][data-theme="executive-dark"] {
-  --main-bg: #090E1A !important;
-  --main-card: #0F172A !important;
-  --main-card-sub: #172036 !important;
-  --main-border: #334155 !important;
-  --main-text: #F8FAFC !important;
-  --main-muted: #94A3B8 !important;
-  --main-brand-green: #F1F5F9 !important;
-  --main-brand-gold: #38BDF8 !important;
-  --main-brand-gold-ink: #7DD3FC !important;
+/* 6. INK WASH — Dark Mode */
+html[data-mode="dark"][data-theme="ink-wash"] {
+  --main-bg: #0D0F12 !important;
+  --main-card: #171A1E !important;
+  --main-card-sub: #22262C !important;
+  --main-border: #32373E !important;
+  --main-text: #F3F4F6 !important;
+  --main-muted: #C2C8D0 !important;
+  --main-brand-green: #FFFFE3 !important;
+  --main-brand-gold: #6D8196 !important;
+  --main-brand-gold-ink: #FFFFE3 !important;
+}
+
+/* 7. FRESH PEACH — Dark Mode */
+html[data-mode="dark"][data-theme="fresh-peach"] {
+  --main-bg: #140B09 !important;
+  --main-card: #211411 !important;
+  --main-card-sub: #2F1D18 !important;
+  --main-border: #4A2E27 !important;
+  --main-text: #FFF5F0 !important;
+  --main-muted: #D8C3BC !important;
+  --main-brand-green: #FFE9DC !important;
+  --main-brand-gold: #E39A7B !important;
+  --main-brand-gold-ink: #FFD3AC !important;
+}
+
+/* 8. STORMY MORNING — Dark Mode */
+html[data-mode="dark"][data-theme="stormy-morning"] {
+  --main-bg: #0A1017 !important;
+  --main-card: #131D28 !important;
+  --main-card-sub: #1C2B3B !important;
+  --main-border: #2B3F54 !important;
+  --main-text: #F3F4F6 !important;
+  --main-muted: #BCCADB !important;
+  --main-brand-green: #E8F2FC !important;
+  --main-brand-gold: #547494 !important;
+  --main-brand-gold-ink: #88BDF2 !important;
 }
 
 @media screen {
@@ -402,7 +404,13 @@ html[data-mode="dark"][data-theme="executive-dark"] {
      7. Executive Obsidian
    ============================================================================== */
 
-/* 1. ArielMC ERP (Default Preferred) */
+/* ==============================================================================
+   ARIELMC™ STAFF PORTAL LIGHT MODE & BRANDED CHROME TOKENS
+   Light Mode uses ERP Light Ivory Canvas (#FAF9F5) + White cards + Scheme
+   Identity, while Sidebar & Header stay anchored in the selected main scheme.
+   ============================================================================== */
+
+/* 1. HERITAGE LEATHER & SAND (Canonical ArielMC Default) */
 :root,
 [data-theme="arielmc-erp"] {
   --header-bg: #1F3A2E;
@@ -412,247 +420,219 @@ html[data-mode="dark"][data-theme="executive-dark"] {
   --header-accent: #C8A96A;
 
   --sidebar-bg: #1F3A2E;
-  --sidebar-box-bg: #162B22;
+  --sidebar-box-bg: #172D24;
   --sidebar-border: #2C5240;
-  --sidebar-text: #FFFFFF;
-  --sidebar-muted: #CFE0D5;
-  --sidebar-hover: #27493A;
-  --sidebar-active-bg: #27493A;
+  --sidebar-text: #CFE0D5;
+  --sidebar-muted: #A9C2B3;
+  --sidebar-hover: #28493A;
+  --sidebar-active-bg: #28493A;
   --sidebar-active-text: #C8A96A;
 
-  --main-bg: #F4F6F4;
+  --main-bg: #FAF9F5;
   --main-card: #FFFFFF;
-  --main-card-sub: #F9FAF9;
-  --main-border: #DDE3DD;
+  --main-card-sub: #F0F4F1;
+  --main-border: #D5DFD7;
   --main-text: #1A1A1A;
-  --main-muted: #556158;
+  --main-muted: #4A554E;
   --main-brand-green: #1F3A2E;
   --main-brand-gold: #C8A96A;
-  --main-brand-gold-ink: #7A5B21;
+  --main-brand-gold-ink: #7C5C1D;
 }
 
-/* 2. Ink Wash (#4A4A4A, #CBCBCB, #FFFFE3, #6D8196) */
-[data-theme="ink-wash"] {
-  --header-bg: #343838;
-  --header-border: #4F5555;
+/* 2. ROYAL BLUE */
+[data-theme="royal-blue"] {
+  --header-bg: #0B132B;
+  --header-border: #1E293B;
   --header-text: #FFFFFF;
-  --header-sub: #CBCBCB;
-  --header-accent: #6D8196;
+  --header-sub: #93C5FD;
+  --header-accent: #60A5FA;
 
-  --sidebar-bg: #2C2F2F;
-  --sidebar-box-bg: #222525;
-  --sidebar-border: #444949;
-  --sidebar-text: #FFFFFF;
-  --sidebar-muted: #CBCBCB;
-  --sidebar-hover: #3E4343;
-  --sidebar-active-bg: #3E4343;
-  --sidebar-active-text: #FFFFE3;
-
-  --main-bg: #FAF9F2;
-  --main-card: #FFFFFF;
-  --main-card-sub: #F4F3EB;
-  --main-border: #DEDDCF;
-  --main-text: #222426;
-  --main-muted: #506072;
-  --main-brand-green: #383B3E;
-  --main-brand-gold: #506072;
-  --main-brand-gold-ink: #445363;
-}
-
-/* 3. Fresh Peach (#FFD3AC, #FFB5AB, #E39A7B, #DBB06B) */
-[data-theme="fresh-peach"] {
-  --header-bg: #3D201A;
-  --header-border: #593128;
-  --header-text: #FFFFFF;
-  --header-sub: #FFD3AC;
-  --header-accent: #DBB06B;
-
-  --sidebar-bg: #321A15;
-  --sidebar-box-bg: #281410;
-  --sidebar-border: #4E271F;
-  --sidebar-text: #FFFFFF;
-  --sidebar-muted: #FFD3AC;
-  --sidebar-hover: #48251E;
-  --sidebar-active-bg: #48251E;
-  --sidebar-active-text: #DBB06B;
-
-  --main-bg: #FFF7F2;
-  --main-card: #FFFFFF;
-  --main-card-sub: #FFF0E7;
-  --main-border: #F2DED5;
-  --main-text: #281C19;
-  --main-muted: #7D4B40;
-  --main-brand-green: #7A382A;
-  --main-brand-gold: #DBB06B;
-  --main-brand-gold-ink: #7A5518;
-}
-
-/* 4. Stormy Morning (#6A89A7, #BDDDFC, #88BDF2, #384959) */
-[data-theme="stormy-morning"] {
-  --header-bg: #283440;
-  --header-border: #45586A;
-  --header-text: #FFFFFF;
-  --header-sub: #BDDDFC;
-  --header-accent: #88BDF2;
-
-  --sidebar-bg: #1F2933;
-  --sidebar-box-bg: #182028;
-  --sidebar-border: #3A4A59;
-  --sidebar-text: #FFFFFF;
-  --sidebar-muted: #BDDDFC;
-  --sidebar-hover: #2E3C4B;
-  --sidebar-active-bg: #2E3C4B;
-  --sidebar-active-text: #88BDF2;
-
-  --main-bg: #F1F5F8;
-  --main-card: #FFFFFF;
-  --main-card-sub: #E7EEF3;
-  --main-border: #CFDFEA;
-  --main-text: #1A2530;
-  --main-muted: #48637D;
-  --main-brand-green: #2B3B4A;
-  --main-brand-gold: #48637D;
-  --main-brand-gold-ink: #35506B;
-}
-
-/* 5. California Beaches (#FFC067, #66F4FF, #66C4FF, #7D99AA) */
-[data-theme="california-beaches"] {
-  --header-bg: #21333F;
-  --header-border: #3B5567;
-  --header-text: #FFFFFF;
-  --header-sub: #A5D9EC;
-  --header-accent: #FFC067;
-
-  --sidebar-bg: #1A2832;
-  --sidebar-box-bg: #131E26;
-  --sidebar-border: #2F4554;
-  --sidebar-text: #FFFFFF;
-  --sidebar-muted: #A5D9EC;
-  --sidebar-hover: #283E4E;
-  --sidebar-active-bg: #283E4E;
-  --sidebar-active-text: #FFC067;
-
-  --main-bg: #F3F9FC;
-  --main-card: #FFFFFF;
-  --main-card-sub: #E7F3F8;
-  --main-border: #CDE2EC;
-  --main-text: #16232B;
-  --main-muted: #466173;
-  --main-brand-green: #213745;
-  --main-brand-gold: #FFC067;
-  --main-brand-gold-ink: #8C5512;
-}
-
-/* 6. Mossy Hollow (#636B2F, #BAC095, #D4DE95, #3D4127) */
-[data-theme="mossy-hollow"] {
-  --header-bg: #2E311D;
-  --header-border: #4A502F;
-  --header-text: #FFFFFF;
-  --header-sub: #BAC095;
-  --header-accent: #D4DE95;
-
-  --sidebar-bg: #242717;
-  --sidebar-box-bg: #1B1E11;
-  --sidebar-border: #3C4125;
-  --sidebar-text: #FFFFFF;
-  --sidebar-muted: #BAC095;
-  --sidebar-hover: #353922;
-  --sidebar-active-bg: #353922;
-  --sidebar-active-text: #D4DE95;
-
-  --main-bg: #F5F7F0;
-  --main-card: #FFFFFF;
-  --main-card-sub: #ECF0E4;
-  --main-border: #DDE3D1;
-  --main-text: #1C2013;
-  --main-muted: #525925;
-  --main-brand-green: #3D4127;
-  --main-brand-gold: #636B2F;
-  --main-brand-gold-ink: #525925;
-}
-
-/* 7. Executive Obsidian */
-[data-theme="executive-dark"] {
-  --header-bg: #1E293B;
-  --header-border: #334155;
-  --header-text: #FFFFFF;
-  --header-sub: #94A3B8;
-  --header-accent: #38BDF8;
-
-  --sidebar-bg: #0F172A;
-  --sidebar-box-bg: #0B1120;
+  --sidebar-bg: #0B132B;
+  --sidebar-box-bg: #0F172A;
   --sidebar-border: #1E293B;
-  --sidebar-text: #FFFFFF;
+  --sidebar-text: #93C5FD;
   --sidebar-muted: #94A3B8;
   --sidebar-hover: #1E293B;
   --sidebar-active-bg: #1E293B;
-  --sidebar-active-text: #38BDF8;
+  --sidebar-active-text: #60A5FA;
 
-  --main-bg: #F8FAFC;
+  --main-bg: #FAF9F5;
   --main-card: #FFFFFF;
-  --main-card-sub: #F1F5F9;
-  --main-border: #E2E8F0;
+  --main-card-sub: #EFF6FF;
+  --main-border: #C3D8F8;
   --main-text: #0F172A;
-  --main-muted: #475569;
-  --main-brand-green: #0F172A;
-  --main-brand-gold: #0284C7;
+  --main-muted: #334155;
+  --main-brand-green: #1E3A8A;
+  --main-brand-gold: #2563EB;
+  --main-brand-gold-ink: #1E40AF;
+}
+
+/* 3. HYDRANGEA */
+[data-theme="hydrangea"] {
+  --header-bg: #230C2E;
+  --header-border: #3D1A4D;
+  --header-text: #FFFFFF;
+  --header-sub: #FFC2BA;
+  --header-accent: #FF8DA1;
+
+  --sidebar-bg: #230C2E;
+  --sidebar-box-bg: #1C0824;
+  --sidebar-border: #3D1A4D;
+  --sidebar-text: #FFC2BA;
+  --sidebar-muted: #D9A7C7;
+  --sidebar-hover: #341344;
+  --sidebar-active-bg: #341344;
+  --sidebar-active-text: #FF8DA1;
+
+  --main-bg: #FAF9F5;
+  --main-card: #FFFFFF;
+  --main-card-sub: #FDF2F8;
+  --main-border: #F2C6E4;
+  --main-text: #230C2E;
+  --main-muted: #5C3D66;
+  --main-brand-green: #581568;
+  --main-brand-gold: #9D42B5;
+  --main-brand-gold-ink: #7E228D;
+}
+
+/* 4. CALIFORNIA BEACHES */
+[data-theme="california-beaches"] {
+  --header-bg: #14232C;
+  --header-border: #203642;
+  --header-text: #FFFFFF;
+  --header-sub: #BACDD6;
+  --header-accent: #FFC067;
+
+  --sidebar-bg: #14232C;
+  --sidebar-box-bg: #0E1A21;
+  --sidebar-border: #203642;
+  --sidebar-text: #BACDD6;
+  --sidebar-muted: #8FA9B5;
+  --sidebar-hover: #1B2F3B;
+  --sidebar-active-bg: #1B2F3B;
+  --sidebar-active-text: #FFC067;
+
+  --main-bg: #FAF9F5;
+  --main-card: #FFFFFF;
+  --main-card-sub: #EBF7FF;
+  --main-border: #B2D8E5;
+  --main-text: #102B3A;
+  --main-muted: #3A5969;
+  --main-brand-green: #103E5C;
+  --main-brand-gold: #0369A1;
   --main-brand-gold-ink: #0369A1;
 }
 
-/* 8. Royal Blue */
-[data-theme="royal-blue"] {
-  --header-bg: #0F2B5C;
-  --header-border: #1F3E6C;
+/* 5. MOSSY HOLLOW */
+[data-theme="mossy-hollow"] {
+  --header-bg: #282B1B;
+  --header-border: #3D4127;
   --header-text: #FFFFFF;
-  --header-sub: #BAE6FD;
-  --header-accent: #38BDF8;
+  --header-sub: #DCE0C5;
+  --header-accent: #D4DE95;
 
-  --sidebar-bg: #0B192C;
-  --sidebar-box-bg: #070F1E;
-  --sidebar-border: #1F3E6C;
-  --sidebar-text: #FFFFFF;
-  --sidebar-muted: #BAE6FD;
-  --sidebar-hover: #12233E;
-  --sidebar-active-bg: #12233E;
-  --sidebar-active-text: #38BDF8;
+  --sidebar-bg: #282B1B;
+  --sidebar-box-bg: #1D2013;
+  --sidebar-border: #3D4127;
+  --sidebar-text: #DCE0C5;
+  --sidebar-muted: #B8BE9E;
+  --sidebar-hover: #343823;
+  --sidebar-active-bg: #343823;
+  --sidebar-active-text: #D4DE95;
 
-  --main-bg: #EFF6FF;
+  --main-bg: #FAF9F5;
   --main-card: #FFFFFF;
-  --main-card-sub: #E0F2FE;
-  --main-border: #BFDBFE;
-  --main-text: #0F172A;
-  --main-muted: #1E3A8A;
-  --main-brand-green: #0F2B5C;
-  --main-brand-gold: #0284C7;
-  --main-brand-gold-ink: #0F4C81;
+  --main-card-sub: #F4F7EB;
+  --main-border: #C5CDA2;
+  --main-text: #1F2414;
+  --main-muted: #4A5237;
+  --main-brand-green: #2F3A1D;
+  --main-brand-gold: #46532B;
+  --main-brand-gold-ink: #3F4922;
 }
 
-/* 9. Hydrangea Indigo */
-[data-theme="hydrangea"] {
-  --header-bg: #27184A;
-  --header-border: #3E2A72;
+/* 6. INK WASH */
+[data-theme="ink-wash"] {
+  --header-bg: #24272A;
+  --header-border: #363A3F;
   --header-text: #FFFFFF;
-  --header-sub: #E9D5FF;
-  --header-accent: #C084FC;
+  --header-sub: #CBCBCB;
+  --header-accent: #FFFFE3;
 
-  --sidebar-bg: #160F2A;
-  --sidebar-box-bg: #0E091B;
-  --sidebar-border: #3E2A72;
-  --sidebar-text: #FFFFFF;
-  --sidebar-muted: #E9D5FF;
-  --sidebar-hover: #21173D;
-  --sidebar-active-bg: #21173D;
-  --sidebar-active-text: #C084FC;
+  --sidebar-bg: #24272A;
+  --sidebar-box-bg: #1B1D1F;
+  --sidebar-border: #363A3F;
+  --sidebar-text: #CBCBCB;
+  --sidebar-muted: #A5ABB2;
+  --sidebar-hover: #303438;
+  --sidebar-active-bg: #303438;
+  --sidebar-active-text: #FFFFE3;
 
-  --main-bg: #FAF5FF;
+  --main-bg: #FAF9F5;
   --main-card: #FFFFFF;
-  --main-card-sub: #F3E8FF;
-  --main-border: #E9D5FF;
-  --main-text: #1E1033;
-  --main-muted: #6B21A8;
-  --main-brand-green: #27184A;
-  --main-brand-gold: #9333EA;
-  --main-brand-gold-ink: #6B21A8;
+  --main-card-sub: #F2F4F7;
+  --main-border: #CBCBCB;
+  --main-text: #1B1D1F;
+  --main-muted: #4A4F55;
+  --main-brand-green: #24272A;
+  --main-brand-gold: #334155;
+  --main-brand-gold-ink: #334155;
+}
+
+/* 7. FRESH PEACH */
+[data-theme="fresh-peach"] {
+  --header-bg: #2A1D1A;
+  --header-border: #422E29;
+  --header-text: #FFFFFF;
+  --header-sub: #FFD3AC;
+  --header-accent: #FFD3AC;
+
+  --sidebar-bg: #2A1D1A;
+  --sidebar-box-bg: #1F1513;
+  --sidebar-border: #422E29;
+  --sidebar-text: #FFD3AC;
+  --sidebar-muted: #D4B29D;
+  --sidebar-hover: #382622;
+  --sidebar-active-bg: #382622;
+  --sidebar-active-text: #FFD3AC;
+
+  --main-bg: #FAF9F5;
+  --main-card: #FFFFFF;
+  --main-card-sub: #FFF3EB;
+  --main-border: #F0CDBC;
+  --main-text: #2A1D1A;
+  --main-muted: #5C433B;
+  --main-brand-green: #2A1D1A;
+  --main-brand-gold: #B85935;
+  --main-brand-gold-ink: #9A3412;
+}
+
+/* 8. STORMY MORNING */
+[data-theme="stormy-morning"] {
+  --header-bg: #1E2730;
+  --header-border: #2E3C4A;
+  --header-text: #FFFFFF;
+  --header-sub: #BDDDFC;
+  --header-accent: #BDDDFC;
+
+  --sidebar-bg: #1E2730;
+  --sidebar-box-bg: #161D24;
+  --sidebar-border: #2E3C4A;
+  --sidebar-text: #BDDDFC;
+  --sidebar-muted: #94B1CC;
+  --sidebar-hover: #283542;
+  --sidebar-active-bg: #283542;
+  --sidebar-active-text: #BDDDFC;
+
+  --main-bg: #FAF9F5;
+  --main-card: #FFFFFF;
+  --main-card-sub: #EBF4FC;
+  --main-border: #BCD8F2;
+  --main-text: #1E2730;
+  --main-muted: #425364;
+  --main-brand-green: #1E2730;
+  --main-brand-gold: #384959;
+  --main-brand-gold-ink: #2B3D4F;
 }
 
 body {

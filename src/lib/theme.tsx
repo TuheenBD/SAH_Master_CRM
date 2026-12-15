@@ -2,16 +2,15 @@
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
 
-export type ThemeId = 
+export type ThemeId =
   | 'arielmc-erp'
   | 'royal-blue'
   | 'hydrangea'
-  | 'executive-dark'
+  | 'california-beaches'
+  | 'mossy-hollow'
   | 'ink-wash'
   | 'fresh-peach'
-  | 'stormy-morning'
-  | 'california-beaches'
-  | 'mossy-hollow';
+  | 'stormy-morning';
 
 export interface ThemeOption {
   id: ThemeId;
@@ -24,58 +23,52 @@ export interface ThemeOption {
 export const THEMES: ThemeOption[] = [
   {
     id: 'arielmc-erp',
-    name: 'ArielMC ERP (Signature)',
-    palette: ['#1F3A2E', '#C8A96A', '#2C5240', '#0A1A2F'],
-    description: 'Official ArielMC ERP: Forest Pine Green (#1F3A2E) & Imperial Gold (#C8A96A)',
+    name: 'Heritage Leather & Sand (Signature)',
+    palette: ['#1F3A2E', '#C8A96A', '#172D24', '#FAF9F5'],
+    description: 'ArielMC™ Staff Portal & ERP Default: Forest Pine (#1F3A2E) & Imperial Gold (#C8A96A)',
     isPreferred: true,
   },
   {
     id: 'royal-blue',
     name: 'Royal Blue',
-    palette: ['#0F2B5C', '#38BDF8', '#1E3A8A', '#EFF6FF'],
-    description: 'Royal Navy Blue & Azure Highlights',
+    palette: ['#0B132B', '#4169E1', '#60A5FA', '#EFF6FF'],
+    description: 'Royal Navy Blue, Cobalt & Azure Highlights',
   },
   {
     id: 'hydrangea',
     name: 'Hydrangea',
-    palette: ['#27184A', '#C084FC', '#4C1D95', '#FAF5FF'],
-    description: 'Hydrangea Indigo, Soft Blush & Violet',
-  },
-  {
-    id: 'ink-wash',
-    name: 'Ink Wash',
-    palette: ['#4A4A4A', '#CBCBCB', '#FFFFE3', '#6D8196'],
-    description: 'Minimalist Japanese sumi-e slate, ivory & fog blue',
-  },
-  {
-    id: 'fresh-peach',
-    name: 'Fresh Peach',
-    palette: ['#FFD3AC', '#FFB5AB', '#E39A7B', '#DBB06B'],
-    description: 'Warm terracotta, soft peach blush & antique gold',
-  },
-  {
-    id: 'stormy-morning',
-    name: 'Stormy Morning',
-    palette: ['#384959', '#6A89A7', '#88BDF2', '#BDDDFC'],
-    description: 'Atmospheric steel blue, azure mist & deep oceanic storm',
+    palette: ['#230C2E', '#9D42B5', '#FF9CE9', '#FDF2F8'],
+    description: 'Hydrangea Plum, Blush Orchid & Soft Rose',
   },
   {
     id: 'california-beaches',
     name: 'California Beaches',
-    palette: ['#FFC067', '#66F4FF', '#66C4FF', '#7D99AA'],
-    description: 'Sun-drenched golden sand, turquoise surf & pacific blue',
+    palette: ['#14232C', '#66C4FF', '#FFC067', '#EBF7FF'],
+    description: 'Deep Ocean Teal, Surf Cyan & Warm Sand',
   },
   {
     id: 'mossy-hollow',
     name: 'Mossy Hollow',
-    palette: ['#3D4127', '#636B2F', '#BAC095', '#D4DE95'],
-    description: 'Deep forest foliage, organic olive & pale chartreuse sage',
+    palette: ['#282B1B', '#D4DE95', '#46532B', '#F4F7EB'],
+    description: 'Forest Canopy Olive, Sage & Chartreuse Moss',
   },
   {
-    id: 'executive-dark',
-    name: 'Executive Obsidian',
-    palette: ['#0F172A', '#1E293B', '#38BDF8', '#475569'],
-    description: 'Obsidian navy-slate with sky cyan executive accents',
+    id: 'ink-wash',
+    name: 'Ink Wash',
+    palette: ['#24272A', '#56687A', '#FFFFE3', '#F2F4F7'],
+    description: 'Sumi-e Charcoal Slate, Fog Blue & Ivory',
+  },
+  {
+    id: 'fresh-peach',
+    name: 'Fresh Peach',
+    palette: ['#2A1D1A', '#E39A7B', '#FFD3AC', '#FFF3EB'],
+    description: 'Espresso Terracotta, Peach Blush & Copper',
+  },
+  {
+    id: 'stormy-morning',
+    name: 'Stormy Morning',
+    palette: ['#1E2730', '#547494', '#88BDF2', '#EBF4FC'],
+    description: 'Storm Steel Slate, Oceanic Mist & Sky Blue',
   },
 ];
 
@@ -100,12 +93,12 @@ const SHARED_MODE_COOKIE = 'arielmc_shared_mode';
 
 function toMasterTheme(shared: string | null | undefined): ThemeId | null {
   if (!shared) return null;
-  if (shared === 'crm-green') return 'arielmc-erp';
+  if (shared === 'crm-green' || shared === 'executive-dark') return 'arielmc-erp';
   return THEMES.some((t) => t.id === shared) ? (shared as ThemeId) : null;
 }
 
 function toSharedTheme(id: ThemeId): string {
-  if (id === 'arielmc-erp' || id === 'executive-dark') return 'crm-green';
+  if (id === 'arielmc-erp') return 'crm-green';
   return id;
 }
 
