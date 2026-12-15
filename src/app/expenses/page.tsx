@@ -223,41 +223,41 @@ export default function ExpensesPage() {
         </div>
 
         {/* Reimbursable Owed by Entities to Me */}
-        <div className="rounded-xl border-2 border-[#D8B4FE] bg-[#FAF5FF] p-4 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-black text-[#7E22CE] uppercase tracking-wider">
+        <div className="rounded-xl border border-[var(--main-border)] bg-[var(--main-card)] p-4 shadow-sm">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-black text-[var(--main-muted)] uppercase tracking-wider">
               Reimbursable Owed to Me
             </span>
-            <span className="px-1.5 py-0.5 rounded bg-[#7E22CE] text-white text-[9.5px] font-extrabold">
+            <span className="px-2 py-0.5 rounded bg-[var(--main-card-sub)] text-[var(--main-brand-gold-ink)] border border-[var(--main-brand-gold)] text-[10px] font-extrabold shrink-0">
               Entity Due
             </span>
           </div>
-          <div className="mt-1 text-xl font-black text-[#7E22CE] font-mono">
+          <div className="mt-1 text-xl font-black text-[var(--main-brand-gold-ink)] font-mono">
             ৳ {owedToMeBDT.toLocaleString()}
             {owedToMeUSD > 0 && (
-              <span className="text-sm font-bold text-[#7E22CE]/80"> + ${owedToMeUSD.toLocaleString()}</span>
+              <span className="text-sm font-bold text-[var(--main-muted)]"> + ${owedToMeUSD.toLocaleString()}</span>
             )}
           </div>
-          <div className="text-[11px] text-[#7E22CE] mt-1 font-semibold">
+          <div className="text-[11px] text-[var(--main-muted)] mt-1 font-medium">
             Entities owe Syed Akramul Hassan upon client payout
           </div>
         </div>
 
         {/* Settled / Reimbursed by Entities */}
-        <div className="rounded-xl border border-[#A7F3D0] bg-[#F0FDF4] p-4 shadow-sm">
+        <div className="rounded-xl border border-[var(--main-border)] bg-[var(--main-card)] p-4 shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#166534] uppercase tracking-wider">
+            <span className="text-xs font-bold text-[var(--main-muted)] uppercase tracking-wider">
               Settled & Reimbursed to Me
             </span>
-            <CheckCircle2 className="h-4 w-4 text-[#166534]" />
+            <CheckCircle2 className="h-4 w-4 text-[#1E6B3A]" />
           </div>
-          <div className="mt-1 text-xl font-black text-[#15803D] font-mono">
+          <div className="mt-1 text-xl font-black text-[#1E6B3A] font-mono">
             ৳ {settledReimbursedBDT.toLocaleString()}
             {settledReimbursedUSD > 0 && (
-              <span className="text-sm font-bold text-[#166534]"> + ${settledReimbursedUSD.toLocaleString()}</span>
+              <span className="text-sm font-bold text-[#1E6B3A]"> + ${settledReimbursedUSD.toLocaleString()}</span>
             )}
           </div>
-          <div className="text-[11px] text-[#166534] mt-1 font-semibold">
+          <div className="text-[11px] text-[var(--main-muted)] mt-1 font-medium">
             100% Repaid by Entities to Personal Accounts
           </div>
         </div>
@@ -277,13 +277,13 @@ export default function ExpensesPage() {
         </button>
         <button
           onClick={() => setFilterTab('DUE_FROM_ENTITY')}
-          className={`px-3 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5 ${
+          className={`min-h-[44px] lg:min-h-[34px] px-3 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5 ${
             filterTab === 'DUE_FROM_ENTITY'
-              ? 'bg-[#7E22CE] text-white shadow-sm'
-              : 'text-[#7E22CE] hover:bg-[#FAF5FF]'
+              ? 'bg-[var(--main-brand-green)] text-[var(--main-bg)] shadow-sm'
+              : 'text-[var(--main-muted)] hover:bg-[var(--main-card-sub)] hover:text-[var(--main-brand-green)]'
           }`}
         >
-          <span className="h-2 w-2 rounded-full bg-[#7E22CE]" />
+          <span className="h-2 w-2 rounded-full bg-[var(--main-brand-gold)]" />
           <span>Reimbursables Due from Entities ({companyFiltered.filter(e => e.isReimbursable && e.reimbursementStatus === 'PENDING_REIMBURSEMENT').length})</span>
         </button>
         <button
@@ -342,7 +342,7 @@ export default function ExpensesPage() {
                     Vendor: <strong className="text-[#1A1A1A]">{exp.vendorRecipient}</strong>
                   </div>
                   {exp.leadTitle && (
-                    <div className="mt-1 inline-block rounded-md bg-[#EEF2FF] border border-[#C7D2FE] px-2 py-0.5 text-[11px] font-bold text-[#4338CA]">
+                    <div className="mt-1 inline-block rounded-md bg-[var(--main-card-sub)] border border-[var(--main-border)] px-2 py-0.5 text-[11px] font-bold text-[var(--main-brand-green)]">
                       {exp.leadTitle}
                     </div>
                   )}
@@ -414,7 +414,7 @@ export default function ExpensesPage() {
                   </td>
                   <td className="py-3.5 px-4">
                     {exp.leadTitle ? (
-                      <span className="inline-block max-w-xs truncate rounded-md bg-[#EEF2FF] border border-[#C7D2FE] px-2.5 py-1 text-xs font-bold text-[#4338CA] shadow-sm">
+                      <span className="inline-block max-w-xs truncate rounded-md bg-[var(--main-card-sub)] border border-[var(--main-border)] px-2.5 py-1 text-xs font-bold text-[var(--main-brand-green)] shadow-sm">
                         {exp.leadTitle}
                       </span>
                     ) : (
@@ -444,7 +444,7 @@ export default function ExpensesPage() {
                           <Check className="h-3 w-3" /> Reimbursed to Me
                         </span>
                       ) : (
-                        <span className="text-[10px] font-extrabold px-2 py-0.5 rounded bg-[#FAF5FF] text-[#7E22CE] border border-[#D8B4FE] inline-flex items-center gap-1">
+                        <span className="text-[10px] font-extrabold px-2 py-0.5 rounded bg-[var(--main-card-sub)] text-[var(--main-brand-gold-ink)] border border-[var(--main-brand-gold)] inline-flex items-center gap-1">
                           <Clock className="h-3 w-3" /> Entity Owed to Me
                         </span>
                       )

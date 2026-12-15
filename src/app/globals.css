@@ -147,6 +147,9 @@ html[data-mode="dark"][data-theme="executive-dark"] {
 
   /* Primary white surfaces -> Dark Card (#12231B), except explicit white brand badges */
   html[data-mode="dark"] main .bg-white:not([data-brand-badge="white"]),
+  html[data-mode="dark"] main .bg-white\/90:not([data-brand-badge="white"]),
+  html[data-mode="dark"] main .bg-white\/80:not([data-brand-badge="white"]),
+  html[data-mode="dark"] main .bg-white\/70:not([data-brand-badge="white"]),
   html[data-mode="dark"] main .bg-\[\#FFFFFF\]:not([data-brand-badge="white"]) {
     background-color: var(--main-card) !important;
   }
@@ -175,7 +178,7 @@ html[data-mode="dark"][data-theme="executive-dark"] {
     background-color: var(--main-card-sub) !important;
   }
 
-  /* Amber / Gold Pastel Surfaces -> Deep Warm Bronze Surface */
+  /* Warm Ivory / Amber Surfaces -> Theme Card Sub (avoids jarring brown) */
   html[data-mode="dark"] main .bg-\[\#FBF9F4\],
   html[data-mode="dark"] main .bg-\[\#FFFBEB\],
   html[data-mode="dark"] main .bg-\[\#FEF3C7\],
@@ -183,18 +186,18 @@ html[data-mode="dark"][data-theme="executive-dark"] {
   html[data-mode="dark"] main .bg-amber-50,
   html[data-mode="dark"] main .bg-amber-100,
   html[data-mode="dark"] main .bg-amber-200 {
-    background-color: #241D0F !important;
+    background-color: var(--main-card-sub) !important;
   }
 
-  /* Purple / Amethyst Pastel Surfaces -> Deep Amethyst Surface */
+  /* Soft Lavender / Amethyst Pastel Surfaces -> Theme Card Sub (avoids jarring purple) */
   html[data-mode="dark"] main .bg-\[\#FAF5FF\],
   html[data-mode="dark"] main .bg-\[\#F3E8FF\],
   html[data-mode="dark"] main .bg-\[\#E9D5FF\],
   html[data-mode="dark"] main .bg-purple-100 {
-    background-color: #231535 !important;
+    background-color: var(--main-card-sub) !important;
   }
 
-  /* Emerald / Mint Pastel Surfaces -> Deep Forest Surface */
+  /* Emerald / Mint Pastel Surfaces -> Theme Card Sub */
   html[data-mode="dark"] main .bg-\[\#F0FDF4\],
   html[data-mode="dark"] main .bg-\[\#ECFDF5\],
   html[data-mode="dark"] main .bg-\[\#E4F3E9\],
@@ -203,15 +206,15 @@ html[data-mode="dark"][data-theme="executive-dark"] {
   html[data-mode="dark"] main .bg-\[\#E8F5E9\],
   html[data-mode="dark"] main .bg-emerald-50,
   html[data-mode="dark"] main .bg-emerald-100 {
-    background-color: #10291D !important;
+    background-color: var(--main-card-sub) !important;
   }
 
-  /* Blue / Indigo Pastel Surfaces -> Deep Sapphire Surface */
+  /* Blue / Indigo Pastel Surfaces -> Theme Card Sub (avoids jarring navy) */
   html[data-mode="dark"] main .bg-\[\#EEF2FF\],
   html[data-mode="dark"] main .bg-\[\#E8F0FA\],
   html[data-mode="dark"] main .bg-\[\#E0F2FE\],
   html[data-mode="dark"] main .bg-blue-50 {
-    background-color: #112238 !important;
+    background-color: var(--main-card-sub) !important;
   }
 
   /* Rose / Crimson Pastel Surfaces -> Deep Crimson Surface */
@@ -240,7 +243,7 @@ html[data-mode="dark"][data-theme="executive-dark"] {
   html[data-mode="dark"] main .border-\[\#E9D5FF\],
   html[data-mode="dark"] main .border-purple-300,
   html[data-mode="dark"] main .border-purple-400 {
-    border-color: rgba(192, 132, 252, 0.38) !important;
+    border-color: var(--main-border) !important;
   }
 
   html[data-mode="dark"] main .border-\[\#FDE68A\],
@@ -248,7 +251,7 @@ html[data-mode="dark"][data-theme="executive-dark"] {
   html[data-mode="dark"] main .border-amber-200,
   html[data-mode="dark"] main .border-amber-300,
   html[data-mode="dark"] main .border-amber-400 {
-    border-color: rgba(251, 191, 36, 0.35) !important;
+    border-color: var(--main-border) !important;
   }
 
   html[data-mode="dark"] main .border-\[\#BBF7D0\],
@@ -264,7 +267,7 @@ html[data-mode="dark"][data-theme="executive-dark"] {
   html[data-mode="dark"] main .border-\[\#BBD5F2\],
   html[data-mode="dark"] main .border-\[\#BAE6FD\],
   html[data-mode="dark"] main .border-blue-200 {
-    border-color: rgba(96, 165, 250, 0.35) !important;
+    border-color: var(--main-border) !important;
   }
 
   html[data-mode="dark"] main .border-\[\#FCA5A5\],
@@ -308,7 +311,8 @@ html[data-mode="dark"][data-theme="executive-dark"] {
   html[data-mode="dark"] main .text-emerald-600,
   html[data-mode="dark"] main .text-emerald-700,
   html[data-mode="dark"] main .text-emerald-800,
-  html[data-mode="dark"] main .text-emerald-900 {
+  html[data-mode="dark"] main .text-emerald-900,
+  html[data-mode="dark"] main .text-emerald-950 {
     color: #6EE7B7 !important;
   }
 
@@ -317,7 +321,7 @@ html[data-mode="dark"][data-theme="executive-dark"] {
   html[data-mode="dark"] main .text-\[\#4338CA\],
   html[data-mode="dark"] main .text-blue-600,
   html[data-mode="dark"] main .text-blue-700 {
-    color: #A5B4FC !important;
+    color: var(--main-brand-green) !important;
   }
 
   html[data-mode="dark"] main .text-\[\#6B21A8\],
@@ -326,8 +330,10 @@ html[data-mode="dark"][data-theme="executive-dark"] {
   html[data-mode="dark"] main .text-\[\#BE185D\],
   html[data-mode="dark"] main .text-purple-600,
   html[data-mode="dark"] main .text-purple-700,
-  html[data-mode="dark"] main .text-purple-800 {
-    color: #D8B4FE !important;
+  html[data-mode="dark"] main .text-purple-800,
+  html[data-mode="dark"] main .text-purple-900,
+  html[data-mode="dark"] main .text-purple-950 {
+    color: var(--main-brand-gold-ink) !important;
   }
 
   html[data-mode="dark"] main .text-\[\#8A5A00\],
@@ -337,15 +343,17 @@ html[data-mode="dark"][data-theme="executive-dark"] {
   html[data-mode="dark"] main .text-amber-600,
   html[data-mode="dark"] main .text-amber-700,
   html[data-mode="dark"] main .text-amber-800,
-  html[data-mode="dark"] main .text-amber-900 {
-    color: #FCD34D !important;
+  html[data-mode="dark"] main .text-amber-900,
+  html[data-mode="dark"] main .text-amber-950 {
+    color: var(--main-brand-gold-ink) !important;
   }
 
   html[data-mode="dark"] main .text-\[\#B3261E\],
   html[data-mode="dark"] main .text-\[\#B91C1C\],
   html[data-mode="dark"] main .text-\[\#C5221F\],
   html[data-mode="dark"] main .text-rose-600,
-  html[data-mode="dark"] main .text-rose-700 {
+  html[data-mode="dark"] main .text-rose-700,
+  html[data-mode="dark"] main .text-rose-950 {
     color: #FDA4AF !important;
   }
 
@@ -358,11 +366,18 @@ html[data-mode="dark"][data-theme="executive-dark"] {
   html[data-mode="dark"] main .bg-\[\#1F3A2E\],
   html[data-mode="dark"] main .bg-\[\#1E6B3A\],
   html[data-mode="dark"] main .bg-\[\#15803D\],
+  html[data-mode="dark"] main .bg-rose-600 {
+    color: #FFFFFF !important;
+  }
+
   html[data-mode="dark"] main .bg-\[\#4338CA\],
   html[data-mode="dark"] main .bg-\[\#7E22CE\],
   html[data-mode="dark"] main .bg-\[\#D97706\],
-  html[data-mode="dark"] main .bg-rose-600 {
-    color: #FFFFFF !important;
+  html[data-mode="dark"] main .bg-amber-800,
+  html[data-mode="dark"] main .bg-amber-900,
+  html[data-mode="dark"] main .bg-purple-800 {
+    background-color: var(--main-brand-green) !important;
+    color: var(--main-bg) !important;
   }
 
   html[data-mode="dark"] main input:not([type="checkbox"]):not([type="radio"]),

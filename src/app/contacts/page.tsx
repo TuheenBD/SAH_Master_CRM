@@ -515,7 +515,7 @@ export default function ContactsPage() {
                       </span>
                     )}
                     {contact.companyAffiliation === 'GROUP' && (
-                      <span className="bg-[#EEF2FF] border border-[#C7D2FE] text-[#4338CA] px-1.5 py-0.5 rounded text-[10px] font-bold shadow-sm">
+                      <span className="bg-[var(--main-card-sub)] border border-[var(--main-border)] text-[var(--main-brand-gold-ink)] px-1.5 py-0.5 rounded text-[10px] font-bold shadow-sm">
                         Group
                       </span>
                     )}
@@ -530,7 +530,7 @@ export default function ContactsPage() {
                       contact.category === 'BUYER_CLIENT' ? 'bg-[#E8F0FA] text-[#1F5FA8] border border-[#BBD5F2]' :
                       contact.category === 'SUPPLIER_RAW_MATERIAL' ? 'bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A]' :
                       contact.category === 'VENDOR_BILLBOARD' ? 'bg-[#E0F2FE] text-[#0369A1] border border-[#BAE6FD] font-extrabold' :
-                      contact.category === 'CO_WORKER' ? 'bg-[#F3E8FF] text-[#6B21A8] border border-[#E9D5FF]' :
+                      contact.category === 'CO_WORKER' ? 'bg-[var(--main-card-sub)] text-[var(--main-brand-gold-ink)] border border-[var(--main-brand-gold)]' :
                       'bg-[#E4F3E9] text-[#1E6B3A] border border-[#B6E2C5]'
                     }`}>
                       {contact.category.replace(/_/g, ' ')}
@@ -822,7 +822,7 @@ export default function ContactsPage() {
                           contact.category === 'BUYER_CLIENT' ? 'bg-[#E8F0FA] text-[#1F5FA8] border border-[#BBD5F2]' :
                           contact.category === 'SUPPLIER_RAW_MATERIAL' ? 'bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A]' :
                           contact.category === 'VENDOR_BILLBOARD' ? 'bg-[#E0F2FE] text-[#0369A1] border border-[#BAE6FD] font-extrabold' :
-                          contact.category === 'CO_WORKER' ? 'bg-[#F3E8FF] text-[#6B21A8] border border-[#E9D5FF]' :
+                          contact.category === 'CO_WORKER' ? 'bg-[var(--main-card-sub)] text-[var(--main-brand-gold-ink)] border border-[var(--main-brand-gold)]' :
                           'bg-[#E4F3E9] text-[#1E6B3A] border border-[#B6E2C5]'
                         }`}>
                           {contact.category.replace(/_/g, ' ')}
@@ -847,7 +847,7 @@ export default function ContactsPage() {
                           </span>
                         )}
                         {contact.companyAffiliation === 'GROUP' && (
-                          <span className="rounded-md bg-[#EEF2FF] border border-[#C7D2FE] text-[#4338CA] font-bold px-2 py-0.5 shadow-sm">
+                          <span className="rounded-md bg-[var(--main-card-sub)] border border-[var(--main-border)] text-[var(--main-brand-gold-ink)] font-bold px-2 py-0.5 shadow-sm">
                             Group / All
                           </span>
                         )}

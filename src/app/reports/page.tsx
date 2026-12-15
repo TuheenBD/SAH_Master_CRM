@@ -1335,7 +1335,7 @@ ${specificContent}
                     <td className="py-3.5 px-4 text-[#556055] font-sans">CIF Hamburg &bull; 100% Irrevocable LC</td>
                     <td className="py-3.5 px-4 font-bold text-[#1E6B3A]">$46,500 USD</td>
                     <td className="py-3.5 px-4 text-right">
-                      <span className="rounded bg-[#EEF2FF] border border-[#C7D2FE] text-[#4338CA] px-2 py-0.5 text-[10px] font-bold">
+                      <span className="rounded bg-[var(--main-card-sub)] border border-[var(--main-border)] text-[var(--main-brand-green)] px-2 py-0.5 text-[10px] font-bold">
                         LC Draft Review
                       </span>
                     </td>

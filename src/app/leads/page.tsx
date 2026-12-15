@@ -1485,7 +1485,7 @@ export default function LeadsPage() {
               }}
               className="min-h-[44px] flex-1 sm:flex-initial flex items-center gap-2 rounded-xl bg-white hover:bg-[#F4F6F4] text-[#1F3A2E] px-3.5 py-2 text-xs font-bold border border-[#DDE3DD] hover:border-[#1F3A2E] shadow-sm transition-all text-left"
             >
-              <span className="h-5 w-5 rounded-full bg-[#4338CA] text-white text-[11px] font-black flex items-center justify-center shrink-0">2</span>
+              <span className="h-5 w-5 rounded-full bg-[var(--main-brand-green)] text-[var(--main-bg)] text-[11px] font-black flex items-center justify-center shrink-0">2</span>
               <div>
                 <div className="font-extrabold flex items-center gap-1">
                   <UserPlus className="h-3.5 w-3.5 text-[#C8A96A]" aria-hidden="true" />
@@ -1691,29 +1691,29 @@ export default function LeadsPage() {
 
                     {/* Stats Badges: Contacts & Parallel Deals */}
                     <div className="mt-2.5 flex items-center gap-2 text-xs flex-wrap">
-                      <span className="flex items-center gap-1 rounded-md bg-[#EEF2FF] text-[#4338CA] px-2 py-0.5 font-bold text-[10.5px] border border-[#C7D2FE]">
+                      <span className="flex items-center gap-1 rounded-md bg-[var(--main-card-sub)] text-[var(--main-brand-green)] px-2 py-0.5 font-bold text-[10.5px] border border-[var(--main-border)]">
                         <Users className="h-3 w-3" />
                         <span>{comp.contacts.length} Contacts</span>
                       </span>
 
-                      <span className="flex items-center gap-1 rounded-md bg-[#FAF5FF] text-[#7E22CE] px-2 py-0.5 font-bold text-[10.5px] border border-[#E9D5FF]">
+                      <span className="flex items-center gap-1 rounded-md bg-[var(--main-card-sub)] text-[var(--main-brand-gold-ink)] px-2 py-0.5 font-bold text-[10.5px] border border-[var(--main-brand-gold)]">
                         <Layers className="h-3 w-3" />
                         <span>{comp.projects.length} Parallel Projects</span>
                       </span>
                     </div>
 
                     {/* Yield Strip */}
-                    <div className="mt-3 rounded-lg bg-[#FBF9F4] border border-[#C8A96A]/40 p-2.5 flex items-center justify-between text-xs">
+                    <div className="mt-3 rounded-lg bg-[var(--main-card-sub)] border border-[var(--main-border)] p-2.5 flex items-center justify-between text-xs">
                       <div>
-                        <div className="text-[10px] text-[#6B7269]">Active Contracts Total:</div>
-                        <div className="font-mono font-bold text-[#1A1A1A]">
+                        <div className="text-[10px] text-[var(--main-muted)]">Active Contracts Total:</div>
+                        <div className="font-mono font-bold text-[var(--main-text)]">
                           {currSymbol}{totalVal.toLocaleString()}
                         </div>
                       </div>
 
                       <div className="text-right">
-                        <div className="text-[10px] text-[#8C6D2D] font-extrabold uppercase">My Realizable Yield:</div>
-                        <div className="font-mono font-black text-[#8C6D2D] text-sm">
+                        <div className="text-[10px] text-[var(--main-brand-gold-ink)] font-extrabold uppercase">My Realizable Yield:</div>
+                        <div className="font-mono font-black text-[var(--main-brand-gold-ink)] text-sm">
                           {currSymbol}{totalYield.toLocaleString()}
                         </div>
                       </div>
@@ -1805,30 +1805,30 @@ export default function LeadsPage() {
 
                   return (
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
-                      <div className="bg-[#F8FAF8] p-2.5 rounded-lg border border-[#DDE3DD]">
-                        <div className="text-[10px] text-[#6B7269] font-medium">Total Contract Value:</div>
-                        <div className="text-sm font-black font-mono text-[#1F3A2E] mt-0.5">
+                      <div className="bg-[var(--main-card-sub)] p-2.5 rounded-lg border border-[var(--main-border)]">
+                        <div className="text-[10px] text-[var(--main-muted)] font-medium">Total Contract Value:</div>
+                        <div className="text-sm font-black font-mono text-[var(--main-text)] mt-0.5">
                           {currSym}{totalContractVal.toLocaleString()}
                         </div>
                       </div>
 
-                      <div className="bg-[#FAF5FF] p-2.5 rounded-lg border border-[#D8B4FE]">
-                        <div className="text-[10px] text-[#7E22CE] font-bold">Entity Commissions:</div>
-                        <div className="text-sm font-black font-mono text-[#7E22CE] mt-0.5">
+                      <div className="bg-[var(--main-card-sub)] p-2.5 rounded-lg border border-[var(--main-border)]">
+                        <div className="text-[10px] text-[var(--main-brand-gold-ink)] font-bold">Entity Commissions:</div>
+                        <div className="text-sm font-black font-mono text-[var(--main-brand-gold-ink)] mt-0.5">
                           {currSym}{totalComm.toLocaleString()}
                         </div>
                       </div>
 
-                      <div className="bg-[#F0FDF4] p-2.5 rounded-lg border border-[#86EFAC]">
-                        <div className="text-[10px] text-[#166534] font-bold">Direct Customer Fees:</div>
-                        <div className="text-sm font-black font-mono text-[#166534] mt-0.5">
+                      <div className="bg-[var(--main-card-sub)] p-2.5 rounded-lg border border-[var(--main-border)]">
+                        <div className="text-[10px] text-[#1E6B3A] font-bold">Direct Customer Fees:</div>
+                        <div className="text-sm font-black font-mono text-[#1E6B3A] mt-0.5">
                           {currSym}{totalDirectFee.toLocaleString()}
                         </div>
                       </div>
 
-                      <div className="bg-[#FBF9F4] p-2.5 rounded-lg border-2 border-[#C8A96A]">
-                        <div className="text-[10px] text-[#8C6D2D] font-black uppercase">My Total Account Yield:</div>
-                        <div className="text-sm font-black font-mono text-[#8C6D2D] mt-0.5">
+                      <div className="bg-[var(--main-card-sub)] p-2.5 rounded-lg border-2 border-[var(--main-brand-gold)]">
+                        <div className="text-[10px] text-[var(--main-brand-gold-ink)] font-black uppercase">My Total Account Yield:</div>
+                        <div className="text-sm font-black font-mono text-[var(--main-brand-gold-ink)] mt-0.5">
                           {currSym}{netYield.toLocaleString()}
                         </div>
                       </div>
@@ -2518,24 +2518,24 @@ export default function LeadsPage() {
                               onClick={() => handleOpenContactKYCModal(cnt)}
                               className={`min-h-[44px] lg:min-h-[28px] flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10.5px] font-bold border transition-all shadow-sm ${
                                 isPassportDue 
-                                  ? 'bg-amber-50 text-amber-900 border-amber-300 ring-1 ring-amber-300/50' 
+                                  ? 'bg-[var(--main-card-sub)] text-[var(--main-brand-gold-ink)] border-[var(--main-brand-gold)]' 
                                   : hasKYC
-                                    ? 'bg-[#FAF5FF] hover:bg-[#F3E8FF] text-[#7E22CE] border-[#E9D5FF]'
-                                    : 'bg-white hover:bg-[#F4F6F4] text-[#556055] border-[#DDE3DD]'
+                                    ? 'bg-[var(--main-card-sub)] text-[var(--main-brand-green)] border-[var(--main-border)]'
+                                    : 'bg-[var(--main-card)] hover:bg-[var(--main-card-sub)] text-[var(--main-muted)] border-[var(--main-border)]'
                               }`}
                             >
-                              <ShieldCheck className={`h-3 w-3 ${isPassportDue ? 'text-amber-700' : 'text-[#7E22CE]'}`} />
+                              <ShieldCheck className="h-3 w-3 text-[var(--main-brand-gold-ink)]" />
                               <span>KYC Dossier</span>
                               {isPassportDue ? (
-                                <span className="text-[9px] bg-amber-200 text-amber-950 font-black px-1 rounded">
+                                <span className="text-[9px] bg-[var(--main-card)] border border-[var(--main-brand-gold)] text-[var(--main-brand-gold-ink)] font-black px-1 rounded">
                                   Pass Renewal Due
                                 </span>
                               ) : hasKYC ? (
-                                <span className="text-[9px] bg-[#E9D5FF] text-[#6B21A8] font-extrabold px-1 rounded">
+                                <span className="text-[9px] bg-[var(--main-card)] border border-[var(--main-border)] text-[var(--main-brand-green)] font-extrabold px-1 rounded">
                                   {cnt.passportNo ? 'Pass ' : ''}{cnt.nidNo ? 'NID ' : ''}{cnt.personalTinNo ? 'TIN' : ''}
                                 </span>
                               ) : (
-                                <span className="text-[9px] text-[#888]">+ NID/Pass</span>
+                                <span className="text-[9px] text-[var(--main-muted)]">+ NID/Pass</span>
                               )}
                             </button>
                           </div>
@@ -2646,34 +2646,34 @@ export default function LeadsPage() {
                         </div>
 
                         {/* Financial Strip: Contract Value & My Agreed Yields */}
-                        <div className="rounded-lg bg-[#FBF9F4] border border-[#C8A96A]/40 p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div className="rounded-lg bg-[var(--main-card-sub)] border border-[var(--main-border)] p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
                           <div>
-                            <span className="text-[10px] text-[#6B7269]">Contract Valuation: </span>
-                            <span className="font-mono font-black text-[#1A1A1A] text-xs">
+                            <span className="text-[10px] text-[var(--main-muted)]">Contract Valuation: </span>
+                            <span className="font-mono font-black text-[var(--main-text)] text-xs">
                               {curr}{proj.estimatedValue.toLocaleString()}
                             </span>
                           </div>
 
                           <div className="flex items-center gap-3">
                             <div>
-                              <span className="text-[10px] text-[#7E22CE] font-bold">Entity Comm ({proj.commissionRate}%): </span>
-                              <span className="font-mono font-black text-[#7E22CE]">
+                              <span className="text-[10px] text-[var(--main-brand-green)] font-bold">Entity Comm ({proj.commissionRate}%): </span>
+                              <span className="font-mono font-black text-[var(--main-brand-green)]">
                                 {curr}{commAmount.toLocaleString()}
                               </span>
                             </div>
 
                             {(proj.directCustomerFee || 0) > 0 && (
                               <div>
-                                <span className="text-[10px] text-[#166534] font-bold">+ Direct Cust Fee: </span>
-                                <span className="font-mono font-black text-[#166534]">
+                                <span className="text-[10px] text-[#1E6B3A] font-bold">+ Direct Cust Fee: </span>
+                                <span className="font-mono font-black text-[#1E6B3A]">
                                   {curr}{(proj.directCustomerFee || 0).toLocaleString()}
                                 </span>
                               </div>
                             )}
 
-                            <div className="border-l border-[#C8A96A]/40 pl-3">
-                              <span className="text-[10px] text-[#8C6D2D] font-black uppercase">My Total Yield: </span>
-                              <span className="font-mono font-black text-[#8C6D2D] text-sm">
+                            <div className="border-l border-[var(--main-border)] pl-3">
+                              <span className="text-[10px] text-[var(--main-brand-gold-ink)] font-black uppercase">My Total Yield: </span>
+                              <span className="font-mono font-black text-[var(--main-brand-gold-ink)] text-sm">
                                 {curr}{totalProjYield.toLocaleString()}
                               </span>
                             </div>
@@ -2723,16 +2723,16 @@ export default function LeadsPage() {
                           </div>
 
                           {/* Control 2: Entity Commission Payout to Syed Akramul Hassan */}
-                          <div className="bg-[#FAF5FF] p-2 rounded-lg border border-[#D8B4FE] space-y-1">
-                            <div className="text-[10px] font-bold text-[#7E22CE]">2. Entity Payout to Me:</div>
+                          <div className="bg-[var(--main-card-sub)] p-2 rounded-lg border border-[var(--main-border)] space-y-1">
+                            <div className="text-[10px] font-bold text-[var(--main-brand-gold-ink)]">2. Entity Payout to Me:</div>
                             <div className="flex items-center gap-1">
                               <button
                                 type="button"
                                 onClick={() => handleUpdateCompanyProjectEntityPayout(selectedCompany.id, proj.id, 'READY_FOR_SETTLEMENT')}
                                 className={`min-h-[44px] lg:min-h-[28px] flex-1 py-1 rounded text-[10px] font-bold border ${
                                   proj.entityPayoutStatus === 'READY_FOR_SETTLEMENT'
-                                    ? 'bg-[#F3E8FF] text-[#7E22CE] border-[#D8B4FE]'
-                                    : 'bg-white text-[#6B7269] border-[#DDE3DD]'
+                                    ? 'bg-[var(--main-brand-gold)] text-[#0D1F17] border-[var(--main-brand-gold)]'
+                                    : 'bg-[var(--main-card)] text-[var(--main-muted)] border-[var(--main-border)]'
                                 }`}
                               >
                                 Ready Due
@@ -3053,27 +3053,27 @@ export default function LeadsPage() {
                   </div>
 
                   {/* Entity Commission */}
-                  <div className="bg-[#FAF5FF] p-2.5 rounded-lg border border-[#D8B4FE]">
-                    <div className="text-[10px] text-[#7E22CE] font-bold">Entity Commission:</div>
-                    <div className="text-sm font-black font-mono text-[#7E22CE] mt-0.5">
+                  <div className="bg-[var(--main-card-sub)] p-2.5 rounded-lg border border-[var(--main-border)]">
+                    <div className="text-[10px] text-[var(--main-brand-gold-ink)] font-bold">Entity Commission:</div>
+                    <div className="text-sm font-black font-mono text-[var(--main-brand-gold-ink)] mt-0.5">
                       {selectedLead.currency === 'USD' ? '$' : '৳'}
                       {(selectedLead.commissionAmount || Math.round(selectedLead.estimatedValue * ((selectedLead.commissionRate || 10) / 100))).toLocaleString()}
                     </div>
                   </div>
 
                   {/* Extra Direct Customer Contract Fee */}
-                  <div className="bg-[#F0FDF4] p-2.5 rounded-lg border border-[#86EFAC]">
-                    <div className="text-[10px] text-[#166534] font-bold">Direct Customer Fee:</div>
-                    <div className="text-sm font-black font-mono text-[#166534] mt-0.5">
+                  <div className="bg-[var(--main-card-sub)] p-2.5 rounded-lg border border-[var(--main-border)]">
+                    <div className="text-[10px] text-[#1E6B3A] font-bold">Direct Customer Fee:</div>
+                    <div className="text-sm font-black font-mono text-[#1E6B3A] mt-0.5">
                       {selectedLead.currency === 'USD' ? '$' : '৳'}
                       {(selectedLead.directCustomerFee || 0).toLocaleString()}
                     </div>
                   </div>
 
                   {/* Total Personal Yield */}
-                  <div className="bg-[#FBF9F4] p-2.5 rounded-lg border-2 border-[#C8A96A]">
-                    <div className="text-[10px] text-[#8C6D2D] font-black uppercase">My Total Project Yield:</div>
-                    <div className="text-sm font-black font-mono text-[#8C6D2D] mt-0.5">
+                  <div className="bg-[var(--main-card-sub)] p-2.5 rounded-lg border-2 border-[var(--main-brand-gold)]">
+                    <div className="text-[10px] text-[var(--main-brand-gold-ink)] font-black uppercase">My Total Project Yield:</div>
+                    <div className="text-sm font-black font-mono text-[var(--main-brand-gold-ink)] mt-0.5">
                       {selectedLead.currency === 'USD' ? '$' : '৳'}
                       {((selectedLead.commissionAmount || Math.round(selectedLead.estimatedValue * ((selectedLead.commissionRate || 10) / 100))) + (selectedLead.directCustomerFee || 0)).toLocaleString()}
                     </div>
@@ -4254,13 +4254,13 @@ export default function LeadsPage() {
             <div role="dialog" aria-modal="true" className="w-full max-w-lg rounded-2xl border-2 border-[#1F3A2E] bg-white p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
               <div className="flex items-center justify-between border-b border-[#DDE3DD] pb-3">
                 <div className="flex items-center gap-2">
-                  <div className="h-8 w-8 rounded-lg bg-[#EEF2FF] text-[#4338CA] flex items-center justify-center font-bold">
+                  <div className="h-8 w-8 rounded-lg bg-[var(--main-card-sub)] text-[var(--main-brand-gold-ink)] border border-[var(--main-border)] flex items-center justify-center font-bold">
                     <UserPlus className="h-4 w-4" />
                   </div>
                   <div>
                     <div className="flex items-center gap-1.5">
-                      <span className="text-[10px] font-black bg-[#4338CA] text-white px-1.5 py-0.5 rounded">Step 2</span>
-                      <h3 className="font-extrabold text-[#1F3A2E] text-base">2nd. List Contact Person</h3>
+                      <span className="text-[10px] font-black bg-[var(--main-brand-green)] text-[var(--main-bg)] px-1.5 py-0.5 rounded">Step 2</span>
+                      <h3 className="font-extrabold text-[var(--main-brand-green)] text-base">2nd. List Contact Person</h3>
                     </div>
                     <div className="text-xs text-[#6B7269]">
                       Assign decision maker or representative to company account
@@ -4277,8 +4277,8 @@ export default function LeadsPage() {
               </div>
 
               {/* Target Company Account Selector */}
-              <div className="rounded-xl bg-[#EEF2FF] border border-[#C7D2FE] p-2.5 space-y-1">
-                <label className="block text-[11px] font-black text-[#4338CA]">
+              <div className="rounded-xl bg-[var(--main-card-sub)] border border-[var(--main-border)] p-2.5 space-y-1">
+                <label className="block text-[11px] font-black text-[var(--main-brand-green)]">
                   Target Company Account (Step 1 Organization):
                 </label>
                 <select
@@ -4288,7 +4288,7 @@ export default function LeadsPage() {
                     const chosen = companyLeads.find(c => c.id === e.target.value);
                     if (chosen) setSelectedCompany(chosen);
                   }}
-                  className="w-full rounded-lg border border-[#C7D2FE] bg-white p-2 text-xs font-bold text-[#1F3A2E] focus:outline-none focus:ring-1 focus:ring-[#4338CA]"
+                  className="w-full rounded-lg border border-[var(--main-border)] bg-[var(--main-card)] p-2 text-xs font-bold text-[var(--main-text)]"
                 >
                   {companyLeads.map(c => (
                     <option key={c.id} value={c.id}>
@@ -4549,7 +4549,7 @@ export default function LeadsPage() {
                 </button>
                 <button
                   type="submit"
-                  className="flex items-center gap-1.5 rounded-lg bg-[#4338CA] hover:bg-[#3730A3] text-white px-5 py-2 text-xs font-bold shadow-sm transition-all"
+                  className="min-h-[44px] flex items-center gap-1.5 rounded-lg bg-[var(--main-brand-green)] text-[var(--main-bg)] px-5 py-2 text-xs font-bold shadow-sm transition-all"
                 >
                   <Check className="h-4 w-4" />
                   <span>Save Contact Person</span>
@@ -5510,7 +5510,7 @@ export default function LeadsPage() {
                       setIsVisitingCardModalOpen(false);
                       setIsContactKYCModalOpen(true);
                     }}
-                    className="flex items-center gap-1.5 rounded-lg border border-[#DDE3DD] bg-white px-3 py-1.5 text-xs font-bold text-[#7E22CE] hover:bg-[#FAF5FF]"
+                    className="min-h-[44px] lg:min-h-[34px] flex items-center gap-1.5 rounded-lg border border-[var(--main-border)] bg-[var(--main-card-sub)] px-3 py-1.5 text-xs font-bold text-[var(--main-brand-gold-ink)]"
                   >
                     <ShieldCheck className="h-3.5 w-3.5" />
                     <span>KYC IDs</span>
@@ -5539,7 +5539,7 @@ export default function LeadsPage() {
           <div role="dialog" aria-modal="true" className="w-full max-w-lg rounded-2xl border-2 border-[#1F3A2E] bg-white p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-[#DDE3DD] pb-3">
               <div className="flex items-center gap-2">
-                <div className="h-8 w-8 rounded-lg bg-[#FAF5FF] text-[#7E22CE] flex items-center justify-center font-bold border border-[#E9D5FF]">
+                <div className="h-8 w-8 rounded-lg bg-[var(--main-card-sub)] text-[var(--main-brand-gold-ink)] flex items-center justify-center font-bold border border-[var(--main-border)]">
                   <ShieldCheck className="h-4 w-4" />
                 </div>
                 <div>
@@ -5736,7 +5736,7 @@ export default function LeadsPage() {
                 </button>
                 <button
                   type="submit"
-                  className="flex items-center gap-1.5 rounded-lg bg-[#7E22CE] hover:bg-[#6B21A8] text-white px-5 py-2 text-xs font-black shadow-sm transition-all"
+                  className="min-h-[44px] flex items-center gap-1.5 rounded-lg bg-[var(--main-brand-green)] text-[var(--main-bg)] px-5 py-2 text-xs font-black shadow-sm transition-all"
                 >
                   <Save className="h-4 w-4" />
                   <span>Save KYC Dossier</span>

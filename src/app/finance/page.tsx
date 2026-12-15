@@ -643,7 +643,7 @@ export default function FinancePage() {
                   <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
                     acc.type === 'ASSET' ? 'bg-[#E8F0FA] text-[#1F5FA8] border border-[#BBD5F2]' :
                     acc.type === 'LIABILITY' ? 'bg-[#FEE8E8] text-[#C5221F] border border-[#F8B4B4]' :
-                    acc.type === 'EQUITY' ? 'bg-[#F3E8FF] text-[#6B21A8] border border-[#E9D5FF]' :
+                    acc.type === 'EQUITY' ? 'bg-[var(--main-card-sub)] text-[var(--main-brand-gold-ink)] border border-[var(--main-brand-gold)]' :
                     acc.type === 'REVENUE' ? 'bg-[#E4F3E9] text-[#1E6B3A] border border-[#B6E2C5]' :
                     'bg-[#FFF3D6] text-[#8A5A00] border border-[#FBE0A8]'
                   }`}>
@@ -681,7 +681,7 @@ export default function FinancePage() {
                       <span className={`px-2 py-0.5 rounded text-[10px] font-bold shadow-sm ${
                         acc.type === 'ASSET' ? 'bg-[#E8F0FA] text-[#1F5FA8] border border-[#BBD5F2]' :
                         acc.type === 'LIABILITY' ? 'bg-[#FEE8E8] text-[#C5221F] border border-[#F8B4B4]' :
-                        acc.type === 'EQUITY' ? 'bg-[#F3E8FF] text-[#6B21A8] border border-[#E9D5FF]' :
+                        acc.type === 'EQUITY' ? 'bg-[var(--main-card-sub)] text-[var(--main-brand-gold-ink)] border border-[var(--main-brand-gold)]' :
                         acc.type === 'REVENUE' ? 'bg-[#E4F3E9] text-[#1E6B3A] border border-[#B6E2C5]' :
                         'bg-[#FFF3D6] text-[#8A5A00] border border-[#FBE0A8]'
                       }`}>

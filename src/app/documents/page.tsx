@@ -932,7 +932,7 @@ Attested: Syed Akramul Hassan`;
       case 'XLSX':
         return <FileSpreadsheet className="h-5 w-5 text-emerald-600" />;
       case 'IMAGE':
-        return <ImageIcon className="h-5 w-5 text-purple-600" />;
+        return <ImageIcon className="h-5 w-5 text-[var(--main-brand-gold-ink)]" />;
       case 'ZIP':
         return <Archive className="h-5 w-5 text-amber-600" />;
       default:
@@ -1031,22 +1031,22 @@ Attested: Syed Akramul Hassan`;
       {/* 1.B. STATUTORY & EXPIRATION 30-DAY RENEWAL ALERT BANNER */}
       {/* =================================================================== */}
       {expiringDocuments.length > 0 && !renewalBannerDismissed && (
-        <div className="rounded-2xl border-2 border-amber-400 bg-gradient-to-r from-amber-50 via-white to-amber-50/50 p-4 shadow-sm animate-in fade-in">
+        <div className="rounded-2xl border-2 border-[var(--main-brand-gold)] bg-[var(--main-card)] p-4 shadow-sm animate-in fade-in">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div className="flex items-start gap-3">
-              <div className="h-10 w-10 rounded-xl bg-amber-100 text-amber-900 border border-amber-300 flex items-center justify-center shrink-0">
-                <AlertTriangle className="h-5 w-5 text-amber-700" />
+              <div className="h-10 w-10 rounded-xl bg-[var(--main-card-sub)] text-[var(--main-brand-gold-ink)] border border-[var(--main-brand-gold)] flex items-center justify-center shrink-0">
+                <AlertTriangle className="h-5 w-5" />
               </div>
               <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-black uppercase tracking-wider text-amber-900">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-black uppercase tracking-wider text-[var(--main-brand-gold-ink)]">
                     Vault Renewal Notice &bull; 30-Day Expiration Alert
                   </span>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-200 text-amber-950 font-mono">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[var(--main-card-sub)] border border-[var(--main-brand-gold)] text-[var(--main-brand-gold-ink)] font-mono">
                     {expiringDocuments.length} Document{expiringDocuments.length === 1 ? '' : 's'} Due
                   </span>
                 </div>
-                <p className="text-xs text-[#556055] mt-0.5">
+                <p className="text-xs text-[var(--main-muted)] mt-0.5">
                   The following vault records expire within the next 30 days and require statutory, export, or personal renewal:
                 </p>
               </div>
@@ -1057,8 +1057,8 @@ Attested: Syed Akramul Hassan`;
                 onClick={() => setRenewalOnlyFilter(!renewalOnlyFilter)}
                 className={`min-h-[44px] lg:min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-bold transition-all border ${
                   renewalOnlyFilter
-                    ? 'bg-amber-800 text-white border-amber-900 shadow-sm'
-                    : 'bg-white text-amber-900 border-amber-300 hover:bg-amber-100'
+                    ? 'bg-[var(--main-brand-green)] text-[var(--main-bg)] border-[var(--main-brand-green)] shadow-sm'
+                    : 'bg-[var(--main-card-sub)] text-[var(--main-brand-gold-ink)] border-[var(--main-brand-gold)] hover:opacity-90'
                 }`}
               >
                 {renewalOnlyFilter ? 'Show All Documents' : 'Filter Due Renewals'}
@@ -1067,7 +1067,7 @@ Attested: Syed Akramul Hassan`;
                 type="button"
                 onClick={() => setRenewalBannerDismissed(true)}
                 aria-label="Dismiss renewal alert banner"
-                className="min-w-[44px] min-h-[44px] flex items-center justify-center text-[#6B7269] hover:text-[#1A1A1A] p-1 rounded-lg"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center text-[var(--main-muted)] hover:text-[var(--main-text)] p-1 rounded-lg"
                 title="Dismiss Banner"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
@@ -1076,17 +1076,17 @@ Attested: Syed Akramul Hassan`;
           </div>
 
           {/* Quick List of Expiring Docs */}
-          <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 pt-3 border-t border-amber-200/80">
+          <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 pt-3 border-t border-[var(--main-border)]">
             {expiringDocuments.map((doc) => (
               <div
                 key={doc.id}
-                className="rounded-xl border border-amber-300 bg-white/90 p-2.5 flex items-center justify-between gap-2 shadow-sm"
+                className="rounded-xl border border-[var(--main-border)] bg-[var(--main-card-sub)] p-2.5 flex items-center justify-between gap-2 shadow-sm"
               >
                 <div className="min-w-0">
-                  <div className="font-extrabold text-xs text-[#1F3A2E] truncate">{doc.title}</div>
-                  <div className="text-[11px] text-amber-800 font-medium">
+                  <div className="font-extrabold text-xs text-[var(--main-text)] truncate">{doc.title}</div>
+                  <div className="text-[11px] text-[var(--main-brand-gold-ink)] font-medium">
                     {doc.daysLeft < 0 ? (
-                      <span className="text-rose-700 font-bold">Expired {Math.abs(doc.daysLeft)} days ago</span>
+                      <span className="text-rose-600 dark:text-rose-400 font-bold">Expired {Math.abs(doc.daysLeft)} days ago</span>
                     ) : (
                       <span>Expires in <strong>{doc.daysLeft} days</strong> ({doc.expiryDate})</span>
                     )}
@@ -1096,7 +1096,7 @@ Attested: Syed Akramul Hassan`;
                   type="button"
                   onClick={() => handleScheduleRenewalTask(doc)}
                   title="Schedule high-priority renewal reminder in Calendar & Tasks"
-                  className="min-h-[44px] lg:min-h-[32px] px-2.5 py-1 rounded-md bg-[#1F3A2E] hover:bg-[#2C5240] text-white text-xs font-extrabold shrink-0 flex items-center gap-1 shadow-sm"
+                  className="min-h-[44px] lg:min-h-[32px] px-2.5 py-1 rounded-md bg-[var(--main-brand-green)] text-[var(--main-bg)] text-xs font-extrabold shrink-0 flex items-center gap-1 shadow-sm"
                 >
                   <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Schedule</span>
@@ -1153,16 +1153,16 @@ Attested: Syed Akramul Hassan`;
           onClick={() => { setSelectedEntity('BIZMAN'); setSelectedCategory('ALL'); }}
           className={`text-left cursor-pointer rounded-xl border p-3.5 transition-all shadow-sm ${
             selectedEntity === 'BIZMAN'
-              ? 'border-[#1F5FA8] bg-white ring-2 ring-[#1F5FA8]/20'
-              : 'border-[#DDE3DD] bg-white hover:border-[#1F5FA8]/40'
+              ? 'border-[var(--main-brand-green)] bg-[var(--main-card)] ring-2 ring-[var(--main-brand-green)]/20'
+              : 'border-[var(--main-border)] bg-[var(--main-card)] hover:border-[var(--main-brand-green)]/50'
           }`}
         >
-          <div className="flex items-center justify-between text-xs text-[#1F5FA8] font-bold">
+          <div className="flex items-center justify-between text-xs text-[var(--main-brand-green)] font-bold">
             <span>Bizman Media</span>
             <Tv2 className="h-3.5 w-3.5" aria-hidden="true" />
           </div>
-          <div className="mt-1 text-2xl font-black text-[#1F5FA8] font-mono">{stats.bizman}</div>
-          <div className="text-[11px] text-[#556055] mt-0.5">DOOH &amp; City Leases</div>
+          <div className="mt-1 text-2xl font-black text-[var(--main-brand-green)] font-mono">{stats.bizman}</div>
+          <div className="text-[11px] text-[var(--main-muted)] mt-0.5">DOOH &amp; City Leases</div>
         </button>
 
         {/* Linda Resort */}
@@ -1171,16 +1171,16 @@ Attested: Syed Akramul Hassan`;
           onClick={() => { setSelectedEntity('LINDA'); setSelectedCategory('ALL'); }}
           className={`text-left cursor-pointer rounded-xl border p-3.5 transition-all shadow-sm ${
             selectedEntity === 'LINDA'
-              ? 'border-[#8A5A00] bg-white ring-2 ring-[#8A5A00]/20'
-              : 'border-[#DDE3DD] bg-white hover:border-[#8A5A00]/40'
+              ? 'border-[var(--main-brand-gold)] bg-[var(--main-card)] ring-2 ring-[var(--main-brand-gold)]/20'
+              : 'border-[var(--main-border)] bg-[var(--main-card)] hover:border-[var(--main-brand-gold)]/50'
           }`}
         >
-          <div className="flex items-center justify-between text-xs text-[#8A5A00] font-bold">
+          <div className="flex items-center justify-between text-xs text-[var(--main-brand-gold-ink)] font-bold">
             <span>Linda Resort</span>
             <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
           </div>
-          <div className="mt-1 text-2xl font-black text-[#8A5A00] font-mono">{stats.linda}</div>
-          <div className="text-[11px] text-[#556055] mt-0.5">Deeds &amp; Blueprints</div>
+          <div className="mt-1 text-2xl font-black text-[var(--main-brand-gold-ink)] font-mono">{stats.linda}</div>
+          <div className="text-[11px] text-[var(--main-muted)] mt-0.5">Deeds &amp; Blueprints</div>
         </button>
 
         {/* Personal Vault */}
@@ -1189,16 +1189,16 @@ Attested: Syed Akramul Hassan`;
           onClick={() => { setSelectedEntity('PERSONAL'); setSelectedCategory('ALL'); }}
           className={`text-left cursor-pointer rounded-xl border p-3.5 transition-all shadow-sm col-span-2 sm:col-span-1 ${
             selectedEntity === 'PERSONAL'
-              ? 'border-purple-600 bg-white ring-2 ring-purple-600/20'
-              : 'border-[#DDE3DD] bg-white hover:border-purple-400'
+              ? 'border-[var(--main-brand-gold)] bg-[var(--main-card)] ring-2 ring-[var(--main-brand-gold)]/20'
+              : 'border-[var(--main-border)] bg-[var(--main-card)] hover:border-[var(--main-brand-gold)]/50'
           }`}
         >
-          <div className="flex items-center justify-between text-xs text-purple-700 font-bold">
+          <div className="flex items-center justify-between text-xs text-[var(--main-brand-gold-ink)] font-bold">
             <span>Personal Vault</span>
             <Lock className="h-3.5 w-3.5" aria-hidden="true" />
           </div>
-          <div className="mt-1 text-2xl font-black text-purple-800 font-mono">{stats.personal}</div>
-          <div className="text-[11px] text-[#556055] mt-0.5">NBR Tax &amp; Passports</div>
+          <div className="mt-1 text-2xl font-black text-[var(--main-brand-gold-ink)] font-mono">{stats.personal}</div>
+          <div className="text-[11px] text-[var(--main-muted)] mt-0.5">NBR Tax &amp; Passports</div>
         </button>
       </div>
 
@@ -1252,8 +1252,8 @@ Attested: Syed Akramul Hassan`;
             onClick={() => setSelectedEntity('PERSONAL')}
             className={`min-h-[44px] lg:min-h-[34px] inline-flex items-center rounded-lg px-3.5 py-1.5 font-bold whitespace-nowrap transition-all border ${
               selectedEntity === 'PERSONAL'
-                ? 'bg-purple-800 text-white border-purple-800 shadow-sm'
-                : 'bg-white border-[#DDE3DD] text-[#556055] hover:text-purple-800 hover:bg-[#F4F6F4]'
+                ? 'bg-[var(--main-brand-green)] text-[var(--main-bg)] border-[var(--main-brand-green)] shadow-sm'
+                : 'bg-[var(--main-card)] border-[var(--main-border)] text-[var(--main-muted)] hover:text-[var(--main-brand-green)] hover:bg-[var(--main-card-sub)]'
             }`}
           >
             Personal / Director ({stats.personal})
@@ -1289,17 +1289,17 @@ Attested: Syed Akramul Hassan`;
               onClick={() => setRenewalOnlyFilter(!renewalOnlyFilter)}
               className={`min-h-[44px] lg:min-h-[34px] flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold transition-all border ${
                 renewalOnlyFilter
-                  ? 'bg-amber-700 text-white border-amber-800 shadow-sm'
+                  ? 'bg-[var(--main-brand-green)] text-[var(--main-bg)] border-[var(--main-brand-green)] shadow-sm'
                   : expiringDocuments.length > 0
-                  ? 'bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100'
-                  : 'bg-white text-[#556055] border-[#DDE3DD] hover:bg-[#F4F6F4]'
+                  ? 'bg-[var(--main-card-sub)] text-[var(--main-brand-gold-ink)] border-[var(--main-brand-gold)] hover:opacity-90'
+                  : 'bg-[var(--main-card)] text-[var(--main-muted)] border-[var(--main-border)] hover:bg-[var(--main-card-sub)]'
               }`}
             >
               <Clock className="h-3.5 w-3.5" />
               <span>Renewals Due (30d)</span>
               {expiringDocuments.length > 0 && (
                 <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold ${
-                  renewalOnlyFilter ? 'bg-amber-900 text-white' : 'bg-amber-200 text-amber-950'
+                  renewalOnlyFilter ? 'bg-[var(--main-bg)] text-[var(--main-brand-green)]' : 'bg-[var(--main-card)] border border-[var(--main-brand-gold)] text-[var(--main-brand-gold-ink)]'
                 }`}>
                   {expiringDocuments.length}
                 </span>
@@ -1443,7 +1443,7 @@ Attested: Syed Akramul Hassan`;
                       doc.companyCode === 'ARIELMC' ? 'bg-[#E4F3E9] text-[#1E6B3A] border border-[#B6E2C5]' :
                       doc.companyCode === 'BIZMAN' ? 'bg-[#E8F0FA] text-[#1F5FA8] border border-[#BBD5F2]' :
                       doc.companyCode === 'LINDA' ? 'bg-[#FFF3D6] text-[#8A5A00] border border-[#FBE0A8]' :
-                      doc.companyCode === 'PERSONAL' ? 'bg-purple-100 text-purple-800 border border-purple-300' :
+                      doc.companyCode === 'PERSONAL' ? 'bg-[var(--main-card-sub)] text-[var(--main-brand-gold-ink)] border border-[var(--main-brand-gold)]' :
                       'bg-slate-100 text-slate-800 border border-slate-300'
                     }`}>
                       {doc.companyCode === 'ARIELMC' ? 'ArielMC' : doc.companyCode === 'LINDA' ? 'Linda Resort' : doc.companyCode}
@@ -1748,7 +1748,7 @@ Attested: Syed Akramul Hassan`;
                           doc.companyCode === 'ARIELMC' ? 'bg-[#E4F3E9] text-[#1E6B3A] border border-[#B6E2C5]' :
                           doc.companyCode === 'BIZMAN' ? 'bg-[#E8F0FA] text-[#1F5FA8] border border-[#BBD5F2]' :
                           doc.companyCode === 'LINDA' ? 'bg-[#FFF3D6] text-[#8A5A00] border border-[#FBE0A8]' :
-                          doc.companyCode === 'PERSONAL' ? 'bg-purple-100 text-purple-800 border border-purple-300' :
+                          doc.companyCode === 'PERSONAL' ? 'bg-[var(--main-card-sub)] text-[var(--main-brand-gold-ink)] border border-[var(--main-brand-gold)]' :
                           'bg-slate-100 text-slate-800 border border-slate-300'
                         }`}>
                           {doc.companyCode === 'ARIELMC' ? 'ArielMC' : doc.companyCode === 'LINDA' ? 'Linda Resort' : doc.companyCode}
